@@ -2,8 +2,9 @@
  * Re-exports the versioned v1 wrapper.
  */
 
-export { V1Wrapper } from './v1';
+export { FeatureNotSupportedError, V1Wrapper } from './v1';
 export type {
+  AccountRiskStatus,
   AccountOrderCommandBody,
   AccountOrderCommandParams,
   AccountOrderCommandRequest,
