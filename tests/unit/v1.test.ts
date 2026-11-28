@@ -6,7 +6,8 @@ import {
   FDXInstrumentDescriptorVersionEnum,
 } from '../../src';
 import type { FDXInstrumentDescriptor, SessionSyncStatusResponse } from '../../src';
-import { V1Wrapper } from '../../src/wrappers/v1';
+import { FeatureNotSupportedError, V1Wrapper } from '../../src/wrappers/v1';
+import { FeatureNotSupportedError as ExportedFeatureNotSupportedError } from '../../src';
 import type { SdkConfig } from '../../src/config';
 
 interface ErrorNormalizationFixture {
@@ -94,11 +95,13 @@ const V1_DATA_METHODS = [
   'getSessionSyncStatus',
   'listAccounts',
   'getAccount',
+  'getAccountRiskStatus',
   'listBalances',
   'listPositions',
   'listTransactions',
   'listOrders',
   'listAccountResource',
+  'iterateAccountResource',
   'getAccountOrder',
   'getAccountOrderFills',
   'getAccountOrderEvents',
@@ -428,7 +431,7 @@ describe('V1 account-first wrapper', () => {
         errors: [],
       },
       {
-        _id: 'legacy-trace',
+        trace_id: 'legacy-trace',
         success: { data: [event] },
         warning: null,
         error: null,
@@ -518,7 +521,7 @@ describe('V1 account-first wrapper', () => {
     const client = {
       request: jest.fn(async () => ({
         data: {
-          _id: 'legacy-trace-id',
+          trace_id: 'legacy-trace-id',
           success: { data: { accountId: 'acct_123' } },
           warning: [{ code: 'STALE_DATA', message: 'Account data is stale' }],
           error: {
@@ -546,6 +549,19 @@ describe('V1 account-first wrapper', () => {
         },
       ],
     });
+  });
+
+  it('reads traceId from the wire trace_id and ignores a legacy _id', async () => {
+    const client = {
+      request: jest.fn(async () => ({
+        data: { _id: 'internal-tag', success: { data: { accountId: 'acct_123' } } },
+      })),
+    } as unknown as AxiosInstance;
+    const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+
+    const result = await wrapper.getAccount('acct_123');
+
+    expect(result.traceId).toBeNull();
   });
 
   it('normalizes axios HTTP errors into the public v1 error envelope', async () => {
@@ -709,6 +725,108 @@ describe('V1 account-first wrapper', () => {
         status: 502,
       })
     );
+  });
+});
+
+describe('V1 account list keyset pagination', () => {
+  function page(rows: unknown[], hasMore: boolean, next: string | null): Record<string, unknown> {
+    return {
+      trace_id: 'trace-id',
+      success: {
+        data: rows,
+        meta: { has_more: hasMore, next_page_token: next, offset: 0, limit: 2 },
+      },
+    };
+  }
+
+  it('sends pageToken and exposes meta.next_page_token', async () => {
+    const { client, requests } = createResponseClient([page([{ id: 'a' }], true, 'tok-1')]);
+    const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+
+    const result = await wrapper.listOrders({
+      accountId: 'acct_123',
+      limit: 2,
+      pageToken: 'tok-0',
+    });
+
+    expect(requests[0]?.url).toBe('/api/v1/accounts/acct_123/orders');
+    expect(requests[0]?.params).toEqual({ limit: 2, pageToken: 'tok-0' });
+    expect(result.meta?.next_page_token).toBe('tok-1');
+    expect(result.meta?.has_more).toBe(true);
+  });
+
+  it('omits meta when the response has none', async () => {
+    const { client } = createResponseClient([successEnvelope([])]);
+    const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+
+    const result = await wrapper.listBalances({ accountId: 'acct_123' });
+
+    expect('meta' in result).toBe(false);
+  });
+
+  it('iterates every page until has_more is false', async () => {
+    const { client, requests } = createResponseClient([
+      page([{ id: 'a' }, { id: 'b' }], true, 'tok-1'),
+      page([{ id: 'c' }, { id: 'd' }], true, 'tok-2'),
+      page([{ id: 'e' }], false, null),
+    ]);
+    const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+
+    const ids: string[] = [];
+    for await (const row of wrapper.iterateAccountResource<{ id: string }>('transactions', {
+      accountId: 'acct_123',
+      limit: 2,
+    })) {
+      ids.push(row.id);
+    }
+
+    expect(ids).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(requests.map((request) => request.params)).toEqual([
+      { limit: 2 },
+      { limit: 2, pageToken: 'tok-1' },
+      { limit: 2, pageToken: 'tok-2' },
+    ]);
+  });
+
+  it('stops when the next token repeats the previous one', async () => {
+    const { client, requests } = createResponseClient([
+      page([{ id: 'a' }], true, 'tok-1'),
+      page([{ id: 'b' }], true, 'tok-1'),
+      page([{ id: 'never' }], false, null),
+    ]);
+    const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+
+    const ids: string[] = [];
+    for await (const row of wrapper.iterateAccountResource<{ id: string }>('orders', {
+      accountId: 'acct_123',
+      limit: 2,
+    })) {
+      ids.push(row.id);
+    }
+
+    expect(ids).toEqual(['a', 'b']);
+    expect(requests).toHaveLength(2);
+  });
+
+  it('throws when a page returns an API error', async () => {
+    const { client } = createResponseClient([
+      {
+        trace_id: 'trace-id',
+        error: { code: 'INVALID_PAGE_TOKEN', message: 'bad token', status: 400 },
+      },
+    ]);
+    const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+
+    await expect(
+      (async () => {
+        for await (const row of wrapper.iterateAccountResource('orders', {
+          accountId: 'acct_123',
+          pageToken: 'forged',
+        })) {
+          void row;
+        }
+      })()
+    ).rejects.toThrow('INVALID_PAGE_TOKEN');
   });
 });
 
@@ -932,6 +1050,90 @@ describe('V1 session start results', () => {
       provided_user_id_rejected: false,
       portal_connection_management_pending: false,
       authenticated: false,
+    });
+  });
+
+  describe('account risk status', () => {
+    function clientReturning(status: number, data: unknown): AxiosInstance {
+      return {
+        request: jest.fn(async () => {
+          if (status >= 400) {
+            throw Object.assign(new Error('http'), {
+              isAxiosError: true,
+              response: { status, data, headers: {} },
+            });
+          }
+          return { data };
+        }),
+      } as unknown as AxiosInstance;
+    }
+
+    it('returns the broker-reported state', async () => {
+      const state = {
+        accountId: 'acct_1',
+        supportLevel: 'partial',
+        supportNotes: 'Stream only.',
+        status: 'blocked',
+        tradingAllowed: false,
+        restrictions: ['trading_blocked'],
+        brokerStatus: 'DisableAccount',
+        reason: null,
+        effectiveAt: null,
+        observedAt: '2026-11-28T15:00:00+00:00',
+      };
+      const { client } = createClient();
+      (client.request as jest.Mock).mockResolvedValueOnce({
+        data: { traceId: 't', data: state, warnings: [], errors: [] },
+      });
+      const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+      const result = await wrapper.getAccountRiskStatus({ accountId: 'acct_1' });
+      expect(result.data?.status).toBe('blocked');
+      expect((client.request as jest.Mock).mock.calls[0][0]).toEqual(
+        expect.objectContaining({ method: 'GET', url: '/api/v1/accounts/acct_1/risk-status' })
+      );
+    });
+
+    it('throws a typed error when the integration does not support it', async () => {
+      const wrapper = new V1Wrapper(
+        'fntc_test_key',
+        createConfig(),
+        clientReturning(422, {
+          error: {
+            type: 'domain',
+            code: 'FEATURE_NOT_SUPPORTED',
+            message: 'Account risk status is not supported for this integration.',
+            details: {
+              feature: 'account_risk_status',
+              account_id: 'acct_1',
+              support_level: 'not_supported',
+              notes: 'Not provided by this integration.',
+            },
+          },
+        })
+      );
+      const failure = wrapper.getAccountRiskStatus({ accountId: 'acct_1' });
+      await expect(failure).rejects.toBeInstanceOf(FeatureNotSupportedError);
+      await expect(failure).rejects.toMatchObject({
+        code: 'FEATURE_NOT_SUPPORTED',
+        info: {
+          feature: 'account_risk_status',
+          supportLevel: 'not_supported',
+          notes: 'Not provided by this integration.',
+          accountId: 'acct_1',
+        },
+      });
+      expect(ExportedFeatureNotSupportedError).toBe(FeatureNotSupportedError);
+    });
+
+    it('keeps other errors in the envelope', async () => {
+      const wrapper = new V1Wrapper(
+        'fntc_test_key',
+        createConfig(),
+        clientReturning(404, { error: { code: 'ACCOUNT_NOT_FOUND', message: 'nope' } })
+      );
+      const result = await wrapper.getAccountRiskStatus({ accountId: 'acct_1' });
+      expect(result.data).toBeNull();
+      expect(result.errors[0]?.code).toBe('ACCOUNT_NOT_FOUND');
     });
   });
 });
