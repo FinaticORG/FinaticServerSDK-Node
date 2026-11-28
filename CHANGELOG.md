@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.9
+
+- Release from bd6793b60822958fe650207276a51b3383ff579c.
+
+
 ## 1.0.8
 
 - Release from d09d08c3cec4f40f8e19614edb8a8918a707f8dc.
