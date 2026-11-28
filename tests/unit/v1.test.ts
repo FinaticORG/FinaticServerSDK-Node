@@ -6,7 +6,8 @@ import {
   FDXInstrumentDescriptorVersionEnum,
 } from '../../src';
 import type { FDXInstrumentDescriptor, SessionSyncStatusResponse } from '../../src';
-import { V1Wrapper } from '../../src/wrappers/v1';
+import { FeatureNotSupportedError, V1Wrapper } from '../../src/wrappers/v1';
+import { FeatureNotSupportedError as ExportedFeatureNotSupportedError } from '../../src';
 import type { SdkConfig } from '../../src/config';
 
 interface ErrorNormalizationFixture {
@@ -94,6 +95,7 @@ const V1_DATA_METHODS = [
   'getSessionSyncStatus',
   'listAccounts',
   'getAccount',
+  'getAccountRiskStatus',
   'listBalances',
   'listPositions',
   'listTransactions',
@@ -1048,6 +1050,90 @@ describe('V1 session start results', () => {
       provided_user_id_rejected: false,
       portal_connection_management_pending: false,
       authenticated: false,
+    });
+  });
+
+  describe('account risk status', () => {
+    function clientReturning(status: number, data: unknown): AxiosInstance {
+      return {
+        request: jest.fn(async () => {
+          if (status >= 400) {
+            throw Object.assign(new Error('http'), {
+              isAxiosError: true,
+              response: { status, data, headers: {} },
+            });
+          }
+          return { data };
+        }),
+      } as unknown as AxiosInstance;
+    }
+
+    it('returns the broker-reported state', async () => {
+      const state = {
+        accountId: 'acct_1',
+        supportLevel: 'partial',
+        supportNotes: 'Stream only.',
+        status: 'blocked',
+        tradingAllowed: false,
+        restrictions: ['trading_blocked'],
+        brokerStatus: 'DisableAccount',
+        reason: null,
+        effectiveAt: null,
+        observedAt: '2026-11-28T15:00:00+00:00',
+      };
+      const { client } = createClient();
+      (client.request as jest.Mock).mockResolvedValueOnce({
+        data: { traceId: 't', data: state, warnings: [], errors: [] },
+      });
+      const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+      const result = await wrapper.getAccountRiskStatus({ accountId: 'acct_1' });
+      expect(result.data?.status).toBe('blocked');
+      expect((client.request as jest.Mock).mock.calls[0][0]).toEqual(
+        expect.objectContaining({ method: 'GET', url: '/api/v1/accounts/acct_1/risk-status' })
+      );
+    });
+
+    it('throws a typed error when the integration does not support it', async () => {
+      const wrapper = new V1Wrapper(
+        'fntc_test_key',
+        createConfig(),
+        clientReturning(422, {
+          error: {
+            type: 'domain',
+            code: 'FEATURE_NOT_SUPPORTED',
+            message: 'Account risk status is not supported for this integration.',
+            details: {
+              feature: 'account_risk_status',
+              account_id: 'acct_1',
+              support_level: 'not_supported',
+              notes: 'Not provided by this integration.',
+            },
+          },
+        })
+      );
+      const failure = wrapper.getAccountRiskStatus({ accountId: 'acct_1' });
+      await expect(failure).rejects.toBeInstanceOf(FeatureNotSupportedError);
+      await expect(failure).rejects.toMatchObject({
+        code: 'FEATURE_NOT_SUPPORTED',
+        info: {
+          feature: 'account_risk_status',
+          supportLevel: 'not_supported',
+          notes: 'Not provided by this integration.',
+          accountId: 'acct_1',
+        },
+      });
+      expect(ExportedFeatureNotSupportedError).toBe(FeatureNotSupportedError);
+    });
+
+    it('keeps other errors in the envelope', async () => {
+      const wrapper = new V1Wrapper(
+        'fntc_test_key',
+        createConfig(),
+        clientReturning(404, { error: { code: 'ACCOUNT_NOT_FOUND', message: 'nope' } })
+      );
+      const result = await wrapper.getAccountRiskStatus({ accountId: 'acct_1' });
+      expect(result.data).toBeNull();
+      expect(result.errors[0]?.code).toBe('ACCOUNT_NOT_FOUND');
     });
   });
 });

@@ -48,6 +48,45 @@ export interface FinaticV1Error {
   details?: Record<string, unknown> | null;
 }
 
+/**
+ * The integration behind this account does not provide the requested feature
+ * (API answer `422 FEATURE_NOT_SUPPORTED`), e.g. account risk status on a broker
+ * that does not report it. An explicit answer, never an empty or "normal" result.
+ */
+export class FeatureNotSupportedError extends Error {
+  readonly code = 'FEATURE_NOT_SUPPORTED' as const;
+
+  constructor(
+    message: string,
+    readonly info: {
+      feature?: string | undefined;
+      supportLevel?: string | undefined;
+      notes?: string | undefined;
+      accountId?: string | undefined;
+      traceId?: string | null | undefined;
+      error?: FinaticV1Error | undefined;
+    } = {}
+  ) {
+    super(message);
+    this.name = 'FeatureNotSupportedError';
+  }
+}
+
+/** Broker-reported risk / trading-restriction state for an account. */
+export interface AccountRiskStatus {
+  accountId: string;
+  supportLevel: 'supported' | 'partial';
+  supportNotes: string;
+  /** `unknown` until the broker has reported a state; never `normal` by default. */
+  status: 'normal' | 'restricted' | 'close_only' | 'liquidating' | 'blocked' | 'unknown';
+  tradingAllowed: boolean | null;
+  restrictions: string[];
+  brokerStatus: string | null;
+  reason: string | null;
+  effectiveAt: string | null;
+  observedAt: string | null;
+}
+
 export interface FinaticV1Warning {
   code?: string;
   message?: string;
@@ -556,6 +595,49 @@ export class V1Wrapper {
     options?: FinaticV1CallOptions
   ): Promise<FinaticV1Response<T>> {
     return this.request<T>('GET', `/api/v1/accounts/${encodeURIComponent(accountId)}`, {}, options);
+  }
+
+  /**
+   * GET /api/v1/accounts/{accountId}/risk-status
+   *
+   * Throws `FeatureNotSupportedError` when the integration does not provide risk
+   * status (see the catalog's `capabilities.accountRiskStatus`); other errors use
+   * the normal `errors` envelope.
+   *
+   * @example
+   * ```typescript-server
+   * try {
+   *   const result = await finatic.v1.getAccountRiskStatus({ accountId: 'acct_123' });
+   * } catch (error) {
+   *   if (error instanceof FeatureNotSupportedError) console.log(error.info.notes);
+   * }
+   * ```
+   */
+  async getAccountRiskStatus(
+    params: { accountId: string },
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<AccountRiskStatus>> {
+    const response = await this.request<AccountRiskStatus>(
+      'GET',
+      `/api/v1/accounts/${encodeURIComponent(params.accountId)}/risk-status`,
+      {},
+      options
+    );
+    const unsupported = response.errors.find((error) => error.code === 'FEATURE_NOT_SUPPORTED');
+    if (unsupported) {
+      const details = (unsupported.details ?? {}) as Record<string, unknown>;
+      throw new FeatureNotSupportedError(unsupported.message || 'Feature not supported', {
+        feature: typeof details['feature'] === 'string' ? details['feature'] : undefined,
+        supportLevel:
+          typeof details['support_level'] === 'string' ? details['support_level'] : undefined,
+        notes: typeof details['notes'] === 'string' ? details['notes'] : undefined,
+        accountId:
+          typeof details['account_id'] === 'string' ? details['account_id'] : params.accountId,
+        traceId: response.traceId,
+        error: unsupported,
+      });
+    }
+    return response;
   }
 
   /** GET /api/v1/accounts/{accountId}/balances */
