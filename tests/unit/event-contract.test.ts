@@ -5,6 +5,7 @@ import {
   EVENT_CONTRACT_ORDER_ASSET_TYPE,
   EventContractOrderValidationError,
   FDXAssetType,
+  normalizeOrderAssetTypeBody,
   prepareEventContractOrderBody,
 } from '../../src';
 import type { AccountOrderSchemaResponse, EventContractCapabilityResponse } from '../../src';
@@ -136,5 +137,54 @@ describe('Event Contract public contract (Node#225)', () => {
     expect(prepareEventContractOrderBody(equity)).toBe(equity);
     const unknownAsset = { order: { assetType: 'EQUITY', symbol: 'AAPL' } };
     expect(prepareEventContractOrderBody(unknownAsset)).toBe(unknownAsset);
+  });
+
+  it.each([
+    ['EQUITY', 'equity'],
+    ['OPTION', 'equity_option'],
+    ['CRYPTO', 'crypto'],
+    ['FOREX', 'forex'],
+    ['FUTURE', 'future'],
+    ['FUTURE_OPTION', 'future_option'],
+    ['BOND', 'bond'],
+    ['CFD', 'cfd'],
+    ['EVENT_CONTRACT', 'event_contract'],
+  ])(
+    'sends %s as canonical %s on create and modify; canonical passes through',
+    async (alias, wire) => {
+      const { client, requests } = createClient();
+      const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+      const extra = wire === 'event_contract' ? { positionEffect: 'open' } : {};
+
+      await wrapper.createAccountOrder({
+        accountId: 'acct_123',
+        idempotencyKey: 'i1',
+        body: { order: { assetType: alias, symbol: 'X', ...extra } },
+      });
+      await wrapper.createAccountOrder({
+        accountId: 'acct_123',
+        idempotencyKey: 'i2',
+        body: { order: { assetType: wire, symbol: 'X', ...extra } },
+      });
+      await wrapper.modifyAccountOrder({
+        accountId: 'acct_123',
+        orderId: 'ord_1',
+        idempotencyKey: 'i3',
+        body: { order: { assetType: alias, symbol: 'X', ...extra } },
+      });
+
+      expect(requests).toHaveLength(3);
+      for (const request of requests) {
+        expect((request.data as any).order.assetType).toBe(wire);
+      }
+    }
+  );
+
+  it('normalizes flat snake_case bodies without mutating the input and passes unknown values through', () => {
+    const flat = { asset_type: 'OPTION', symbol: 'X' };
+    expect(normalizeOrderAssetTypeBody(flat)).toEqual({ asset_type: 'equity_option', symbol: 'X' });
+    expect(flat.asset_type).toBe('OPTION');
+    const unknown = { order: { assetType: 'MYSTERY' } };
+    expect(normalizeOrderAssetTypeBody(unknown)).toBe(unknown);
   });
 });

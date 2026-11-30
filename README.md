@@ -100,6 +100,15 @@ await finatic.v1.createAccountOrder({
 });
 ```
 
+## Order asset types
+
+The API's lowercase canonical values are the wire contract: `equity`, `equity_option`, `crypto`,
+`future`, `future_option`, `forex`, `bond`, `cfd`, `event_contract`. `assetType` / `asset_type` on
+`createAccountOrder` and `modifyAccountOrder` accepts the canonical value or the uppercase
+`FDXAssetType` names (deprecated aliases, e.g. `OPTION` maps to `equity_option`), and the SDK always
+sends the canonical lowercase value. Unrecognized values pass through for the API to reject.
+Exports: `OrderAssetType`, `ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `toOrderAssetTypeWire`.
+
 ## Event Contracts (prediction markets)
 
 The package root exports `FDXAssetType` (including `EVENT_CONTRACT`), `AccountOrderSchemaResponse`
