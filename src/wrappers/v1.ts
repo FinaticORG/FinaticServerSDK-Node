@@ -8,6 +8,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
 
 import type { SdkConfig, FinaticApiEnvironment } from '../config';
+import type { AccountOrderSchemaResponse } from '../openapi/models/account-order-schema-response';
 import type { FDXBrokerOrder as GeneratedFDXBrokerOrder } from '../openapi/models/fdxbroker-order';
 import type { FDXBrokerOrderCommandResult as GeneratedFDXBrokerOrderCommandResult } from '../openapi/models/fdxbroker-order-command-result';
 import type { FDXBrokerOrderEvent } from '../openapi/models/fdxbroker-order-event';
@@ -186,6 +187,62 @@ export type FDXBrokerOrder = Omit<GeneratedFDXBrokerOrder, 'legs'> & {
 export type FDXBrokerOrderCommandResult = Omit<GeneratedFDXBrokerOrderCommandResult, 'order'> & {
   order: FDXBrokerOrder;
 };
+
+/** Canonical write-side asset value for Event Contracts (public read enum: `EVENT_CONTRACT`). */
+export const EVENT_CONTRACT_ORDER_ASSET_TYPE = 'event_contract';
+
+/** Thrown before any request is sent when an Event Contract order lacks required intent. */
+export class EventContractOrderValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EventContractOrderValidationError';
+  }
+}
+
+function isEventContractAssetValue(value: unknown): boolean {
+  return (
+    typeof value === 'string' && value.trim().toLowerCase() === EVENT_CONTRACT_ORDER_ASSET_TYPE
+  );
+}
+
+function prepareEventContractOrderFields(order: Record<string, unknown>): Record<string, unknown> {
+  const assetKey = 'assetType' in order ? 'assetType' : 'asset_type';
+  if (!isEventContractAssetValue(order[assetKey])) {
+    return order;
+  }
+  const effectKey = 'positionEffect' in order ? 'positionEffect' : 'position_effect';
+  const effect = order[effectKey];
+  const normalizedEffect = typeof effect === 'string' ? effect.trim().toLowerCase() : '';
+  if (normalizedEffect !== 'open' && normalizedEffect !== 'close') {
+    throw new EventContractOrderValidationError(
+      'Event Contract orders require positionEffect "open" or "close"; no request was sent.'
+    );
+  }
+  return {
+    ...order,
+    [assetKey]: EVENT_CONTRACT_ORDER_ASSET_TYPE,
+    [effectKey]: normalizedEffect,
+  };
+}
+
+/**
+ * Serialize Event Contract orders exactly and fail locally when lifecycle intent is missing.
+ *
+ * `FDXAssetType.EventContract` (`EVENT_CONTRACT`) is the public read value; the order command
+ * path takes the canonical `event_contract`. Other asset types pass through unchanged, and the
+ * API remains the authority for entitlement, closing-only state and provider enablement.
+ */
+export function prepareEventContractOrderBody(
+  body: AccountOrderCommandBody
+): AccountOrderCommandBody {
+  const wrapped = (body as AccountOrderCommandRequest).order;
+  if (wrapped && typeof wrapped === 'object') {
+    const order = prepareEventContractOrderFields(wrapped as Record<string, unknown>);
+    return order === wrapped ? body : { ...(body as AccountOrderCommandRequest), order };
+  }
+  const flat = prepareEventContractOrderFields(body as Record<string, unknown>);
+  return flat as AccountOrderCommandBody;
+}
 
 export interface CreateAccountOrderCommandParams {
   accountId: string;
@@ -772,7 +829,7 @@ export class V1Wrapper {
     return this.accountOrderResource<T>(params, '/events', options);
   }
 
-  getAccountOrderSchema<T = unknown>(
+  getAccountOrderSchema<T = AccountOrderSchemaResponse>(
     params: AccountOrderSchemaParams,
     options?: FinaticV1CallOptions
   ): Promise<FinaticV1Response<T>> {
@@ -793,11 +850,12 @@ export class V1Wrapper {
     params: CreateAccountOrderCommandParams,
     options?: FinaticV1CallOptions
   ): Promise<FinaticV1Response<T>> {
+    const data = prepareEventContractOrderBody(params.body ?? {});
     return this.request<T>(
       'POST',
       `/api/v1/accounts/${encodeURIComponent(params.accountId)}/orders`,
       {
-        data: params.body ?? {},
+        data,
         idempotencyKey: this.requireIdempotencyKey(params.idempotencyKey),
       },
       options
