@@ -191,6 +191,80 @@ export type FDXBrokerOrderCommandResult = Omit<GeneratedFDXBrokerOrderCommandRes
 /** Canonical write-side asset value for Event Contracts (public read enum: `EVENT_CONTRACT`). */
 export const EVENT_CONTRACT_ORDER_ASSET_TYPE = 'event_contract';
 
+/** Canonical lowercase asset types the order API accepts. This is the wire contract. */
+export const ORDER_ASSET_TYPES = [
+  'equity',
+  'equity_option',
+  'crypto',
+  'future',
+  'future_option',
+  'forex',
+  'bond',
+  'cfd',
+  'event_contract',
+] as const;
+
+export type OrderAssetType = (typeof ORDER_ASSET_TYPES)[number];
+
+/**
+ * Deprecated uppercase public names (`FDXAssetType` values) mapped to the canonical wire values.
+ * `OPTION` maps to `equity_option`. Still accepted on input; never sent on the wire.
+ */
+export const ORDER_ASSET_TYPE_ALIASES: Readonly<Record<string, OrderAssetType>> = {
+  EQUITY: 'equity',
+  OPTION: 'equity_option',
+  CRYPTO: 'crypto',
+  FOREX: 'forex',
+  FUTURE: 'future',
+  FUTURE_OPTION: 'future_option',
+  BOND: 'bond',
+  CFD: 'cfd',
+  EVENT_CONTRACT: 'event_contract',
+};
+
+/** Map an uppercase alias or canonical value to the canonical wire value, or `undefined`. */
+export function toOrderAssetTypeWire(value: unknown): OrderAssetType | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  const alias = ORDER_ASSET_TYPE_ALIASES[trimmed.toUpperCase()];
+  if (alias) {
+    return alias;
+  }
+  const lower = trimmed.toLowerCase();
+  return (ORDER_ASSET_TYPES as readonly string[]).includes(lower)
+    ? (lower as OrderAssetType)
+    : undefined;
+}
+
+function normalizeOrderAssetTypeFields(order: Record<string, unknown>): Record<string, unknown> {
+  let next: Record<string, unknown> | undefined;
+  for (const key of ['assetType', 'asset_type']) {
+    const wire = toOrderAssetTypeWire(order[key]);
+    if (wire !== undefined && wire !== order[key]) {
+      next = { ...(next ?? order), [key]: wire };
+    }
+  }
+  return next ?? order;
+}
+
+/**
+ * Rewrite a known `assetType` / `asset_type` (canonical or deprecated uppercase alias) to the
+ * canonical lowercase wire value. Unrecognized values pass through unchanged; the API stays the
+ * authority. Never mutates the caller's body.
+ */
+export function normalizeOrderAssetTypeBody(
+  body: AccountOrderCommandBody
+): AccountOrderCommandBody {
+  const wrapped = (body as AccountOrderCommandRequest).order;
+  if (wrapped && typeof wrapped === 'object') {
+    const order = normalizeOrderAssetTypeFields(wrapped as Record<string, unknown>);
+    return order === wrapped ? body : { ...(body as AccountOrderCommandRequest), order };
+  }
+  return normalizeOrderAssetTypeFields(body as Record<string, unknown>) as AccountOrderCommandBody;
+}
+
 /** Thrown before any request is sent when an Event Contract order lacks required intent. */
 export class EventContractOrderValidationError extends Error {
   constructor(message: string) {
@@ -850,7 +924,7 @@ export class V1Wrapper {
     params: CreateAccountOrderCommandParams,
     options?: FinaticV1CallOptions
   ): Promise<FinaticV1Response<T>> {
-    const data = prepareEventContractOrderBody(params.body ?? {});
+    const data = prepareEventContractOrderBody(normalizeOrderAssetTypeBody(params.body ?? {}));
     return this.request<T>(
       'POST',
       `/api/v1/accounts/${encodeURIComponent(params.accountId)}/orders`,
@@ -872,7 +946,7 @@ export class V1Wrapper {
         params.orderId
       )}`,
       {
-        data: params.body ?? {},
+        data: normalizeOrderAssetTypeBody(params.body ?? {}),
         idempotencyKey: this.requireIdempotencyKey(params.idempotencyKey),
       },
       options
