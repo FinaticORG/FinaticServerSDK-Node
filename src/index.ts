@@ -19,6 +19,17 @@ export type {
   FinaticV1ErrorCode,
 } from './wrappers/v1';
 
+// Event Contract public contract (Finatic main@9ebd10b3, artifact SHA-256 c788d749…; FinaticServerSDK-Node#225).
+export { AccountOrderSchemaResponseActionEnum } from './openapi/models/account-order-schema-response';
+export type { AccountOrderSchemaResponse } from './openapi/models/account-order-schema-response';
+export type { EventContractCapabilityResponse } from './openapi/models/event-contract-capability-response';
+export { FDXAssetType } from './openapi/models/fdxasset-type';
+export {
+  EVENT_CONTRACT_ORDER_ASSET_TYPE,
+  EventContractOrderValidationError,
+  prepareEventContractOrderBody,
+} from './wrappers/v1';
+
 export type { FDXBrokerOrderEvent } from './openapi/models/fdxbroker-order-event';
 export type { FDXBrokerOrderFill } from './openapi/models/fdxbroker-order-fill';
 export type { FDXBrokerPosition } from './openapi/models/fdxbroker-position';
