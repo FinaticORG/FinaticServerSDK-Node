@@ -2,11 +2,21 @@ import {
   FDXFutureInstrumentDetailsIdentityQualityEnum,
   FDXInstrumentDescriptorVersionEnum,
   FinaticServer,
+  FDXAssetType,
+  prepareEventContractOrderBody,
   decodeGroupedSyncWebhook,
   FDXGroupedSyncEventType,
   FDXWebhookSubscriptionCreateEventTypesEnum,
   FDXWebhookSubscriptionUpdateEventTypesEnum,
 } from './dist/index.mjs';
+
+if (
+  FDXAssetType.EventContract !== 'EVENT_CONTRACT' ||
+  prepareEventContractOrderBody({ order: { assetType: 'EVENT_CONTRACT', positionEffect: 'open' } })
+    .order.assetType !== 'event_contract'
+) {
+  throw new Error('Expected the Event Contract public contract in the package');
+}
 
 if (typeof FinaticServer !== 'function') {
   throw new Error(`Expected FinaticServer to be constructible, got ${typeof FinaticServer}`);

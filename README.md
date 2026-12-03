@@ -100,6 +100,53 @@ await finatic.v1.createAccountOrder({
 });
 ```
 
+## Order asset types
+
+The API's lowercase canonical values are the wire contract: `equity`, `equity_option`, `crypto`,
+`future`, `future_option`, `forex`, `bond`, `cfd`, `event_contract`. `assetType` / `asset_type` on
+`createAccountOrder` and `modifyAccountOrder` accepts the canonical value or the uppercase
+`FDXAssetType` names (deprecated aliases, e.g. `OPTION` maps to `equity_option`), and the SDK always
+sends the canonical lowercase value. Unrecognized values pass through for the API to reject.
+Exports: `OrderAssetType`, `ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `toOrderAssetTypeWire`.
+
+## Event Contracts (prediction markets)
+
+The package root exports `FDXAssetType` (including `EVENT_CONTRACT`), `AccountOrderSchemaResponse`
+and `EventContractCapabilityResponse`. `getAccountOrderSchema()` returns the capability axes
+separately: provider offering, implementation evidence, public enablement, account entitlement and
+closing-only state. One does not imply another.
+
+```ts
+import { FDXAssetType } from '@finatic/server-node';
+
+const schema = await finatic.v1.getAccountOrderSchema({ accountId, action: 'place' });
+const ec = schema.data?.eventContract;
+
+if (ec?.publicEnabled && ec.accountEntitled === true && ec.closingOnly === false) {
+  await finatic.v1.createAccountOrder({
+    accountId,
+    idempotencyKey: crypto.randomUUID(),
+    body: {
+      order: {
+        assetType: FDXAssetType.EventContract, // sent as the canonical `event_contract`
+        orderType: 'limit',
+        action: 'buy',
+        positionEffect: 'open', // required: `open` (buy) or `close` (sell)
+        symbol: 'EVENT-CONTRACT-SYMBOL',
+        orderQty: 1,
+        price: 0.42,
+      },
+    },
+  });
+}
+```
+
+The SDK rejects an Event Contract order without `positionEffect` before sending it
+(`EventContractOrderValidationError`). The API enforces the rest and returns typed errors:
+entitlement (`ACCOUNT_ASSET_NOT_ENTITLED`), closing-only (`ACCOUNT_ASSET_CLOSING_ONLY`), provider
+enablement and unsupported shapes (`UNSUPPORTED_CALLER_INPUT`). Tastytrade supports single-leg limit
+buy-to-open and sell-to-close plus cancel. Modify is not supported: cancel and place a new order.
+
 ## Embed Connect
 
 1. `v1.getToken()` → pass the token to `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).

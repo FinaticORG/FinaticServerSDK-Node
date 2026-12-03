@@ -8,6 +8,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
 
 import type { SdkConfig, FinaticApiEnvironment } from '../config';
+import type { AccountOrderSchemaResponse } from '../openapi/models/account-order-schema-response';
 import type { FDXBrokerOrder as GeneratedFDXBrokerOrder } from '../openapi/models/fdxbroker-order';
 import type { FDXBrokerOrderCommandResult as GeneratedFDXBrokerOrderCommandResult } from '../openapi/models/fdxbroker-order-command-result';
 import type { FDXBrokerOrderEvent } from '../openapi/models/fdxbroker-order-event';
@@ -18,6 +19,7 @@ import type { SessionSyncAccountStatus as GeneratedSessionSyncAccountStatus } fr
 import type { SessionSyncStatusResponse as GeneratedSessionSyncStatusResponse } from '../openapi/models/session-sync-status-response';
 import {
   appendAssetTypesToURL,
+  appendCapabilitiesToURL,
   appendBrokerFilterToURL,
   appendKindToURL,
   appendStageToURL,
@@ -186,6 +188,136 @@ export type FDXBrokerOrderCommandResult = Omit<GeneratedFDXBrokerOrderCommandRes
   order: FDXBrokerOrder;
 };
 
+/** Canonical write-side asset value for Event Contracts (public read enum: `EVENT_CONTRACT`). */
+export const EVENT_CONTRACT_ORDER_ASSET_TYPE = 'event_contract';
+
+/** Canonical lowercase asset types the order API accepts. This is the wire contract. */
+export const ORDER_ASSET_TYPES = [
+  'equity',
+  'equity_option',
+  'crypto',
+  'future',
+  'future_option',
+  'forex',
+  'bond',
+  'cfd',
+  'event_contract',
+] as const;
+
+export type OrderAssetType = (typeof ORDER_ASSET_TYPES)[number];
+
+/**
+ * Deprecated uppercase public names (`FDXAssetType` values) mapped to the canonical wire values.
+ * `OPTION` maps to `equity_option`. Still accepted on input; never sent on the wire.
+ */
+export const ORDER_ASSET_TYPE_ALIASES: Readonly<Record<string, OrderAssetType>> = {
+  EQUITY: 'equity',
+  OPTION: 'equity_option',
+  CRYPTO: 'crypto',
+  FOREX: 'forex',
+  FUTURE: 'future',
+  FUTURE_OPTION: 'future_option',
+  BOND: 'bond',
+  CFD: 'cfd',
+  EVENT_CONTRACT: 'event_contract',
+};
+
+/** Map an uppercase alias or canonical value to the canonical wire value, or `undefined`. */
+export function toOrderAssetTypeWire(value: unknown): OrderAssetType | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  const alias = ORDER_ASSET_TYPE_ALIASES[trimmed.toUpperCase()];
+  if (alias) {
+    return alias;
+  }
+  const lower = trimmed.toLowerCase();
+  return (ORDER_ASSET_TYPES as readonly string[]).includes(lower)
+    ? (lower as OrderAssetType)
+    : undefined;
+}
+
+function normalizeOrderAssetTypeFields(order: Record<string, unknown>): Record<string, unknown> {
+  let next: Record<string, unknown> | undefined;
+  for (const key of ['assetType', 'asset_type']) {
+    const wire = toOrderAssetTypeWire(order[key]);
+    if (wire !== undefined && wire !== order[key]) {
+      next = { ...(next ?? order), [key]: wire };
+    }
+  }
+  return next ?? order;
+}
+
+/**
+ * Rewrite a known `assetType` / `asset_type` (canonical or deprecated uppercase alias) to the
+ * canonical lowercase wire value. Unrecognized values pass through unchanged; the API stays the
+ * authority. Never mutates the caller's body.
+ */
+export function normalizeOrderAssetTypeBody(
+  body: AccountOrderCommandBody
+): AccountOrderCommandBody {
+  const wrapped = (body as AccountOrderCommandRequest).order;
+  if (wrapped && typeof wrapped === 'object') {
+    const order = normalizeOrderAssetTypeFields(wrapped as Record<string, unknown>);
+    return order === wrapped ? body : { ...(body as AccountOrderCommandRequest), order };
+  }
+  return normalizeOrderAssetTypeFields(body as Record<string, unknown>) as AccountOrderCommandBody;
+}
+
+/** Thrown before any request is sent when an Event Contract order lacks required intent. */
+export class EventContractOrderValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EventContractOrderValidationError';
+  }
+}
+
+function isEventContractAssetValue(value: unknown): boolean {
+  return (
+    typeof value === 'string' && value.trim().toLowerCase() === EVENT_CONTRACT_ORDER_ASSET_TYPE
+  );
+}
+
+function prepareEventContractOrderFields(order: Record<string, unknown>): Record<string, unknown> {
+  const assetKey = 'assetType' in order ? 'assetType' : 'asset_type';
+  if (!isEventContractAssetValue(order[assetKey])) {
+    return order;
+  }
+  const effectKey = 'positionEffect' in order ? 'positionEffect' : 'position_effect';
+  const effect = order[effectKey];
+  const normalizedEffect = typeof effect === 'string' ? effect.trim().toLowerCase() : '';
+  if (normalizedEffect !== 'open' && normalizedEffect !== 'close') {
+    throw new EventContractOrderValidationError(
+      'Event Contract orders require positionEffect "open" or "close"; no request was sent.'
+    );
+  }
+  return {
+    ...order,
+    [assetKey]: EVENT_CONTRACT_ORDER_ASSET_TYPE,
+    [effectKey]: normalizedEffect,
+  };
+}
+
+/**
+ * Serialize Event Contract orders exactly and fail locally when lifecycle intent is missing.
+ *
+ * `FDXAssetType.EventContract` (`EVENT_CONTRACT`) is the public read value; the order command
+ * path takes the canonical `event_contract`. Other asset types pass through unchanged, and the
+ * API remains the authority for entitlement, closing-only state and provider enablement.
+ */
+export function prepareEventContractOrderBody(
+  body: AccountOrderCommandBody
+): AccountOrderCommandBody {
+  const wrapped = (body as AccountOrderCommandRequest).order;
+  if (wrapped && typeof wrapped === 'object') {
+    const order = prepareEventContractOrderFields(wrapped as Record<string, unknown>);
+    return order === wrapped ? body : { ...(body as AccountOrderCommandRequest), order };
+  }
+  const flat = prepareEventContractOrderFields(body as Record<string, unknown>);
+  return flat as AccountOrderCommandBody;
+}
+
 export interface CreateAccountOrderCommandParams {
   accountId: string;
   body?: AccountOrderCommandBody;
@@ -240,7 +372,11 @@ export interface PortalUrlParams {
   theme?: string | { preset?: string; custom?: Record<string, unknown> };
   brokers?: string[];
   kind?: 'broker' | 'exchange';
+  /** @deprecated Alias of `asset_classes`. */
   asset_types?: string[];
+  asset_classes?: string[];
+  /** Functional capabilities (e.g. orders, read_only); distinct from asset classes. */
+  capabilities?: string[];
   stage?: ('production' | 'beta' | 'alpha')[];
   email?: string;
   mode?: 'light' | 'dark';
@@ -488,7 +624,8 @@ export class V1Wrapper {
       throw new Error(`Invalid portal URL received from API: ${portalUrl}`);
     }
 
-    const { theme, brokers, kind, asset_types, stage, email, mode } = params || {};
+    const { theme, brokers, kind, asset_types, asset_classes, capabilities, stage, email, mode } =
+      params || {};
     if (theme) {
       portalUrl = appendThemeToURL(portalUrl, theme);
     }
@@ -498,9 +635,11 @@ export class V1Wrapper {
     if (kind) {
       portalUrl = appendKindToURL(portalUrl, kind);
     }
-    if (asset_types && asset_types.length > 0) {
-      portalUrl = appendAssetTypesToURL(portalUrl, asset_types);
-    }
+    portalUrl = appendAssetTypesToURL(portalUrl, [
+      ...(asset_types ?? []),
+      ...(asset_classes ?? []),
+    ]);
+    portalUrl = appendCapabilitiesToURL(portalUrl, capabilities);
     if (stage && stage.length > 0) {
       portalUrl = appendStageToURL(portalUrl, stage);
     }
@@ -764,7 +903,7 @@ export class V1Wrapper {
     return this.accountOrderResource<T>(params, '/events', options);
   }
 
-  getAccountOrderSchema<T = unknown>(
+  getAccountOrderSchema<T = AccountOrderSchemaResponse>(
     params: AccountOrderSchemaParams,
     options?: FinaticV1CallOptions
   ): Promise<FinaticV1Response<T>> {
@@ -785,11 +924,12 @@ export class V1Wrapper {
     params: CreateAccountOrderCommandParams,
     options?: FinaticV1CallOptions
   ): Promise<FinaticV1Response<T>> {
+    const data = prepareEventContractOrderBody(normalizeOrderAssetTypeBody(params.body ?? {}));
     return this.request<T>(
       'POST',
       `/api/v1/accounts/${encodeURIComponent(params.accountId)}/orders`,
       {
-        data: params.body ?? {},
+        data,
         idempotencyKey: this.requireIdempotencyKey(params.idempotencyKey),
       },
       options
@@ -806,7 +946,7 @@ export class V1Wrapper {
         params.orderId
       )}`,
       {
-        data: params.body ?? {},
+        data: normalizeOrderAssetTypeBody(params.body ?? {}),
         idempotencyKey: this.requireIdempotencyKey(params.idempotencyKey),
       },
       options

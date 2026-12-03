@@ -83,21 +83,55 @@ export function appendKindToURL(baseUrl: string, kind?: 'broker' | 'exchange'): 
   }
 }
 
+function normalizeFilterValues(values?: string[]): string[] {
+  const seen = new Set<string>();
+  for (const value of values ?? []) {
+    const normalized = String(value).trim().toLowerCase();
+    if (normalized) seen.add(normalized);
+  }
+  return [...seen];
+}
+
 /**
- * Append asset types (capabilities) filter to a portal URL.
- * Multiple values are AND-filtered (brokers that support all listed asset types).
+ * Append asset class filter to a portal URL as `asset_classes`.
+ * Accepts values from both `asset_types` (deprecated alias) and `asset_classes`; they are merged
+ * into one de-duplicated set. Never writes the legacy wire `capabilities` parameter.
+ * Multiple values are AND-filtered (brokers that support all listed asset classes).
  * @param baseUrl The base portal URL (may already have query parameters)
- * @param assetTypes Array of capability names (e.g. ['equity', 'crypto', 'options'])
- * @returns The portal URL with capabilities parameter appended
+ * @param assetTypes Array of asset class names (e.g. ['equity', 'crypto', 'options'])
+ * @returns The portal URL with asset_classes parameter appended
  */
 export function appendAssetTypesToURL(baseUrl: string, assetTypes?: string[]): string {
-  if (!assetTypes || assetTypes.length === 0) {
+  const values = normalizeFilterValues(assetTypes);
+  if (values.length === 0) {
     return baseUrl;
   }
 
   try {
     const url = new URL(baseUrl);
-    url.searchParams.set('capabilities', assetTypes.join(','));
+    url.searchParams.set('asset_classes', values.join(','));
+    return url.toString();
+  } catch {
+    return baseUrl;
+  }
+}
+
+/** Canonical name for {@link appendAssetTypesToURL}. */
+export const appendAssetClassesToURL = appendAssetTypesToURL;
+
+/**
+ * Append functional capability filter (e.g. orders, read_only) to a portal URL as
+ * `functional_capabilities`. Distinct from asset classes; never uses legacy `capabilities`.
+ */
+export function appendCapabilitiesToURL(baseUrl: string, capabilities?: string[]): string {
+  const values = normalizeFilterValues(capabilities);
+  if (values.length === 0) {
+    return baseUrl;
+  }
+
+  try {
+    const url = new URL(baseUrl);
+    url.searchParams.set('functional_capabilities', values.join(','));
     return url.toString();
   } catch {
     return baseUrl;
