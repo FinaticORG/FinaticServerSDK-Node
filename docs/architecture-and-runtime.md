@@ -21,5 +21,5 @@
 
 ## Operational Boundaries
 
-- Browser portal UX ownership is in `FinaticClientSDK`/`FinaticConnect`.
+- Browser portal UX ownership is in `FinaticClientSDK` and the hosted Connect flow in FinaticWeb (`/connect`).
 - Backend service authority remains in `finaticAPI`.
