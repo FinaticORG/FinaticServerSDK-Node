@@ -194,29 +194,33 @@ export interface SandboxPortalSessionContext {
   userId: string;
 }
 
+/**
+ * Link the deterministic sandbox user through the verified link-user route.
+ * Sandbox sessions derive the user id from the email; live sessions need the user's JWT.
+ */
 export async function linkPortalUserHttp(
   apiKey: string,
   sessionId: string,
   userId: string,
-  csrfToken: string,
+  linkEmail: string,
   baseUrl: string = DEFAULT_API_BASE_URL
 ): Promise<Record<string, unknown>> {
   const response = await axios.post(
-    `${baseUrl}/api/v1/portal/${sessionId}/user-link`,
-    { userId },
+    `${baseUrl}/api/v1/session/link-user`,
+    { user_id: userId, email: linkEmail },
     {
+      params: { session_id: sessionId },
       headers: {
         'x-api-key': apiKey,
         'X-Finatic-Environment': 'sandbox',
         'X-Session-ID': sessionId,
-        'x-csrf-token': csrfToken,
         ...DEVICE_HEADERS,
       },
       validateStatus: () => true,
     }
   );
   if (response.status >= 400) {
-    throw new Error(`Portal user-link failed: ${JSON.stringify(response.data)}`);
+    throw new Error(`Session link-user failed: ${JSON.stringify(response.data)}`);
   }
   return normalizePortalResponse(response.data);
 }
@@ -288,7 +292,7 @@ export async function createSandboxPortalSession(
   v1.setSessionContext(sessionId, companyId, csrfToken);
 
   const userId = sandboxUserIdFromEmail(linkEmail);
-  const linkResponse = await linkPortalUserHttp(apiKey, sessionId, userId, csrfToken, baseUrl);
+  const linkResponse = await linkPortalUserHttp(apiKey, sessionId, userId, linkEmail, baseUrl);
   if ((linkResponse as { errors?: unknown[] }).errors?.length) {
     throw new Error(JSON.stringify((linkResponse as { errors?: unknown[] }).errors));
   }
