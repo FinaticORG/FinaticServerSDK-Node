@@ -1,7 +1,7 @@
 /**
  * FDX v1 sandbox portal smoke — portal HTTP against local finaticAPI.
  *
- * Portal auth flows use direct HTTP (FinaticConnect surface). The server SDK is
+ * Portal auth flows use direct HTTP (hosted Connect flow surface). The server SDK is
  * used only for session creation.
  */
 
