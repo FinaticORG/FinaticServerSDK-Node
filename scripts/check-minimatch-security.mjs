@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// Exact security-reviewed pin: later 11.x releases drop Node 18 support.
-const patchedVersion = '11.0.1';
+// Exact security-reviewed pin. 11.0.10+ is the first 11.x clear of the
+// open minimatch advisories; it declares engines "20 || >=22", which is
+// advisory for this dev-only toolchain. The Node 18 CI job proves the dev
+// toolchain still runs there, and test:consumer-compatibility proves the
+// published package (production deps only) still installs on Node 18.
+const patchedVersion = '11.0.12';
+
+// Every glob release before 14.0.6 carries an open `ignore` advisory
+// (GHSA-c6wh-w8c3-cv3g; GHSA-qxr8-q827-836c for 13.0.5+). jest 30 and
+// test-exclude ask for glob ^13 / ^10, so package.json overrides them to 14.x.
+const minimumGlob = [14, 0, 6];
+const globBelowMinimum = (version) => {
+  const parts = version.split('.').map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    if (parts[i] !== minimumGlob[i]) return parts[i] < minimumGlob[i];
+  }
+  return false;
+};
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const args = process.argv.slice(2);
 assert.ok(
@@ -33,6 +49,14 @@ for (const [path, entry] of copies) {
 
 assert.equal(manifest.overrides?.minimatch, patchedVersion, 'Keep the exact minimatch override');
 
+const globCopies = Object.entries(lock.packages).filter(
+  ([path]) => path === 'node_modules/glob' || path.endsWith('/node_modules/glob')
+);
+for (const [path, entry] of globCopies) {
+  assert.ok(!globBelowMinimum(entry.version), `${path}: glob ${entry.version} is below 14.0.6`);
+  assert.equal(entry.dev, true, `${path}: glob must remain dev-only`);
+}
+
 // Optional implementation/review proof: compare every non-dev lock entry, not
 // just direct dependency versions. No git, semver or network dependency needed.
 if (args.length) {
@@ -54,5 +78,6 @@ if (args.length) {
 }
 
 console.log(
-  `Minimatch security gate passed: ${copies.length} dev-only copy/copies at ${patchedVersion}`
+  `Minimatch security gate passed: ${copies.length} dev-only copy/copies at ${patchedVersion}; ` +
+    `${globCopies.length} glob copy/copies at or above 14.0.6`
 );
