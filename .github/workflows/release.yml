@@ -77,15 +77,14 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
+          # Keep the X-Finatic-SDK header version in step with package.json.
+          node scripts/sync-sdk-version.mjs
+
+          # Changelog entry from conventional commits since the previous v* tag.
           if [[ "$DRY_RUN" != "true" ]]; then
-            if [[ -f CHANGELOG.md ]]; then
-              EXISTING="$(cat CHANGELOG.md)"
-            else
-              EXISTING="# Changelog"
-            fi
-            if ! grep -q "## ${VERSION}" CHANGELOG.md 2>/dev/null; then
-              printf '# Changelog\n\n## %s\n\n- Release from %s.\n\n%s\n' "$VERSION" "$GITHUB_SHA" "$(printf '%s' "$EXISTING" | sed '1{/^# Changelog$/d;}')" > CHANGELOG.md
-            fi
+            node scripts/release-changelog.mjs --version "$VERSION"
+          else
+            node scripts/release-changelog.mjs --version "$VERSION" --print
           fi
 
       - name: Run quality gate
@@ -127,7 +126,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add package.json package-lock.json CHANGELOG.md
+          git add package.json package-lock.json CHANGELOG.md src/version.ts
           if git diff --cached --quiet; then
             echo "No version/changelog changes to commit."
             exit 0

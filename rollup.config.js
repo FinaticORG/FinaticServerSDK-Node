@@ -8,6 +8,7 @@ const external = [
   'pino',
   'zod',
   'node-cache',
+  'node:crypto',
 ];
 
 export default [

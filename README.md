@@ -72,6 +72,40 @@ When an API response has no usable `code`, the SDK falls back to the derived `ca
 
 `fntc_sandbox_` keys use Finatic synthetic data. Broker paper/sim accounts stay `live`.
 
+### Retries
+
+Idempotent requests are retried on HTTP 429, 502, 503 and 504 and on network errors or timeouts:
+GET requests, and writes that carry an `Idempotency-Key` (the order commands require one). Writes
+without an idempotency key are never retried. Backoff is exponential with full jitter (0.5s base,
+8s cap); a `Retry-After` header is honored, and a `Retry-After` longer than 60s returns the error
+instead of waiting. Set `maxRetries` (default 3, env `FINATIC_MAX_RETRIES`) in the SDK config; `0`
+turns retries off.
+
+```ts
+const finatic = new FinaticServer(apiKey, { maxRetries: 5 });
+```
+
+### Pagination
+
+Account list endpoints page with `meta.has_more` and `meta.next_page_token` (pass it back as
+`pageToken`). The iterators follow pages for you and throw if a page returns an API error:
+
+```ts
+for await (const order of finatic.v1.iterateOrders({ accountId, limit: 200 })) {
+  console.log(order.orderId);
+}
+// Also: iteratePositions, iterateBalances, iterateTransactions, iterateAccountResource(resource, ...)
+// Order fills are offset-paged; iterateOrderFills follows meta.next_offset.
+for await (const fill of finatic.v1.iterateOrderFills({ accountId, orderId })) {
+  console.log(fill);
+}
+```
+
+### SDK identification
+
+Every request sends `X-Finatic-SDK: @finatic/server-node/<version>` alongside the existing headers,
+so Finatic can tell which SDK versions are calling the API. It carries no user or account data.
+
 `FinaticServer.init(apiKey, userId?)` is a shortcut that calls `startSession`. Use the constructor + `getToken()` when you only need to hand a token to the browser.
 
 ## Exact instrument descriptors
@@ -188,6 +222,7 @@ Subscribe to account-level order and transaction summaries with the public enums
 ```ts
 import {
   decodeGroupedSyncWebhook,
+  verifyWebhook,
   FDXWebhookSubscriptionCreateEventTypesEnum as WebhookEvent,
   type FDXWebhookSubscriptionCreate,
 } from '@finatic/server-node';
@@ -198,8 +233,9 @@ const subscription: FDXWebhookSubscriptionCreate = {
 };
 await finatic.v1.createWebhookSubscription(subscription);
 
-// After verifying the delivery signature, pass the JSON string or parsed unknown body.
-const event = decodeGroupedSyncWebhook(verifiedBody);
+// Verify the delivery with verifyWebhook (see "Verifying webhook deliveries"), then decode it.
+const verified = verifyWebhook(rawBody, headers, process.env.FINATIC_WEBHOOK_SECRET!);
+const event = decodeGroupedSyncWebhook(verified);
 console.log(event.data.contractVersion); // account.resource.sync-summary.v1
 console.log(event.data.batchId, event.data.origin, event.data.completedAt);
 console.log(event.data.result.resourceUrl, event.data.result.cursor);
@@ -213,6 +249,41 @@ fetch result URLs, or decode legacy per-resource events. Counts are non-negative
 OpenAPI defaults are applied when version fields are omitted. The raw `FDXWebhookPayload`,
 `FDXSyncSummaryData`, result/count types, and create/update subscription types are also exported.
 Existing FDX v1 methods and event names remain unchanged.
+
+### Verifying webhook deliveries
+
+Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as `X-Finatic-Signature`): an
+HMAC-SHA256 of the exact raw request body, keyed with your endpoint's signing secret as shown in the
+portal (use the string as-is; do not hex-decode it). `verifyWebhook` checks it in constant time,
+rejects deliveries whose signed `createdAt` is more than `toleranceSeconds` (default 300) from now,
+and returns the typed `FDXWebhookPayload`.
+
+```ts
+import express from 'express';
+import { verifyWebhook, WebhookVerificationError } from '@finatic/server-node';
+
+app.post('/webhooks/finatic', express.raw({ type: 'application/json' }), (req, res) => {
+  try {
+    const event = verifyWebhook(req.body, req.headers, process.env.FINATIC_WEBHOOK_SECRET!);
+    // Deliveries can repeat: dedupe on event.eventId.
+    console.log(event.eventType, event.eventId);
+    res.sendStatus(204);
+  } catch (error) {
+    if (error instanceof WebhookVerificationError) {
+      res.status(400).send(error.reason);
+      return;
+    }
+    throw error;
+  }
+});
+```
+
+Pass the raw body (string, `Buffer` or `Uint8Array`), never a parsed object: `JSON.stringify` does not
+reproduce the signed bytes, so `verifyWebhook` throws a `TypeError` for objects. The
+`Finatic-Timestamp` header is not signed, which is why the window uses the body's `createdAt`. Pass
+`0` or `null` as `toleranceSeconds` to skip the window, for example when reprocessing a manual
+redelivery. Failure reasons: `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
+`invalid_payload`, `missing_timestamp`, `timestamp_outside_tolerance`.
 
 Contract provenance and the curated source schemas are committed in
 [`docs/grouped-sync-openapi-provenance.json`](docs/grouped-sync-openapi-provenance.json).

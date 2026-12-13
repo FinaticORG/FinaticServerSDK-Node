@@ -6,6 +6,8 @@
  */
 
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
+import { DEFAULT_RETRY_OPTIONS, retryDelay, type RetryOptions } from '../utils/retry';
+import { SDK_IDENTIFIER } from '../version';
 
 import type { SdkConfig, FinaticApiEnvironment } from '../config';
 import type { AccountOrderSchemaResponse } from '../openapi/models/account-order-schema-response';
@@ -145,6 +147,17 @@ export interface AccountOrderParams {
   accountId: string;
   orderId: string;
 }
+
+/** Order fills are offset-paged (`meta.has_more` / `meta.next_offset`); limit <= 1000. */
+export interface AccountOrderFillsParams extends AccountOrderParams {
+  limit?: number;
+  offset?: number;
+}
+
+/** Keyset iteration parameters for account list resources. */
+export type AccountIterateParams = Omit<AccountScopedParams, 'offset' | 'pageToken'> & {
+  pageToken?: string;
+};
 
 /** Order lifecycle direction published by the v1 account-order contract. */
 export type FDXOrderPositionIntent =
@@ -453,9 +466,24 @@ export class V1Wrapper {
   private csrfToken?: string;
   private userId?: string;
 
-  constructor(apiKey: string, sdkConfig: SdkConfig, client?: AxiosInstance) {
+  private readonly retryOptions: RetryOptions;
+
+  constructor(
+    apiKey: string,
+    sdkConfig: SdkConfig,
+    client?: AxiosInstance,
+    retryOverrides?: Partial<RetryOptions>
+  ) {
     this.apiKey = apiKey;
     this.sdkConfig = sdkConfig;
+    const maxRetries = sdkConfig.maxRetries;
+    this.retryOptions = {
+      ...DEFAULT_RETRY_OPTIONS,
+      ...(typeof maxRetries === 'number' && Number.isFinite(maxRetries)
+        ? { maxRetries: Math.max(0, Math.floor(maxRetries)) }
+        : {}),
+      ...(retryOverrides ?? {}),
+    };
     this.client =
       client ??
       axios.create({
@@ -849,7 +877,7 @@ export class V1Wrapper {
    */
   async *iterateAccountResource<Row = unknown>(
     resource: string,
-    params: Omit<AccountScopedParams, 'offset' | 'pageToken'> & { pageToken?: string },
+    params: AccountIterateParams,
     options?: FinaticV1CallOptions
   ): AsyncGenerator<Row, void, undefined> {
     let pageToken = params.pageToken;
@@ -882,6 +910,80 @@ export class V1Wrapper {
     }
   }
 
+  /** Iterate every order of an account (keyset pagination). */
+  iterateOrders<Row = FDXBrokerOrder>(
+    params: AccountIterateParams,
+    options?: FinaticV1CallOptions
+  ): AsyncGenerator<Row, void, undefined> {
+    return this.iterateAccountResource<Row>('orders', params, options);
+  }
+
+  /** Iterate every position of an account (keyset pagination). */
+  iteratePositions<Row = FDXBrokerPosition>(
+    params: AccountIterateParams,
+    options?: FinaticV1CallOptions
+  ): AsyncGenerator<Row, void, undefined> {
+    return this.iterateAccountResource<Row>('positions', params, options);
+  }
+
+  /** Iterate every balance row of an account (keyset pagination). */
+  iterateBalances<Row = unknown>(
+    params: AccountIterateParams,
+    options?: FinaticV1CallOptions
+  ): AsyncGenerator<Row, void, undefined> {
+    return this.iterateAccountResource<Row>('balances', params, options);
+  }
+
+  /** Iterate every transaction of an account (keyset pagination). */
+  iterateTransactions<Row = unknown>(
+    params: AccountIterateParams,
+    options?: FinaticV1CallOptions
+  ): AsyncGenerator<Row, void, undefined> {
+    return this.iterateAccountResource<Row>('transactions', params, options);
+  }
+
+  /**
+   * Iterate every fill of one order. Fills are offset-paged: follows
+   * `meta.next_offset` while `meta.has_more` is true. Throws on an API error.
+   *
+   * @example
+   * ```typescript-server
+   * for await (const fill of finatic.v1.iterateOrderFills({ accountId, orderId })) {
+   *   console.log(fill);
+   * }
+   * ```
+   */
+  async *iterateOrderFills<Row = FDXBrokerOrderFill>(
+    params: AccountOrderFillsParams,
+    options?: FinaticV1CallOptions
+  ): AsyncGenerator<Row, void, undefined> {
+    let offset = params.offset;
+    for (;;) {
+      const page = await this.getAccountOrderFills<Row[]>(
+        {
+          accountId: params.accountId,
+          orderId: params.orderId,
+          ...(params.limit !== undefined ? { limit: params.limit } : {}),
+          ...(offset !== undefined ? { offset } : {}),
+        },
+        options
+      );
+      const failure = page.errors[0];
+      if (failure) {
+        throw new Error(`Listing order fills failed: ${failure.code}: ${failure.message}`);
+      }
+      for (const row of page.data ?? []) {
+        yield row;
+      }
+      const next = page.meta?.next_offset;
+      if (!page.meta?.has_more || typeof next !== 'number' || next <= (offset ?? 0)) {
+        // No more pages, or a non-advancing offset that would loop forever.
+        return;
+      }
+      offset = next;
+    }
+  }
+
   getAccountOrder<T = FDXBrokerOrder>(
     params: AccountOrderParams,
     options?: FinaticV1CallOptions
@@ -889,11 +991,15 @@ export class V1Wrapper {
     return this.accountOrderResource<T>(params, '', options);
   }
 
+  /** GET .../orders/{orderId}/fills (offset-paged; see iterateOrderFills). */
   getAccountOrderFills<T = FDXBrokerOrderFill[]>(
-    params: AccountOrderParams,
+    params: AccountOrderFillsParams,
     options?: FinaticV1CallOptions
   ): Promise<FinaticV1Response<T>> {
-    return this.accountOrderResource<T>(params, '/fills', options);
+    return this.accountOrderResource<T>(params, '/fills', options, {
+      limit: params.limit,
+      offset: params.offset,
+    });
   }
 
   getAccountOrderEvents<T = FDXBrokerOrderEvent[]>(
@@ -1074,14 +1180,15 @@ export class V1Wrapper {
   private accountOrderResource<T>(
     params: AccountOrderParams,
     suffix: string,
-    options?: FinaticV1CallOptions
+    options?: FinaticV1CallOptions,
+    query?: Record<string, QueryValue>
   ): Promise<FinaticV1Response<T>> {
     return this.request<T>(
       'GET',
       `/api/v1/accounts/${encodeURIComponent(params.accountId)}/orders/${encodeURIComponent(
         params.orderId
       )}${suffix}`,
-      {},
+      query ? { params: query } : {},
       options
     );
   }
@@ -1099,6 +1206,7 @@ export class V1Wrapper {
     apiKeyOverride?: string
   ): Promise<FinaticV1Response<T>> {
     const headers: Record<string, string> = {
+      'X-Finatic-SDK': SDK_IDENTIFIER,
       'x-api-key': apiKeyOverride ?? this.apiKey,
       'x-request-id': generateRequestId(),
       'X-Finatic-Environment': options?.environment ?? this.sdkConfig.apiEnvironment,
@@ -1115,19 +1223,46 @@ export class V1Wrapper {
       params: this.cleanParams(request.params),
       data: request.data,
     };
-    try {
-      const response: AxiosResponse<unknown> = await this.client.request(config);
-      return this.normalizeResponse<T>(response.data);
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        return this.normalizeErrorResponse<T>(
-          error.response.data,
-          error.response.status,
-          error.response.headers
-        );
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const response: AxiosResponse<unknown> = await this.client.request(config);
+        return this.normalizeResponse<T>(response.data);
+      } catch (error) {
+        const delay = this.retryDelayFor(error, attempt, method, headers);
+        if (delay !== null) {
+          await this.retryOptions.sleep(delay);
+          continue;
+        }
+        if (axios.isAxiosError(error) && error.response) {
+          return this.normalizeErrorResponse<T>(
+            error.response.data,
+            error.response.status,
+            error.response.headers
+          );
+        }
+        throw error;
       }
-      throw error;
     }
+  }
+
+  /** Backoff before retrying `error`, or null when the request must not be retried. */
+  private retryDelayFor(
+    error: unknown,
+    attempt: number,
+    method: HttpMethod,
+    headers: Record<string, string>
+  ): number | null {
+    if (!axios.isAxiosError(error) || error.code === 'ERR_CANCELED') {
+      return null;
+    }
+    return retryDelay(
+      attempt,
+      method,
+      headers,
+      error.response?.status,
+      error.response?.headers,
+      this.retryOptions
+    );
   }
 
   private normalizeResponse<T>(payload: unknown): FinaticV1Response<T> {
