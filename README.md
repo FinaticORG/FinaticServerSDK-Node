@@ -372,6 +372,9 @@ if (event.eventType === 'account.orders.updated') {
 
 The decoder throws for malformed or non-grouped events; it does not authenticate deliveries,
 fetch result URLs, or decode legacy per-resource events. Counts are non-negative integers.
+`data.completionEvidence` (order history coverage and persistence audit) is typed and may be
+`null`. Fields added by newer Finatic releases are kept rather than rejected; required fields are
+still validated.
 OpenAPI defaults are applied when version fields are omitted. The raw `FDXWebhookPayload`,
 `FDXSyncSummaryData`, result/count types, and create/update subscription types are also exported.
 Existing FDX v1 methods and event names remain unchanged.
@@ -382,7 +385,10 @@ Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as `X-Finati
 HMAC-SHA256 of the exact raw request body, keyed with your endpoint's signing secret as shown in the
 portal (use the string as-is; do not hex-decode it). `verifyWebhook` checks it in constant time,
 rejects deliveries whose signed `createdAt` is more than `toleranceSeconds` (default 300) from now,
-and returns the typed `FDXWebhookPayload`.
+and returns the typed event (`FDXVerifiedWebhookEvent`). Its `eventType` is one of the catalog
+names (`FDXWebhookEventType`) or, for event types added after your SDK version, any other string:
+a correctly signed delivery is never rejected just because its type is new, so handle unknown
+types by ignoring or logging them.
 
 ```ts
 import express from 'express';
@@ -405,11 +411,22 @@ app.post('/webhooks/finatic', express.raw({ type: 'application/json' }), (req, r
 ```
 
 Pass the raw body (string, `Buffer` or `Uint8Array`), never a parsed object: `JSON.stringify` does not
-reproduce the signed bytes, so `verifyWebhook` throws a `TypeError` for objects. The
-`Finatic-Timestamp` header is not signed, which is why the window uses the body's `createdAt`. Pass
-`0` or `null` as `toleranceSeconds` to skip the window, for example when reprocessing a manual
-redelivery. Failure reasons: `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
+reproduce the signed bytes, so `verifyWebhook` throws a `TypeError` for objects. Failure reasons: `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
 `invalid_payload`, `missing_timestamp`, `timestamp_outside_tolerance`.
+
+**Replay protection and duplicates.**
+
+- **Dedupe on `eventId`.** Delivery is at-least-once. Retries and redeliveries resend the same
+  body, so they carry the same `eventId` and the same `createdAt`. Record processed `eventId`s and
+  skip repeats; this is also your replay protection beyond the time window.
+- **Old or redelivered events: pass `toleranceSeconds` `null` (or `0`).** The window is measured
+  from the event's `createdAt`, not from when it was sent, so a manual redelivery or a delivery
+  delayed by a backlog can be older than 5 minutes. Verify those with the window off and rely on
+  `eventId` dedupe.
+- **The `Finatic-Timestamp` header is not signed.** Only the body is signed, so the window uses the
+  signed body's `createdAt` and ignores the header.
+- **Planned:** a v2 signing scheme that signs a timestamp together with the body. The current
+  `sha256=` scheme stays supported; `verifyWebhook` will accept both when it ships.
 
 Contract provenance and the curated source schemas are committed in
 [`docs/grouped-sync-openapi-provenance.json`](docs/grouped-sync-openapi-provenance.json).

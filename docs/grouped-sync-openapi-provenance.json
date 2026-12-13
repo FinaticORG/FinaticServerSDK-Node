@@ -1,10 +1,11 @@
 {
   "sourceRepository": "https://github.com/FinaticORG/FinaticAPI",
-  "sourcePullRequest": 972,
-  "sourceCommit": "cbdeb6312d6817293b6dbc199e270d7f5ff320cc",
+  "sourcePullRequest": null,
+  "sourceBranch": "develop",
+  "sourceCommit": "6508c45e1dff2624798acf6af502233226a626a5",
   "artifactPath": "artifacts/openapi/finaticapi-v1.json",
-  "artifactSha256": "3e214865c34bfdf7735561fe8a4d0989feeba664901f59b7525614e601d11470",
-  "method": "Scoped manual curation: literal const/enum unions, exact required/nullable fields; no full regeneration or ignore-policy changes. Existing subscription enums gain only the two grouped names. Runtime decoder is handwritten and restricted to grouped summaries.",
+  "artifactSha256": "a349234b246c466123d8bf0cfdc6256ae9d2e4bb165da18b2f5c0e4d7d060251",
+  "method": "Scoped manual curation: literal const/enum unions, exact required/nullable fields; no full regeneration or ignore-policy changes. Re-pinned to FinaticAPI develop to pick up completionEvidence (FDXSyncCompletionEvidence, FDXHistoryCoverageReceipt, FDXPersistenceAuditReceipt) and order.fill.created. Runtime decoder is handwritten, restricted to grouped summaries, and tolerates unknown additive fields.",
   "schemas": {
     "FDXSyncSummaryChangeCounts": {
       "additionalProperties": false,
@@ -102,6 +103,192 @@
       "title": "FDXSyncSummaryResult",
       "type": "object"
     },
+    "FDXSyncCompletionEvidence": {
+      "additionalProperties": false,
+      "description": "Versioned, privacy-safe order completion evidence.",
+      "properties": {
+        "historyCoverage": {
+          "$ref": "#/components/schemas/FDXHistoryCoverageReceipt"
+        },
+        "persistenceAudit": {
+          "$ref": "#/components/schemas/FDXPersistenceAuditReceipt"
+        }
+      },
+      "required": [
+        "historyCoverage",
+        "persistenceAudit"
+      ],
+      "title": "FDXSyncCompletionEvidence",
+      "type": "object"
+    },
+    "FDXHistoryCoverageReceipt": {
+      "additionalProperties": false,
+      "description": "Privacy-safe proof of the order-history boundary that was exhausted.",
+      "properties": {
+        "boundaryMode": {
+          "enum": [
+            "provider_unbounded",
+            "fixed_date",
+            "account_opened_at",
+            "provider_retention",
+            "unknown"
+          ],
+          "title": "Boundarymode",
+          "type": "string"
+        },
+        "exhaustionEvidence": {
+          "anyOf": [
+            {
+              "enum": [
+                "pagination_exhausted",
+                "range_exhausted",
+                "provider_boundary",
+                "empty_exhausted"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exhaustionevidence"
+        },
+        "failureCategory": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failurecategory"
+        },
+        "initialRequest": {
+          "title": "Initialrequest",
+          "type": "boolean"
+        },
+        "observedEarliestAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observedearliestat"
+        },
+        "requestedLowerBound": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requestedlowerbound"
+        },
+        "retryable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retryable"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "incomplete",
+            "coverage_unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "boundaryMode",
+        "initialRequest",
+        "status"
+      ],
+      "title": "FDXHistoryCoverageReceipt",
+      "type": "object"
+    },
+    "FDXPersistenceAuditReceipt": {
+      "additionalProperties": false,
+      "description": "Aggregate-only proof that fetched orders reached durable storage.",
+      "properties": {
+        "durableFillCount": {
+          "minimum": 0,
+          "title": "Durablefillcount",
+          "type": "integer"
+        },
+        "persistedFillCount": {
+          "minimum": 0,
+          "title": "Persistedfillcount",
+          "type": "integer"
+        },
+        "persistedLifecycleCount": {
+          "minimum": 0,
+          "title": "Persistedlifecyclecount",
+          "type": "integer"
+        },
+        "persistedTerminalCount": {
+          "minimum": 0,
+          "title": "Persistedterminalcount",
+          "type": "integer"
+        },
+        "savedCount": {
+          "minimum": 0,
+          "title": "Savedcount",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "not_attempted",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "savedCount",
+        "persistedTerminalCount",
+        "persistedLifecycleCount",
+        "persistedFillCount",
+        "durableFillCount"
+      ],
+      "title": "FDXPersistenceAuditReceipt",
+      "type": "object"
+    },
     "FDXSyncSummaryData": {
       "additionalProperties": false,
       "description": "Typed data contract for account resource grouped-sync events.",
@@ -126,6 +313,17 @@
           "format": "date-time",
           "title": "Completedat",
           "type": "string"
+        },
+        "completionEvidence": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/FDXSyncCompletionEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "contractVersion": {
           "const": "account.resource.sync-summary.v1",
@@ -285,6 +483,7 @@
             "order.created",
             "order.updated",
             "order.filled",
+            "order.fill.created",
             "order.cancelled",
             "order.rejected",
             "connection.reauth.required"
@@ -328,10 +527,6 @@
     "FDXWebhookSubscriptionCreate": {
       "description": "Create a webhook subscription for customer event delivery.",
       "properties": {
-        "_id": {
-          "title": "Id",
-          "type": "string"
-        },
         "description": {
           "anyOf": [
             {
@@ -369,6 +564,7 @@
               "order.created",
               "order.updated",
               "order.filled",
+              "order.fill.created",
               "order.cancelled",
               "order.rejected",
               "connection.reauth.required"
@@ -397,10 +593,6 @@
     "FDXWebhookSubscriptionUpdate": {
       "description": "Mutable webhook subscription fields.",
       "properties": {
-        "_id": {
-          "title": "Id",
-          "type": "string"
-        },
         "description": {
           "anyOf": [
             {
@@ -431,6 +623,7 @@
                   "order.created",
                   "order.updated",
                   "order.filled",
+                  "order.fill.created",
                   "order.cancelled",
                   "order.rejected",
                   "connection.reauth.required"

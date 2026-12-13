@@ -6,8 +6,21 @@
   which SDK versions are in use. Existing headers are unchanged.
 - `verifyWebhook(payload, headers, secret, toleranceSeconds = 300)` checks the
   `Finatic-Signature` HMAC-SHA256 over the raw body in constant time, enforces a replay window on
-  the signed `createdAt`, and returns the typed `FDXWebhookPayload`. Failures throw
-  `WebhookVerificationError` with a `reason`.
+  the signed `createdAt`, and returns the typed `FDXVerifiedWebhookEvent`. Failures throw
+  `WebhookVerificationError` with a `reason`. A signature-valid delivery of an event type newer than
+  the SDK is returned (its `eventType` is widened to `string`), not rejected.
+- **Fix:** `decodeGroupedSyncWebhook` accepted no real grouped delivery: the sender always includes
+  `data.completionEvidence`, which the strict schema rejected. The schema now matches the sender
+  (typed, nullable `completionEvidence`) and keeps unknown additive fields instead of failing.
+  New exported types: `FDXSyncCompletionEvidence`, `FDXHistoryCoverageReceipt`,
+  `FDXPersistenceAuditReceipt`, `FDXWebhookEventType`, `FDXVerifiedWebhookEvent`.
+- `order.fill.created` is in the webhook payload and subscription event types
+  (`FDXWebhookSubscriptionCreateEventTypesEnum.OrderFillCreated`), matching the API catalog. The
+  curated webhook schemas are re-pinned to FinaticAPI develop `6508c45e`.
+- README: dedupe on `eventId`, verify redeliveries with `toleranceSeconds: null`, the timestamp
+  header is unsigned; a timestamp-signing v2 scheme is a planned follow-up.
+- Release flow: after publishing, the workflow also opens a version sync PR to develop, so develop
+  no longer lags the published version. develop is synced to 1.0.9 now.
 - Idempotent requests (GET, and writes carrying an `Idempotency-Key`) retry on 429/502/503/504 and
   network errors with full-jitter exponential backoff, honoring `Retry-After` up to 60s.
   `maxRetries` (default 3, `FINATIC_MAX_RETRIES`) controls it; `0` disables. Writes without an
