@@ -216,3 +216,9 @@ Existing FDX v1 methods and event names remain unchanged.
 
 Contract provenance and the curated source schemas are committed in
 [`docs/grouped-sync-openapi-provenance.json`](docs/grouped-sync-openapi-provenance.json).
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).
+The license covers this SDK only; use of the Finatic API and service is subject
+to Finatic's terms of service.

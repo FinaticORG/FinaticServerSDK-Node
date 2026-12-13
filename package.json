@@ -7,7 +7,9 @@
   "files": [
     "dist",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "rollup -c && npm run build:types",
@@ -50,7 +52,7 @@
     "name": "Finatic",
     "email": "support@finatic.dev"
   },
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/FinaticORG/FinaticServerSDK-Node.git"
