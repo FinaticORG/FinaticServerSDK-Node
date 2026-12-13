@@ -1,0 +1,125 @@
+[
+  {
+    "name": "queued-synchronize-after-disable",
+    "actor": "dependabot[bot]",
+    "action": "synchronize",
+    "pull_request": {
+      "number": 123,
+      "html_url": "https://example.invalid/pull/123",
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "auto_merge": null,
+      "merged": false
+    },
+    "review": {
+      "outcome": "ACCEPT",
+      "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "required_checks": "success",
+    "previous_action": "explicit-auto-merge-disable",
+    "update_type": "version-update:semver-patch"
+  },
+  {
+    "name": "missing-verdict",
+    "actor": "dependabot[bot]",
+    "action": "opened",
+    "pull_request": {
+      "number": 123,
+      "html_url": "https://example.invalid/pull/123",
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "auto_merge": null,
+      "merged": false
+    },
+    "review": null,
+    "required_checks": "success",
+    "previous_action": "explicit-auto-merge-disable",
+    "update_type": "version-update:semver-patch"
+  },
+  {
+    "name": "stale-head-verdict",
+    "actor": "dependabot[bot]",
+    "action": "synchronize",
+    "pull_request": {
+      "number": 123,
+      "html_url": "https://example.invalid/pull/123",
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "auto_merge": null,
+      "merged": false
+    },
+    "review": {
+      "outcome": "ACCEPT",
+      "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "required_checks": "success",
+    "previous_action": "explicit-auto-merge-disable",
+    "update_type": "version-update:semver-patch"
+  },
+  {
+    "name": "red-checks",
+    "actor": "dependabot[bot]",
+    "action": "opened",
+    "pull_request": {
+      "number": 123,
+      "html_url": "https://example.invalid/pull/123",
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "auto_merge": null,
+      "merged": false
+    },
+    "review": {
+      "outcome": "ACCEPT",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "required_checks": "failure",
+    "previous_action": "explicit-auto-merge-disable",
+    "update_type": "version-update:semver-patch"
+  },
+  {
+    "name": "pending-checks",
+    "actor": "dependabot[bot]",
+    "action": "opened",
+    "pull_request": {
+      "number": 123,
+      "html_url": "https://example.invalid/pull/123",
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "auto_merge": null,
+      "merged": false
+    },
+    "review": {
+      "outcome": "ACCEPT",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "required_checks": "pending",
+    "previous_action": "explicit-auto-merge-disable",
+    "update_type": "version-update:semver-patch"
+  },
+  {
+    "name": "accepted-current-head-green",
+    "actor": "dependabot[bot]",
+    "action": "opened",
+    "pull_request": {
+      "number": 123,
+      "html_url": "https://example.invalid/pull/123",
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "auto_merge": null,
+      "merged": false
+    },
+    "review": {
+      "outcome": "ACCEPT",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "required_checks": "success",
+    "previous_action": "explicit-auto-merge-disable",
+    "update_type": "version-update:semver-patch"
+  }
+]
