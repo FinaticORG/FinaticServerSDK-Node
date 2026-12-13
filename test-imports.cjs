@@ -62,3 +62,13 @@ for (const eventType of Object.values(FDXGroupedSyncEventType)) {
     throw new Error('Expected typed grouped summary decoder in the built package');
   }
 }
+
+{
+  const fixtures = require('./tests/fixtures/webhook-signature-fixtures.json');
+  const { verifyWebhook, WebhookVerificationError } = require('./dist/index.cjs');
+  const fixture = fixtures.fixtures[0];
+  const event = verifyWebhook(fixture.body, fixture.headers, fixtures.secret, null);
+  if (event.eventId !== fixture.headers['Finatic-Event-Id'] || typeof WebhookVerificationError !== 'function') {
+    throw new Error('Expected verifyWebhook in the CommonJS package');
+  }
+}

@@ -1,5 +1,47 @@
 # Changelog
 
+## Unreleased
+
+- Every request sends `X-Finatic-SDK: @finatic/server-node/<version>` so Finatic can see
+  which SDK versions are in use. Existing headers are unchanged.
+- `verifyWebhook(payload, headers, secret, toleranceSeconds = 300)` checks the
+  `Finatic-Signature` HMAC-SHA256 over the raw body in constant time, enforces a replay window on
+  the signed `createdAt`, and returns the typed `FDXWebhookPayload`. Failures throw
+  `WebhookVerificationError` with a `reason`.
+- Idempotent requests (GET, and writes carrying an `Idempotency-Key`) retry on 429/502/503/504 and
+  network errors with full-jitter exponential backoff, honoring `Retry-After` up to 60s.
+  `maxRetries` (default 3, `FINATIC_MAX_RETRIES`) controls it; `0` disables. Writes without an
+  idempotency key are never retried.
+- New async iterators: `iterateOrders`, `iteratePositions`, `iterateBalances`,
+  `iterateTransactions` (keyset `pageToken`) and `iterateOrderFills` (offset paging);
+  `getAccountOrderFills` accepts `limit` / `offset`.
+- Release changelog entries are now generated from conventional commits instead of
+  "Release from <sha>".
+
+## 1.0.9
+
+### Features
+
+- **v1:** pageToken support, response meta and iterateAccountResource
+- **v1:** getAccountRiskStatus with a typed FeatureNotSupportedError (#264)
+- expose typed grouped sync webhook summaries
+
+### Fixes
+
+- **v1:** derive traceId from wire trace_id, not _id
+- **v1:** stop iterating when the next page token repeats
+- repin grouped webhook provenance
+
+### Other changes
+
+- chore: pin patched minimatch across dev toolchain
+- ci: run CI on develop/staging pushes for release-lane evidence
+- chore: repin grouped sync API provenance
+- chore: **deps:** bump follow-redirects from 1.16.0 to 1.16.2 (#248)
+- chore: **deps-dev:** bump the development-dependencies group with 12 updates (#246)
+- chore: **deps:** bump the production-dependencies group with 4 updates (#245)
+- chore: **deps:** bump zod from 4.6.5 to 4.6.6 (#244)
+
 ## 1.0.8
 
 - Release from d09d08c3cec4f40f8e19614edb8a8918a707f8dc.
