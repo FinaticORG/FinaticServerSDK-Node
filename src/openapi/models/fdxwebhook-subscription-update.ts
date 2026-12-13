@@ -38,6 +38,7 @@ export enum FDXWebhookSubscriptionUpdateEventTypesEnum {
   OrderCreated = 'order.created',
   OrderUpdated = 'order.updated',
   OrderFilled = 'order.filled',
+  OrderFillCreated = 'order.fill.created',
   OrderCancelled = 'order.cancelled',
   OrderRejected = 'order.rejected',
   ConnectionReauthRequired = 'connection.reauth.required',

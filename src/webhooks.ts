@@ -13,6 +13,17 @@ export const FDXGroupedSyncEventType = {
 export type FDXGroupedSyncEventType =
   (typeof FDXGroupedSyncEventType)[keyof typeof FDXGroupedSyncEventType];
 
+/** Webhook event types in the published v1 catalog. */
+export type FDXWebhookEventType = FDXWebhookPayload['eventType'];
+
+/**
+ * A verified delivery. `eventType` is a catalog name, or any other string for event
+ * types added after this SDK version (handle them as unknown rather than failing).
+ */
+export type FDXVerifiedWebhookEvent = Omit<FDXWebhookPayload, 'eventType'> & {
+  eventType: FDXWebhookEventType | (string & {});
+};
+
 type SummaryEnvelope = Omit<FDXWebhookPayload, 'eventType' | 'data'>;
 type SummaryData = FDXSyncSummaryData & {
   contractVersion: 'account.resource.sync-summary.v1';
@@ -29,15 +40,51 @@ export type FDXGroupedSyncWebhookPayload =
       data: SummaryData;
     });
 
+// Loose objects: required fields are validated, unknown additive fields from newer
+// senders are kept instead of failing the whole delivery.
 const count = z.number().int().nonnegative();
-const changeCounts = z.strictObject({
+const changeCounts = z.looseObject({
   created: count,
   updated: count,
   deleted: count,
   unchanged: count,
 });
 const ordersChangeCounts = changeCounts.extend({ fillsCreated: count });
-const summary = z.strictObject({
+const historyCoverage = z.looseObject({
+  version: z.literal(1).default(1),
+  boundaryMode: z.enum([
+    'provider_unbounded',
+    'fixed_date',
+    'account_opened_at',
+    'provider_retention',
+    'unknown',
+  ]),
+  initialRequest: z.boolean(),
+  requestedLowerBound: z.iso.date().nullable().optional(),
+  observedEarliestAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  status: z.enum(['complete', 'incomplete', 'coverage_unknown']),
+  exhaustionEvidence: z
+    .enum(['pagination_exhausted', 'range_exhausted', 'provider_boundary', 'empty_exhausted'])
+    .nullable()
+    .optional(),
+  failureCategory: z
+    .string()
+    .regex(/^[A-Z][A-Z0-9_]*$/)
+    .nullable()
+    .optional(),
+  retryable: z.boolean().nullable().optional(),
+});
+const persistenceAudit = z.looseObject({
+  version: z.literal(1).default(1),
+  status: z.enum(['succeeded', 'not_attempted', 'failed']),
+  savedCount: count,
+  persistedTerminalCount: count,
+  persistedLifecycleCount: count,
+  persistedFillCount: count,
+  durableFillCount: count,
+});
+const completionEvidence = z.looseObject({ historyCoverage, persistenceAudit });
+const summary = z.looseObject({
   contractVersion: z
     .literal('account.resource.sync-summary.v1')
     .default('account.resource.sync-summary.v1'),
@@ -45,7 +92,8 @@ const summary = z.strictObject({
   origin: z.enum(['initialSync', 'poll']),
   completedAt: z.iso.datetime({ offset: true }),
   changeCounts: z.union([ordersChangeCounts, changeCounts]),
-  result: z.strictObject({ resourceUrl: z.string().min(1), cursor: z.string().min(1) }),
+  result: z.looseObject({ resourceUrl: z.string().min(1), cursor: z.string().min(1) }),
+  completionEvidence: completionEvidence.nullable().optional(),
 });
 const envelope = {
   schemaVersion: z.literal('v1').default('v1'),
@@ -55,7 +103,7 @@ const envelope = {
   companyAccountId: z.string(),
   accountId: z.string().nullable().default(null),
   grantId: z.string().nullable().default(null),
-  resource: z.strictObject({
+  resource: z.looseObject({
     resourceType: z.string(),
     resourceId: z.string(),
     accountId: z.string().nullable().default(null),
@@ -63,12 +111,12 @@ const envelope = {
   }),
 };
 const groupedSummary = z.discriminatedUnion('eventType', [
-  z.strictObject({
+  z.looseObject({
     ...envelope,
     eventType: z.literal(FDXGroupedSyncEventType.AccountOrdersUpdated),
     data: summary.extend({ changeCounts: ordersChangeCounts }),
   }),
-  z.strictObject({
+  z.looseObject({
     ...envelope,
     eventType: z.literal(FDXGroupedSyncEventType.AccountTransactionsUpdated),
     data: summary,
@@ -79,9 +127,12 @@ const groupedSummary = z.discriminatedUnion('eventType', [
  * Decode a JSON string or parsed unknown value. Throws for malformed or non-grouped payloads.
  * Applies the OpenAPI defaults; validates shape, not authenticity. Verify delivery signatures first.
  * Orders require fillsCreated; transactions retain the artifact's change-count union.
+ * `data.completionEvidence` is optional and nullable; unknown additive fields are kept.
  */
 export function decodeGroupedSyncWebhook(payload: unknown): FDXGroupedSyncWebhookPayload {
-  return groupedSummary.parse(typeof payload === 'string' ? JSON.parse(payload) : payload);
+  return groupedSummary.parse(
+    typeof payload === 'string' ? JSON.parse(payload) : payload
+  ) as FDXGroupedSyncWebhookPayload;
 }
 
 /** Why {@link verifyWebhook} rejected a delivery. */
@@ -162,6 +213,10 @@ function rawBodyBytes(payload: unknown): Buffer {
  * checked against the signed body's `createdAt`. Deliveries more than
  * `toleranceSeconds` away from now are rejected. Pass `0` or `null` to skip the
  * check (for example when processing a manual redelivery); always dedupe on `eventId`.
+ * Delivery is at-least-once: retries and redeliveries reuse `eventId` and `createdAt`.
+ *
+ * Unknown event types are returned, not rejected: a signature-valid delivery of an
+ * event type added after this SDK version still verifies (`eventType` is widened to string).
  *
  * @throws {TypeError} when `payload` is not the raw body
  * @throws {WebhookVerificationError} when the delivery is not authentic or is stale
@@ -181,7 +236,7 @@ export function verifyWebhook(
   secret: string,
   toleranceSeconds: number | null = DEFAULT_WEBHOOK_TOLERANCE_SECONDS,
   options: VerifyWebhookOptions = {}
-): FDXWebhookPayload {
+): FDXVerifiedWebhookEvent {
   const body = rawBodyBytes(payload);
   if (typeof secret !== 'string' || secret.length === 0) {
     throw new TypeError('verifyWebhook needs the webhook endpoint secret');
@@ -240,5 +295,5 @@ export function verifyWebhook(
     }
   }
 
-  return record as unknown as FDXWebhookPayload;
+  return record as unknown as FDXVerifiedWebhookEvent;
 }

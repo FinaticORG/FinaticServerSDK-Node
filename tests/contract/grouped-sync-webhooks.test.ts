@@ -140,7 +140,7 @@ describe('account-first grouped sync webhooks', () => {
     { result: { resourceUrl: '', cursor: 'cursor' } },
     { result: { resourceUrl: '/orders', cursor: '' } },
     { result: { resourceUrl: '/orders' } },
-    { unexpected: true },
+    { completionEvidence: { historyCoverage: {} } },
   ])('rejects malformed summary data: %j', (patch) => {
     const payload = fixture('account.transactions.updated');
     expect(() =>
@@ -160,6 +160,17 @@ describe('account-first grouped sync webhooks', () => {
     expect(() => decodeGroupedSyncWebhook(null)).toThrow();
   });
 
+  it('accepts unknown additive fields from newer senders instead of failing', () => {
+    const payload = fixture('account.transactions.updated');
+    const decoded = decodeGroupedSyncWebhook({
+      ...payload,
+      futureEnvelopeField: 'x',
+      data: { ...payload.data, futureDataField: { nested: true } },
+    }) as unknown as Record<string, unknown> & { data: Record<string, unknown> };
+    expect(decoded['futureEnvelopeField']).toBe('x');
+    expect(decoded.data['futureDataField']).toEqual({ nested: true });
+  });
+
   it('keeps the complete pinned subscription catalogs, including existing FDX events', () => {
     expect(Object.values(CreateEvent)).toEqual(
       provenance.schemas.FDXWebhookSubscriptionCreate.properties.eventTypes.items.enum
@@ -167,9 +178,11 @@ describe('account-first grouped sync webhooks', () => {
     expect(Object.values(UpdateEvent)).toEqual(
       provenance.schemas.FDXWebhookSubscriptionUpdate.properties.eventTypes.anyOf[0]?.items?.enum
     );
-    expect(provenance.sourceCommit).toBe('cbdeb6312d6817293b6dbc199e270d7f5ff320cc');
+    expect(Object.values(CreateEvent)).toContain('order.fill.created');
+    expect(Object.values(CreateEvent)).not.toContain('account.risk.updated');
+    expect(provenance.sourceCommit).toBe('6508c45e1dff2624798acf6af502233226a626a5');
     expect(provenance.artifactSha256).toBe(
-      '3e214865c34bfdf7735561fe8a4d0989feeba664901f59b7525614e601d11470'
+      'a349234b246c466123d8bf0cfdc6256ae9d2e4bb165da18b2f5c0e4d7d060251'
     );
   });
 

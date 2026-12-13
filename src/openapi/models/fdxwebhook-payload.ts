@@ -25,6 +25,7 @@ export interface FDXWebhookPayload {
     | 'order.created'
     | 'order.updated'
     | 'order.filled'
+    | 'order.fill.created'
     | 'order.cancelled'
     | 'order.rejected'
     | 'connection.reauth.required';
