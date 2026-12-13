@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Licensed under the Apache License, Version 2.0 (was a proprietary license
+  that forbade publishing to package registries). Adds a NOTICE file.
 - Every request sends `X-Finatic-SDK: @finatic/server-node/<version>` so Finatic can see
   which SDK versions are in use. Existing headers are unchanged.
 - `verifyWebhook(payload, headers, secret, toleranceSeconds = 300)` checks the
