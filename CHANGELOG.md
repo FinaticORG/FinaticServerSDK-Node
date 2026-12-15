@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+### Fixes
+
+- **sdk:** backward-compatible iterator errors, validation error field, README order sample
+
 ## 1.4.0
 
 ### Features
