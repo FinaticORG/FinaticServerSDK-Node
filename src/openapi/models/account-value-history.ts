@@ -15,6 +15,9 @@
 // May contain unused imports in some cases
 // @ts-ignore
 import type { CurrencyValueHistory } from './currency-value-history';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
 
 /**
  * Account value over time, per currency.
@@ -27,11 +30,17 @@ export interface AccountValueHistory {
   currencies: Array<CurrencyValueHistory>;
   endDate: string | null;
   groupBy?: AccountValueHistoryGroupByEnum | null;
+  latestValue?: number | null;
+  /**
+   * Total value on the last day of each currency\'s series (key \'unknown\' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
+   */
+  latestValueByCurrency?: { [key: string]: TotalvaluebycurrencyValue };
   /**
    * account: one account; accounts: every account the session can read; user/company: dashboard scopes.
    */
   scope: AccountValueHistoryScopeEnum;
   startDate: string | null;
+  totalCurrency?: string | null;
 }
 
 export const AccountValueHistoryGroupByEnum = {

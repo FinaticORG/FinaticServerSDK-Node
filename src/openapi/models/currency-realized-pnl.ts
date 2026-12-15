@@ -17,6 +17,9 @@
 import type { PeriodRealizedPnl } from './period-realized-pnl';
 // May contain unused imports in some cases
 // @ts-ignore
+import type { RealizedPnlCoverage } from './realized-pnl-coverage';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { RealizedTrade } from './realized-trade';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -28,17 +31,15 @@ import type { TradeStats } from './trade-stats';
 export interface CurrencyRealizedPnl {
   byPeriod: Array<PeriodRealizedPnl>;
   bySymbol: Array<SymbolRealizedPnl>;
+  coverage?: RealizedPnlCoverage | null;
   currency: string | null;
-  fees: number;
-  grossRealizedPnl: number;
+  fees: number | null;
+  grossRealizedPnl: number | null;
   /**
    * Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.
    */
   partialRealizedPnl: number;
-  /**
-   * Net realized P&L of reconciled instruments in the period.
-   */
-  realizedPnl: number;
+  realizedPnl: number | null;
   stats: TradeStats;
   /**
    * Most recent closing trades in the period (at most 500).
