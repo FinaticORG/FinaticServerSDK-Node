@@ -10,6 +10,11 @@
 export * from './wrappers';
 export * from './utils';
 export * from './config';
+export { FinaticApiError, extractErrorField } from './errors';
+export { paginate } from './pagination';
+export type { PageCursor, PaginateOptions } from './pagination';
+export { newIdempotencyKey } from './idempotency';
+export * from './realtime';
 
 export { FinaticServer } from './FinaticServer';
 export type {

@@ -28,6 +28,10 @@ import {
   appendThemeToURL,
 } from '../utils/url-utils';
 import { generateRequestId } from '../utils/request-id';
+import { extractErrorField, FinaticApiError } from '../errors';
+import { paginate } from '../pagination';
+import { RealtimeClient } from '../realtime/client';
+import type { RealtimeSocketConstructor, RealtimeTicket } from '../realtime/types';
 
 /** Stable, generic error category for category-based handling. */
 export type FinaticV1ErrorCategory =
@@ -50,6 +54,10 @@ export interface FinaticV1Error {
   message: string;
   status?: number;
   details?: Record<string, unknown> | null;
+  /** Request field the error points at (`field`, `details.field`, `fields[0].path`, 422 `detail[].loc`). */
+  field?: string | null;
+  /** Trace id of the failed request. */
+  traceId?: string | null;
 }
 
 /**
@@ -501,6 +509,7 @@ export class V1Wrapper {
   private companyId?: string;
   private csrfToken?: string;
   private userId?: string;
+  private realtimeClient?: RealtimeClient;
 
   private readonly retryOptions: RetryOptions;
 
@@ -533,6 +542,47 @@ export class V1Wrapper {
     this.sessionId = sessionId;
     this.companyId = companyId;
     this.csrfToken = csrfToken;
+  }
+
+  /** The environment (`live` or `sandbox`) sent as `X-Finatic-Environment`. */
+  environment(): FinaticApiEnvironment {
+    return this.sdkConfig.apiEnvironment;
+  }
+
+  /**
+   * Realtime events over WebSocket (beta). Needs a started session: the one-time ticket route is
+   * session-scoped. One shared client per wrapper; uses the global `WebSocket` (Node 22+) or the
+   * `WebSocket` constructor you pass (for example from the `ws` package).
+   */
+  realtime(options: { WebSocket?: RealtimeSocketConstructor } = {}): RealtimeClient {
+    if (!this.sessionId) {
+      throw new Error('Session not initialized. Call v1.startSession() first.');
+    }
+    this.realtimeClient ??= new RealtimeClient({
+      ...(options.WebSocket ? { WebSocket: options.WebSocket } : {}),
+      getTicket: async () => {
+        const response = await this.createRealtimeTicket<Record<string, unknown>>();
+        const failure = response.errors[0];
+        if (failure) {
+          throw FinaticApiError.fromV1Error(failure, response.traceId);
+        }
+        const data = response.data ?? {};
+        const ticket = readSessionField(data, ['ticket']);
+        const url = readSessionField(data, ['url']);
+        if (!ticket || !url) {
+          throw new FinaticApiError('Realtime ticket response is missing ticket or url', {
+            traceId: response.traceId,
+          });
+        }
+        const ticketData: RealtimeTicket = {
+          ticket,
+          url,
+          expiresAt: readSessionField(data, ['expires_at', 'expiresAt']),
+        };
+        return ticketData;
+      },
+    });
+    return this.realtimeClient;
   }
 
   getSessionId(): string | undefined {
@@ -911,39 +961,24 @@ export class V1Wrapper {
    * }
    * ```
    */
-  async *iterateAccountResource<Row = unknown>(
+  iterateAccountResource<Row = unknown>(
     resource: string,
     params: AccountIterateParams,
     options?: FinaticV1CallOptions
   ): AsyncGenerator<Row, void, undefined> {
-    let pageToken = params.pageToken;
-    for (;;) {
-      const page = await this.listAccountResource<Row[]>(
-        resource,
-        {
-          accountId: params.accountId,
-          ...(params.limit !== undefined ? { limit: params.limit } : {}),
-          ...(pageToken !== undefined ? { pageToken } : {}),
-        },
-        options
-      );
-      const failure = page.errors[0];
-      if (failure) {
-        throw new Error(`Listing ${resource} failed: ${failure.code}: ${failure.message}`);
-      }
-      for (const row of page.data ?? []) {
-        yield row;
-      }
-      const next = page.meta?.next_page_token;
-      if (!page.meta?.has_more || typeof next !== 'string' || next.length === 0) {
-        return;
-      }
-      if (next === pageToken) {
-        // A repeated token would loop forever; stop instead.
-        return;
-      }
-      pageToken = next;
-    }
+    return paginate<Row>(
+      (cursor) =>
+        this.listAccountResource<Row[]>(
+          resource,
+          {
+            accountId: params.accountId,
+            ...(params.limit !== undefined ? { limit: params.limit } : {}),
+            ...(cursor.pageToken !== undefined ? { pageToken: cursor.pageToken } : {}),
+          },
+          options
+        ),
+      params.pageToken !== undefined ? { pageToken: params.pageToken } : {}
+    );
   }
 
   /** Iterate every order of an account (keyset pagination). */
@@ -989,35 +1024,23 @@ export class V1Wrapper {
    * }
    * ```
    */
-  async *iterateOrderFills<Row = FDXBrokerOrderFill>(
+  iterateOrderFills<Row = FDXBrokerOrderFill>(
     params: AccountOrderFillsParams,
     options?: FinaticV1CallOptions
   ): AsyncGenerator<Row, void, undefined> {
-    let offset = params.offset;
-    for (;;) {
-      const page = await this.getAccountOrderFills<Row[]>(
-        {
-          accountId: params.accountId,
-          orderId: params.orderId,
-          ...(params.limit !== undefined ? { limit: params.limit } : {}),
-          ...(offset !== undefined ? { offset } : {}),
-        },
-        options
-      );
-      const failure = page.errors[0];
-      if (failure) {
-        throw new Error(`Listing order fills failed: ${failure.code}: ${failure.message}`);
-      }
-      for (const row of page.data ?? []) {
-        yield row;
-      }
-      const next = page.meta?.next_offset;
-      if (!page.meta?.has_more || typeof next !== 'number' || next <= (offset ?? 0)) {
-        // No more pages, or a non-advancing offset that would loop forever.
-        return;
-      }
-      offset = next;
-    }
+    return paginate<Row>(
+      (cursor) =>
+        this.getAccountOrderFills<Row[]>(
+          {
+            accountId: params.accountId,
+            orderId: params.orderId,
+            ...(params.limit !== undefined ? { limit: params.limit } : {}),
+            ...(cursor.offset !== undefined ? { offset: cursor.offset } : {}),
+          },
+          options
+        ),
+      { mode: 'offset', ...(params.offset !== undefined ? { offset: params.offset } : {}) }
+    );
   }
 
   getAccountOrder<T = FDXBrokerOrder>(
@@ -1156,34 +1179,18 @@ export class V1Wrapper {
    * }
    * ```
    */
-  async *iterateAccountFills<Row = FDXBrokerOrderFill>(
+  iterateAccountFills<Row = FDXBrokerOrderFill>(
     params: AccountFillsParams,
     options?: FinaticV1CallOptions
   ): AsyncGenerator<Row, void, undefined> {
-    let pageToken = params.pageToken;
-    for (;;) {
-      const page = await this.listAccountFills<Row[]>(
-        { ...params, ...(pageToken !== undefined ? { pageToken } : {}) },
-        options
-      );
-      const failure = page.errors[0];
-      if (failure) {
-        throw new Error(`Listing account fills failed: ${failure.code}: ${failure.message}`);
-      }
-      for (const row of page.data ?? []) {
-        yield row;
-      }
-      const next = page.meta?.next_page_token;
-      if (
-        !page.meta?.has_more ||
-        typeof next !== 'string' ||
-        next.length === 0 ||
-        next === pageToken
-      ) {
-        return;
-      }
-      pageToken = next;
-    }
+    return paginate<Row>(
+      (cursor) =>
+        this.listAccountFills<Row[]>(
+          { ...params, ...(cursor.pageToken !== undefined ? { pageToken: cursor.pageToken } : {}) },
+          options
+        ),
+      params.pageToken !== undefined ? { pageToken: params.pageToken } : {}
+    );
   }
 
   /** POST /api/v1/account-grants/batch-revoke: revoke several grants at once (confirmation required). */
@@ -1543,12 +1550,13 @@ export class V1Wrapper {
     if (payload && typeof payload === 'object') {
       const record = payload as Record<string, unknown>;
       if ('traceId' in record || 'data' in record || 'warnings' in record || 'errors' in record) {
+        const traceId = typeof record['traceId'] === 'string' ? record['traceId'] : null;
         return {
-          traceId: typeof record['traceId'] === 'string' ? record['traceId'] : null,
+          traceId,
           data: (record['data'] as T | undefined) ?? null,
           ...this.pageMeta(record['meta']),
           warnings: this.normalizeWarnings(record['warnings']),
-          errors: this.normalizeErrors(record['errors']),
+          errors: this.normalizeErrors(record['errors'], undefined, record, traceId),
         };
       }
 
@@ -1557,8 +1565,9 @@ export class V1Wrapper {
         success && typeof success === 'object'
           ? (success as Record<string, unknown>)['data']
           : undefined;
+      const envelopeTraceId = typeof record['trace_id'] === 'string' ? record['trace_id'] : null;
       return {
-        traceId: typeof record['trace_id'] === 'string' ? record['trace_id'] : null,
+        traceId: envelopeTraceId,
         data: (successData as T | undefined) ?? null,
         ...this.pageMeta(
           success && typeof success === 'object'
@@ -1566,7 +1575,12 @@ export class V1Wrapper {
             : undefined
         ),
         warnings: this.normalizeWarnings(record['warnings'] ?? record['warning']),
-        errors: this.normalizeErrors(record['errors'] ?? record['error']),
+        errors: this.normalizeErrors(
+          record['errors'] ?? record['error'],
+          undefined,
+          record,
+          envelopeTraceId
+        ),
       };
     }
 
@@ -1586,23 +1600,39 @@ export class V1Wrapper {
     if (payload && typeof payload === 'object') {
       const record = payload as Record<string, unknown>;
       const errorPayload = record['errors'] ?? record['error'];
-      const message = record['message'] ?? record['detail'] ?? record['title'] ?? `HTTP ${status}`;
+      const detail = record['detail'];
+      const message =
+        record['message'] ??
+        (typeof detail === 'string' ? detail : undefined) ??
+        record['title'] ??
+        `HTTP ${status}`;
+      const traceId =
+        this.traceId(record, headers) ??
+        (typeof record['trace_id'] === 'string' ? record['trace_id'] : null);
       return {
-        traceId: this.traceId(record, headers),
+        traceId,
         data: null,
         warnings: this.normalizeWarnings(record['warnings'] ?? record['warning']),
         errors:
           errorPayload === undefined
-            ? [this.normalizeError({ message }, status)]
-            : this.normalizeErrors(errorPayload, status),
+            ? [this.normalizeError({ message }, status, record, traceId)]
+            : this.normalizeErrors(errorPayload, status, record, traceId),
       };
     }
 
+    const traceId = this.traceId(null, headers);
     return {
-      traceId: this.traceId(null, headers),
+      traceId,
       data: null,
       warnings: [],
-      errors: [this.normalizeError({ message: String(payload || `HTTP ${status}`) }, status)],
+      errors: [
+        this.normalizeError(
+          { message: String(payload || `HTTP ${status}`) },
+          status,
+          undefined,
+          traceId
+        ),
+      ],
     };
   }
 
@@ -1630,26 +1660,43 @@ export class V1Wrapper {
       }));
   }
 
-  private normalizeErrors(value: unknown, status?: number): FinaticV1Error[] {
+  private normalizeErrors(
+    value: unknown,
+    status?: number,
+    envelope?: Record<string, unknown>,
+    traceId?: string | null
+  ): FinaticV1Error[] {
     const rawErrors = Array.isArray(value) ? value : value ? [value] : [];
     return rawErrors
       .filter((error): error is Record<string, unknown> => {
         return Boolean(error && typeof error === 'object');
       })
-      .map((error) => this.normalizeError(error, status));
+      .map((error) => this.normalizeError(error, status, envelope, traceId));
   }
 
-  private normalizeError(error: Record<string, unknown>, status?: number): FinaticV1Error {
+  private normalizeError(
+    error: Record<string, unknown>,
+    status?: number,
+    envelope?: Record<string, unknown>,
+    traceId?: string | null
+  ): FinaticV1Error {
     const category = this.normalizeErrorCategory(error['category'], error['code'], status, error);
     const code =
       typeof error['code'] === 'string' && error['code'].trim().length > 0
         ? error['code']
         : category;
+    const errorStatus =
+      status ?? (typeof error['status'] === 'number' ? error['status'] : undefined);
+    const field = extractErrorField(error, envelope);
+    const errorTraceId =
+      traceId ?? (typeof error['trace_id'] === 'string' ? error['trace_id'] : null);
     return {
       category,
       code,
       message: typeof error['message'] === 'string' ? error['message'] : code,
-      ...(status !== undefined ? { status } : {}),
+      ...(errorStatus !== undefined ? { status: errorStatus } : {}),
+      ...(field ? { field } : {}),
+      ...(errorTraceId ? { traceId: errorTraceId } : {}),
       ...(error['details'] && typeof error['details'] === 'object'
         ? { details: error['details'] as Record<string, unknown> }
         : {}),

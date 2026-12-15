@@ -8,6 +8,18 @@ Node.js SDK for embedding Finatic in **your backend**. Keep the company API key 
 npm install @finatic/server-node
 ```
 
+## Create a client
+
+```ts
+import { FinaticServer } from '@finatic/server-node';
+
+const finatic = new FinaticServer(process.env['FINATIC_API_KEY']!, {
+  maxRetries: 3, // optional; 0 disables retries
+  timeout: 30_000, // optional, milliseconds
+});
+console.log(finatic.environment()); // 'live' or 'sandbox', as detected
+```
+
 ## Quick start
 
 ```ts
@@ -57,7 +69,43 @@ const orders = await finatic.v1.listOrders({ accountId });
 
 Server `v1` data methods return `{ traceId, data, warnings, errors }`. Check `errors` before using `data`.
 
-### Error handling
+### SDK identification
+
+Every request sends `X-Finatic-SDK: @finatic/server-node/<version>` alongside the existing headers,
+so Finatic can tell which SDK versions are calling the API. It carries no user or account data.
+
+`FinaticServer.init(apiKey, userId?)` is a shortcut that calls `startSession`. Use the constructor + `getToken()` when you only need to hand a token to the browser.
+
+## Sandbox vs live
+
+The environment is inferred from the API key: `fntc_sandbox_` keys use sandbox and
+every other key uses live, so switching only needs a different key. An explicit
+`apiEnvironment` option (or `FINATIC_API_ENVIRONMENT`) overrides the inference.
+
+```ts
+const sandbox = new FinaticServer('fntc_sandbox_...'); // sandbox, detected from the key
+console.log(sandbox.environment()); // 'sandbox'
+```
+
+Precedence: explicit `apiEnvironment` option, then `FINATIC_API_ENVIRONMENT`, then the key prefix,
+then `live`. The resolved value is sent as `X-Finatic-Environment`.
+
+## Errors and retries
+
+Failed calls come back in `errors` on the v1 response; helpers that throw (pagination, realtime)
+throw `FinaticApiError`. Both carry `status`, `code`, `message`, `field` (the request field the
+error points at, or `null`), `traceId` and `details`.
+
+```ts
+import { FinaticApiError } from '@finatic/server-node';
+
+const result = await finatic.v1.getAccount('acct_123');
+const failure = result.errors[0];
+if (failure) {
+  console.log(failure.status, failure.code, failure.field, failure.traceId);
+  const error = FinaticApiError.fromV1Error(failure, result.traceId); // when you prefer to throw
+}
+```
 
 Each normalized v1 error exposes two identifiers:
 
@@ -85,7 +133,26 @@ turns retries off.
 const finatic = new FinaticServer(apiKey, { maxRetries: 5 });
 ```
 
-### Pagination
+## Place an order (idempotency key)
+
+Placing, modifying and cancelling an order requires an `idempotencyKey`. An empty key is rejected
+locally before any request is sent. The key is sent as `Idempotency-Key`, and it is what lets the
+SDK retry these writes safely after a 429/502/503/504 or a network error. Reuse the same key when you
+retry a command yourself; `newIdempotencyKey()` generates one.
+
+```ts
+import { newIdempotencyKey } from '@finatic/server-node';
+
+const idempotencyKey = newIdempotencyKey();
+const placed = await finatic.v1.createAccountOrder({
+  accountId,
+  idempotencyKey,
+  body: { order: { /* see the order schema for the broker */ } },
+});
+await finatic.v1.cancelAccountOrder({ accountId, orderId, idempotencyKey: newIdempotencyKey() });
+```
+
+## Paginate
 
 Account list endpoints page with `meta.has_more` and `meta.next_page_token` (pass it back as
 `pageToken`). The iterators follow pages for you and throw if a page returns an API error:
@@ -101,18 +168,55 @@ for await (const fill of finatic.v1.iterateOrderFills({ accountId, orderId })) {
 }
 ```
 
-### SDK identification
+### Generic `paginate`
 
-Every request sends `X-Finatic-SDK: @finatic/server-node/<version>` alongside the existing headers,
-so Finatic can tell which SDK versions are calling the API. It carries no user or account data.
+`paginate(fetchPage)` turns any paged list call into a lazy async iterator. `fetchPage` receives
+`{ pageToken?, offset? }`; use `{ mode: 'offset' }` for offset-paged endpoints. An API error on any
+page throws `FinaticApiError`.
 
-`FinaticServer.init(apiKey, userId?)` is a shortcut that calls `startSession`. Use the constructor + `getToken()` when you only need to hand a token to the browser.
+```ts
+import { paginate } from '@finatic/server-node';
 
-## Environment
+for await (const position of paginate((cursor) =>
+  finatic.v1.listPositions({ accountId, ...cursor })
+)) {
+  console.log(position);
+}
+```
 
-The environment is inferred from the API key: `fntc_sandbox_` keys use sandbox and
-every other key uses live, so switching only needs a different key. An explicit
-`apiEnvironment` option (or `FINATIC_API_ENVIRONMENT`) overrides the inference.
+## Verify a webhook
+
+`verifyWebhook(rawBody, headers, secret, toleranceSeconds = 300)` checks the HMAC-SHA256 signature
+and the signed timestamp and returns the typed event, or throws `WebhookVerificationError`. Pass the
+raw body, never a parsed object. Full details, replay protection and the grouped-sync decoder are
+under "Grouped sync webhooks" and "Verifying webhook deliveries" below.
+
+## Realtime (beta)
+
+Live events over WebSocket. Realtime is rolling out and may not be enabled on every environment
+yet; keep webhooks for durable delivery and REST for the first load. It needs a started session
+(the ticket route is session-scoped) and the global `WebSocket` (Node 22+), or pass the `WebSocket`
+constructor from the `ws` package. A fresh one-time ticket is fetched on every (re)connect.
+
+```ts
+await finatic.v1.startSession({ userId });
+const realtime = finatic.v1.realtime(); // or realtime({ WebSocket: (await import('ws')).WebSocket })
+realtime.onError((error) => console.error(error.code, error.message));
+realtime.onResumeGap(() => {
+  // Missed events could not be replayed: reload accounts, positions and orders over REST.
+});
+const subscription = realtime.subscribe(
+  { events: ['account.orders.updated'], accounts: [accountId] },
+  ({ sequence, event }) => console.log(sequence, event.eventId)
+);
+// later
+subscription.unsubscribe(); // the socket closes with the last subscription
+realtime.close();
+```
+
+The client pings every 30 seconds, reconnects with jittered backoff (and after two missed pongs),
+resumes from the last sequence, and drops duplicate events. `realtime.status` is one of `idle`,
+`connecting`, `open`, `reconnecting`, `closed` or `error`; observe it with `onStatusChange`.
 
 ## Exact instrument descriptors
 

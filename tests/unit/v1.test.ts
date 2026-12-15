@@ -546,6 +546,7 @@ describe('V1 account-first wrapper', () => {
           code: 'PROVIDER_ERROR',
           message: 'Provider is temporarily unavailable',
           details: { provider: 'alpaca' },
+          traceId: 'legacy-trace-id',
         },
       ],
     });
@@ -591,6 +592,7 @@ describe('V1 account-first wrapper', () => {
           code: 'VALIDATION',
           message: 'missing accountId',
           status: 422,
+          traceId: 'request-123',
         },
       ],
     });
@@ -626,6 +628,7 @@ describe('V1 account-first wrapper', () => {
             code: expected.code,
             message: error.message,
             status,
+            traceId,
             ...(error.details ? { details: error.details } : {}),
           },
         ],
@@ -826,7 +829,11 @@ describe('V1 account list keyset pagination', () => {
           void row;
         }
       })()
-    ).rejects.toThrow('INVALID_PAGE_TOKEN');
+    ).rejects.toMatchObject({
+      name: 'FinaticApiError',
+      code: 'INVALID_PAGE_TOKEN',
+      message: 'bad token',
+    });
   });
 });
 
