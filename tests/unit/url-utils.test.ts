@@ -29,7 +29,7 @@ describe('portal asset/capability filter serialization', () => {
 
   it('keeps both taxonomies distinct', () => {
     const url = new URL(
-      appendCapabilitiesToURL(appendAssetTypesToURL(base, ['equity']), ['orders']),
+      appendCapabilitiesToURL(appendAssetTypesToURL(base, ['equity']), ['orders'])
     );
     expect(url.searchParams.get('asset_classes')).toBe('equity');
     expect(url.searchParams.get('functional_capabilities')).toBe('orders');
