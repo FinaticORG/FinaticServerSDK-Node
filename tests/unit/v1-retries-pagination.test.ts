@@ -303,6 +303,10 @@ describe('pagination iterators', () => {
     ]);
     await expect(
       collect(wrapper.iterateOrderFills({ accountId: 'a', orderId: 'o' }))
-    ).rejects.toMatchObject({ name: 'FinaticApiError', code: 'NOT_FOUND', message: 'missing' });
+    ).rejects.toMatchObject({
+      name: 'FinaticApiError',
+      code: 'NOT_FOUND',
+      message: 'Listing order fills failed: NOT_FOUND: missing',
+    });
   });
 });

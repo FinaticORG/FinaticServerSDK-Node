@@ -147,7 +147,17 @@ const idempotencyKey = newIdempotencyKey();
 const placed = await finatic.v1.createAccountOrder({
   accountId,
   idempotencyKey,
-  body: { order: { /* see the order schema for the broker */ } },
+  // Shape depends on the account: GET /api/v1/accounts/{id}/order-schema
+  body: {
+    order: {
+      symbol: 'AAPL',
+      assetType: 'equity',
+      orderType: 'market',
+      action: 'buy',
+      orderQty: 1,
+      timeInForce: 'day',
+    },
+  },
 });
 await finatic.v1.cancelAccountOrder({ accountId, orderId, idempotencyKey: newIdempotencyKey() });
 ```

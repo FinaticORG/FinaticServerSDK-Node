@@ -66,7 +66,7 @@ function nonEmptyString(value: unknown): string | null {
 
 /**
  * Field an error points at: `error.field`, else `error.details.field`, else the first
- * `error.fields[].path`, else the first 422 `detail[].loc` (on the envelope) joined by ".".
+ * `error.fields[].path`, else the first `error.details.errors[0].loc`, else the first 422 `detail[].loc` (on the envelope) joined by ".".
  */
 export function extractErrorField(
   error: Record<string, unknown>,
@@ -83,6 +83,14 @@ export function extractErrorField(
     for (const entry of fields) {
       const path = isRecord(entry) ? nonEmptyString(entry['path']) : null;
       if (path) return path;
+    }
+  }
+  if (isRecord(error['details'])) {
+    const validation = error['details']['errors'];
+    if (Array.isArray(validation)) {
+      const first = validation[0];
+      const loc = isRecord(first) ? first['loc'] : undefined;
+      if (Array.isArray(loc) && loc.length > 0) return loc.map(String).join('.');
     }
   }
   const detail = envelope?.['detail'];

@@ -73,7 +73,11 @@ describe('v1 facade covers every public operation', () => {
           // drain
         }
       })()
-    ).rejects.toMatchObject({ name: 'FinaticApiError', code: 'NOT_FOUND', message: 'x' });
+    ).rejects.toMatchObject({
+      name: 'FinaticApiError',
+      code: 'NOT_FOUND',
+      message: 'Listing account fills failed: NOT_FOUND: x',
+    });
   });
 
   it('batch revoke, catalog and order schema', async () => {
