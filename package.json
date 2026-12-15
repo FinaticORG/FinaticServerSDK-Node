@@ -1,18 +1,21 @@
 {
   "name": "@finatic/server-node",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Node.js SDK for Finatic Server API",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
     "dist",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "rollup -c && npm run build:types",
     "build:watch": "rollup -c -w",
     "test": "jest",
+    "test:scripts": "node scripts/sync-sdk-version.mjs --check && node --test scripts/release-changelog.test.mjs scripts/sync-release-to-develop.test.mjs",
     "test:integration": "FINATIC_INTEGRATION=1 jest tests/integration",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
@@ -50,7 +53,7 @@
     "name": "Finatic",
     "email": "support@finatic.dev"
   },
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/FinaticORG/FinaticServerSDK-Node.git"

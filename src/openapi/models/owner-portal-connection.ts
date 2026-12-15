@@ -15,22 +15,35 @@
 // May contain unused imports in some cases
 // @ts-ignore
 import type { OwnerPortalCompanyGrant } from './owner-portal-company-grant';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { OwnerPortalConnectionFreshness } from './owner-portal-connection-freshness';
 
 /**
  * Broker connection with merged company grant rows for owner UI.
  */
 export interface OwnerPortalConnection {
-  id: string;
-  user_id: string;
   broker_id: string;
-  status?: string | null;
+  company_grants?: Array<OwnerPortalCompanyGrant>;
   connection_metadata?: { [key: string]: any } | null;
   created_at?: string | null;
-  updated_at?: string | null;
+  freshness?: OwnerPortalConnectionFreshness | null;
+  id: string;
   last_synced_at?: string | null;
+  mt_connection_status?: string | null;
   needs_reauth?: boolean;
-  requires_customer_agent?: boolean;
   push_agent_connector_state?: string | null;
   push_agent_last_heartbeat_at?: string | null;
-  company_grants?: Array<OwnerPortalCompanyGrant>;
+  reconnect_available?: boolean;
+  replaced_by_connection_id?: string | null;
+  replaced_by_provider_id?: string | null;
+  requires_customer_agent?: boolean;
+  status?: string | null;
+  terminal_dormant_since?: string | null;
+  terminal_online?: boolean | null;
+  updated_at?: string | null;
+  upgrade_available?: boolean;
+  upgrade_provider_id?: string | null;
+  upgrade_provider_name?: string | null;
+  user_id: string;
 }

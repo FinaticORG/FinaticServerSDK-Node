@@ -16,10 +16,12 @@
  * FDX broker order types.
  */
 
-export enum FDXOrderType {
-  Market = 'MARKET',
-  Limit = 'LIMIT',
-  Stop = 'STOP',
-  StopLimit = 'STOP_LIMIT',
-  TrailingStop = 'TRAILING_STOP',
-}
+export const FDXOrderType = {
+  Market: 'MARKET',
+  Limit: 'LIMIT',
+  Stop: 'STOP',
+  StopLimit: 'STOP_LIMIT',
+  TrailingStop: 'TRAILING_STOP',
+} as const;
+
+export type FDXOrderType = (typeof FDXOrderType)[keyof typeof FDXOrderType];

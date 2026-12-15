@@ -17,13 +17,6 @@
 import type { FDXConsentGrant } from './fdxconsent-grant';
 
 export interface SuccessPayloadListFDXConsentGrant {
-  _id?: string;
-  /**
-   * The response data (None when error is present)
-   */
   data?: Array<FDXConsentGrant> | null;
-  /**
-   * Optional metadata (pagination, etc.)
-   */
   meta?: { [key: string]: any } | null;
 }

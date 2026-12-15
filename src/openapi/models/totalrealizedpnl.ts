@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Total realized PnL
- */
 export interface Totalrealizedpnl {}

@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Maintenance margin
- */
 export interface Maintenancemargin {}

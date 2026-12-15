@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Current balance
- */
 export interface Currentbalance {}

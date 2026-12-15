@@ -26,12 +26,18 @@ export interface FDXWebhookSubscription {
   url: string;
 }
 
-export enum FDXWebhookSubscriptionEnvironmentEnum {
-  Live = 'live',
-  Sandbox = 'sandbox',
-}
-export enum FDXWebhookSubscriptionStatusEnum {
-  Active = 'active',
-  Disabled = 'disabled',
-  Revoked = 'revoked',
-}
+export const FDXWebhookSubscriptionEnvironmentEnum = {
+  Live: 'live',
+  Sandbox: 'sandbox',
+} as const;
+
+export type FDXWebhookSubscriptionEnvironmentEnum =
+  (typeof FDXWebhookSubscriptionEnvironmentEnum)[keyof typeof FDXWebhookSubscriptionEnvironmentEnum];
+export const FDXWebhookSubscriptionStatusEnum = {
+  Active: 'active',
+  Disabled: 'disabled',
+  Revoked: 'revoked',
+} as const;
+
+export type FDXWebhookSubscriptionStatusEnum =
+  (typeof FDXWebhookSubscriptionStatusEnum)[keyof typeof FDXWebhookSubscriptionStatusEnum];

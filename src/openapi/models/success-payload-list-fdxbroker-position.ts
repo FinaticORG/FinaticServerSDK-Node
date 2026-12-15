@@ -17,13 +17,6 @@
 import type { FDXBrokerPosition } from './fdxbroker-position';
 
 export interface SuccessPayloadListFDXBrokerPosition {
-  _id?: string;
-  /**
-   * The response data (None when error is present)
-   */
   data?: Array<FDXBrokerPosition> | null;
-  /**
-   * Optional metadata (pagination, etc.)
-   */
   meta?: { [key: string]: any } | null;
 }

@@ -16,9 +16,11 @@
  * FDX security identifier types.
  */
 
-export enum FDXSecurityIdType {
-  Symbol = 'SYMBOL',
-  Cusip = 'CUSIP',
-  Isin = 'ISIN',
-  ContractCode = 'CONTRACT_CODE',
-}
+export const FDXSecurityIdType = {
+  Symbol: 'SYMBOL',
+  Cusip: 'CUSIP',
+  Isin: 'ISIN',
+  ContractCode: 'CONTRACT_CODE',
+} as const;
+
+export type FDXSecurityIdType = (typeof FDXSecurityIdType)[keyof typeof FDXSecurityIdType];

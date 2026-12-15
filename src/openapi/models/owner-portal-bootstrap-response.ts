@@ -23,7 +23,11 @@ import type { OwnerPortalKnownCompany } from './owner-portal-known-company';
  * Bootstrap payload after Supabase OTP in owner portal mode.
  */
 export interface OwnerPortalBootstrapResponse {
-  user_id: string;
-  known_companies?: Array<OwnerPortalKnownCompany>;
+  /**
+   * Whether the \'account owned by another login\' resolution is on (ACCOUNT_OWNERSHIP_RESOLUTION_ENABLED).
+   */
+  account_ownership_resolution_enabled?: boolean;
   connections?: Array<OwnerPortalConnection>;
+  known_companies?: Array<OwnerPortalKnownCompany>;
+  user_id: string;
 }

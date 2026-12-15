@@ -1,0 +1,41 @@
+{
+  "_note": "Produced by FinaticBackground src/outbound/webhooks/outbound_service.py sign_webhook_body_json + _webhook_wire_json (the sender's own signing code, finatic-core 41c604b5) via /home/claw/work-tmp/sdk-step1/fixturegen/gen.py. Do not hand-edit: bodies and signatures must stay byte-exact.",
+  "generator": "FinaticBackground src/outbound/webhooks/outbound_service.py sign_webhook_body_json + _webhook_wire_json (finatic-core 41c604b5)",
+  "secret": "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7",
+  "fixtures": [
+    {
+      "name": "position_updated",
+      "body": "{\"accountId\": \"acct_7c1d2e3f\", \"companyAccountId\": \"9b2d1c4e-7f60-4a1b-8c3d-2e5f6a7b8c9d\", \"createdAt\": \"2026-12-12T15:04:05.123456Z\", \"data\": {\"note\": \"caf\\u00e9 \\u2013 \\u00fcber\", \"quantity\": \"10\", \"symbol\": \"AAPL\"}, \"environment\": \"live\", \"eventId\": \"evt_0f8e2b1c-4a5d-4c3b-9e7f-1a2b3c4d5e6f\", \"eventType\": \"account.position.updated\", \"grantId\": \"grant_4a5b6c7d\", \"resource\": {\"accountId\": \"acct_7c1d2e3f\", \"grantId\": \"grant_4a5b6c7d\", \"resourceId\": \"pos_123\", \"resourceType\": \"positions\"}, \"schemaVersion\": \"v1\"}",
+      "headers": {
+        "Content-Type": "application/json",
+        "User-Agent": "Finatic-Webhooks/3.0",
+        "Finatic-Event-Id": "evt_0f8e2b1c-4a5d-4c3b-9e7f-1a2b3c4d5e6f",
+        "Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Event": "account.position.updated",
+        "X-Finatic-Event-Id": "evt_0f8e2b1c-4a5d-4c3b-9e7f-1a2b3c4d5e6f",
+        "X-Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Delivery": "live",
+        "Finatic-Signature": "sha256=9f0eb5442d4a5e5889ab05a55d760191811a7af502057fa8d0c93a6f53c3b0da",
+        "X-Finatic-Signature": "sha256=9f0eb5442d4a5e5889ab05a55d760191811a7af502057fa8d0c93a6f53c3b0da"
+      },
+      "createdAt": "2026-12-12T15:04:05.123456Z"
+    },
+    {
+      "name": "orders_sync_summary",
+      "body": "{\"accountId\": \"acct_7c1d2e3f\", \"companyAccountId\": \"9b2d1c4e-7f60-4a1b-8c3d-2e5f6a7b8c9d\", \"createdAt\": \"2026-12-12T15:04:05.123456Z\", \"data\": {\"batchId\": \"1c2d3e4f-5a6b-4c7d-8e9f-a0b1c2d3e4f5\", \"changeCounts\": {\"created\": 2, \"deleted\": 0, \"fillsCreated\": 3, \"unchanged\": 5, \"updated\": 1}, \"completedAt\": \"2026-12-12T15:04:05.123456Z\", \"completionEvidence\": null, \"contractVersion\": \"account.resource.sync-summary.v1\", \"origin\": \"poll\", \"result\": {\"cursor\": \"c_0001\", \"resourceUrl\": \"/api/v1/accounts/acct_7c1d2e3f/orders?syncBatchId=1c2d3e4f-5a6b-4c7d-8e9f-a0b1c2d3e4f5\"}}, \"environment\": \"sandbox\", \"eventId\": \"evt_5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f\", \"eventType\": \"account.orders.updated\", \"grantId\": \"grant_4a5b6c7d\", \"resource\": {\"accountId\": \"acct_7c1d2e3f\", \"grantId\": \"grant_4a5b6c7d\", \"resourceId\": \"acct_7c1d2e3f\", \"resourceType\": \"orders\"}, \"schemaVersion\": \"v1\"}",
+      "headers": {
+        "Content-Type": "application/json",
+        "User-Agent": "Finatic-Webhooks/3.0",
+        "Finatic-Event-Id": "evt_5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+        "Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Event": "account.orders.updated",
+        "X-Finatic-Event-Id": "evt_5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+        "X-Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Delivery": "live",
+        "Finatic-Signature": "sha256=b9d2cc00dd3c8dea3996bec54c5f32f407b8983deee3cbb8717bdea1077b7a79",
+        "X-Finatic-Signature": "sha256=b9d2cc00dd3c8dea3996bec54c5f32f407b8983deee3cbb8717bdea1077b7a79"
+      },
+      "createdAt": "2026-12-12T15:04:05.123456Z"
+    }
+  ]
+}

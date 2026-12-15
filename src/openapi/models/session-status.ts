@@ -16,10 +16,12 @@
  * Status of a session.
  */
 
-export enum SessionStatus {
-  Pending = 'pending',
-  Authenticating = 'authenticating',
-  Active = 'active',
-  Completed = 'completed',
-  Expired = 'expired',
-}
+export const SessionStatus = {
+  Pending: 'pending',
+  Authenticating: 'authenticating',
+  Active: 'active',
+  Completed: 'completed',
+  Expired: 'expired',
+} as const;
+
+export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus];

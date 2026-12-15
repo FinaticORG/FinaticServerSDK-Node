@@ -60,3 +60,14 @@ for (const eventType of Object.values(FDXGroupedSyncEventType)) {
     throw new Error('Expected typed grouped summary decoder in the built package');
   }
 }
+
+{
+  const { readFileSync } = await import('node:fs');
+  const { verifyWebhook } = await import('./dist/index.mjs');
+  const fixtures = JSON.parse(readFileSync('./tests/fixtures/webhook-signature-fixtures.json', 'utf8'));
+  const fixture = fixtures.fixtures[1];
+  const event = verifyWebhook(Buffer.from(fixture.body), fixture.headers, fixtures.secret, null);
+  if (event.eventType !== 'account.orders.updated') {
+    throw new Error('Expected verifyWebhook in the ESM package');
+  }
+}

@@ -1,0 +1,57 @@
+name: Broker matrix
+
+# Regenerates the "Supported brokers" table in README.md from the live Finatic
+# catalog (script shared from FinaticORG/finatic-skills) and opens (or updates) a pull request when it changed.
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: broker-matrix
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: bot/broker-matrix
+      BASE: develop
+      FILES: README.md
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerate
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/FinaticORG/finatic-skills/main/scripts/broker_matrix.py -o "$RUNNER_TEMP/broker_matrix.py"
+          python3 "$RUNNER_TEMP/broker_matrix.py" $FILES
+      - name: Open or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "Broker matrix is current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -am "docs: refresh broker matrix from the live catalog"
+          git push --force origin "$BRANCH"
+          owner="${GITHUB_REPOSITORY%%/*}"
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
+              -f title="docs: refresh broker matrix from the live catalog" \
+              -f head="$BRANCH" -f base="$BASE" \
+              -f body="Automated: the live Finatic catalog (https://api.finatic.dev/api/v1/integrations) changed, so the generated broker matrix was regenerated with scripts/broker_matrix.py."
+          fi

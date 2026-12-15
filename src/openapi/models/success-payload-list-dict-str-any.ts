@@ -13,13 +13,6 @@
  */
 
 export interface SuccessPayloadListDictStrAny {
-  _id?: string;
-  /**
-   * The response data (None when error is present)
-   */
-  data?: Array<{ [key: string]: any }> | null;
-  /**
-   * Optional metadata (pagination, etc.)
-   */
+  data?: Array<{ [key: string]: any } | null> | null;
   meta?: { [key: string]: any } | null;
 }

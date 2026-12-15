@@ -24,7 +24,10 @@ export interface FDXFutureInstrumentDetails {
   productRoot?: string | null;
 }
 
-export enum FDXFutureInstrumentDetailsIdentityQualityEnum {
-  Exact = 'EXACT',
-  RootOnly = 'ROOT_ONLY',
-}
+export const FDXFutureInstrumentDetailsIdentityQualityEnum = {
+  Exact: 'EXACT',
+  RootOnly: 'ROOT_ONLY',
+} as const;
+
+export type FDXFutureInstrumentDetailsIdentityQualityEnum =
+  (typeof FDXFutureInstrumentDetailsIdentityQualityEnum)[keyof typeof FDXFutureInstrumentDetailsIdentityQualityEnum];

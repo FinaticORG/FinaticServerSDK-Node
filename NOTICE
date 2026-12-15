@@ -1,0 +1,9 @@
+Finatic Server SDK for Node.js
+Copyright 2026 Finatic, Inc.
+
+This product includes software developed at Finatic, Inc. (https://finatic.dev/).
+
+The SDK is licensed under the Apache License, Version 2.0. The Finatic API,
+service, and data it connects to are not covered by this license and remain
+subject to Finatic's terms of service. "Finatic" and the Finatic logo are
+trademarks of Finatic, Inc.; the license grants no rights to use them.

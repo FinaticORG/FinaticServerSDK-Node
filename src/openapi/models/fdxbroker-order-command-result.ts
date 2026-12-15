@@ -20,7 +20,6 @@ import type { FDXBrokerOrder } from './fdxbroker-order';
  * Result of an account-scoped order command (place, modify, or cancel).  The ``order`` field uses the same FDX public shape as ``GET /accounts/{id}/orders``.  Notes ----- CamelCase fields that differ from the Python name must use ``alias=`` (not only ``serialization_alias``). Account-grant handlers often return a camelCase public dict that ``FinaticResponse[FDXBrokerOrderCommandResult]`` re-validates; serialization-only aliases are dropped on that pass.
  */
 export interface FDXBrokerOrderCommandResult {
-  _id?: string;
   /**
    * Whether the broker accepted the command.
    */
@@ -29,35 +28,29 @@ export interface FDXBrokerOrderCommandResult {
    * Command that was executed.
    */
   action: FDXBrokerOrderCommandResultActionEnum;
-  /**
-   * Client reference from Idempotency-Key.
-   */
   clientOrderId?: string | null;
-  /**
-   * How modify was executed when applicable.
-   */
   executionStrategy?: FDXBrokerOrderCommandResultExecutionStrategyEnum | null;
-  /**
-   * Human-readable broker or Finatic message.
-   */
   message?: string | null;
   /**
    * Persisted order snapshot from integration.orders.
    */
   order: FDXBrokerOrder;
-  /**
-   * Prior Finatic order id after cancel-replace modify.
-   */
   supersededOrderId?: string | null;
 }
 
-export enum FDXBrokerOrderCommandResultActionEnum {
-  Place = 'PLACE',
-  Modify = 'MODIFY',
-  Cancel = 'CANCEL',
-}
-export enum FDXBrokerOrderCommandResultExecutionStrategyEnum {
-  NativeModify = 'NATIVE_MODIFY',
-  CancelReplace = 'CANCEL_REPLACE',
-  AsyncCommand = 'ASYNC_COMMAND',
-}
+export const FDXBrokerOrderCommandResultActionEnum = {
+  Place: 'PLACE',
+  Modify: 'MODIFY',
+  Cancel: 'CANCEL',
+} as const;
+
+export type FDXBrokerOrderCommandResultActionEnum =
+  (typeof FDXBrokerOrderCommandResultActionEnum)[keyof typeof FDXBrokerOrderCommandResultActionEnum];
+export const FDXBrokerOrderCommandResultExecutionStrategyEnum = {
+  NativeModify: 'NATIVE_MODIFY',
+  CancelReplace: 'CANCEL_REPLACE',
+  AsyncCommand: 'ASYNC_COMMAND',
+} as const;
+
+export type FDXBrokerOrderCommandResultExecutionStrategyEnum =
+  (typeof FDXBrokerOrderCommandResultExecutionStrategyEnum)[keyof typeof FDXBrokerOrderCommandResultExecutionStrategyEnum];

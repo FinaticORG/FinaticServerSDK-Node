@@ -17,13 +17,6 @@
 import type { SuccessPayloadDictStrUnionStrNoneTypeDataValue } from './success-payload-dict-str-union-str-none-type-data-value';
 
 export interface SuccessPayloadDictStrUnionStrNoneType {
-  _id?: string;
-  /**
-   * The response data (None when error is present)
-   */
   data?: { [key: string]: SuccessPayloadDictStrUnionStrNoneTypeDataValue } | null;
-  /**
-   * Optional metadata (pagination, etc.)
-   */
   meta?: { [key: string]: any } | null;
 }

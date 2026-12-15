@@ -16,7 +16,9 @@
  * FDX broker position status.
  */
 
-export enum FDXPositionStatus {
-  Open = 'OPEN',
-  Closed = 'CLOSED',
-}
+export const FDXPositionStatus = {
+  Open: 'OPEN',
+  Closed: 'CLOSED',
+} as const;
+
+export type FDXPositionStatus = (typeof FDXPositionStatus)[keyof typeof FDXPositionStatus];

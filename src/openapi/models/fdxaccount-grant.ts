@@ -28,6 +28,7 @@ export interface FDXAccountGrant {
   expiresAt?: string | null;
   id: string;
   lookbackDays?: number | null;
+  requirementsUnmet?: Array<string> | null;
   revokedAt?: string | null;
   status: string;
   updatedAt?: string | null;

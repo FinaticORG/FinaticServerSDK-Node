@@ -16,23 +16,25 @@
  * FDX broker order event types.
  */
 
-export enum FDXOrderEventType {
-  Created = 'CREATED',
-  Submitted = 'SUBMITTED',
-  Received = 'RECEIVED',
-  Live = 'LIVE',
-  PartialFill = 'PARTIAL_FILL',
-  Filled = 'FILLED',
-  CancelRequested = 'CANCEL_REQUESTED',
-  Cancelled = 'CANCELLED',
-  Rejected = 'REJECTED',
-  Expired = 'EXPIRED',
-  ReplaceRequested = 'REPLACE_REQUESTED',
-  ReplacedBy = 'REPLACED_BY',
-  OcoLink = 'OCO_LINK',
-  OtoChildCreated = 'OTO_CHILD_CREATED',
-  TriggerFired = 'TRIGGER_FIRED',
-  TrailingAdjust = 'TRAILING_ADJUST',
-  ConditionTriggered = 'CONDITION_TRIGGERED',
-  StrategyCompleted = 'STRATEGY_COMPLETED',
-}
+export const FDXOrderEventType = {
+  Created: 'CREATED',
+  Submitted: 'SUBMITTED',
+  Received: 'RECEIVED',
+  Live: 'LIVE',
+  PartialFill: 'PARTIAL_FILL',
+  Filled: 'FILLED',
+  CancelRequested: 'CANCEL_REQUESTED',
+  Cancelled: 'CANCELLED',
+  Rejected: 'REJECTED',
+  Expired: 'EXPIRED',
+  ReplaceRequested: 'REPLACE_REQUESTED',
+  ReplacedBy: 'REPLACED_BY',
+  OcoLink: 'OCO_LINK',
+  OtoChildCreated: 'OTO_CHILD_CREATED',
+  TriggerFired: 'TRIGGER_FIRED',
+  TrailingAdjust: 'TRAILING_ADJUST',
+  ConditionTriggered: 'CONDITION_TRIGGERED',
+  StrategyCompleted: 'STRATEGY_COMPLETED',
+} as const;
+
+export type FDXOrderEventType = (typeof FDXOrderEventType)[keyof typeof FDXOrderEventType];
