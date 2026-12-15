@@ -122,7 +122,9 @@ describe('verifyWebhook (sender-signed fixtures)', () => {
   it('rejects stale and future deliveries outside the window', () => {
     const created = Date.parse(first.createdAt);
     expect(
-      reasonOf(() => verifyWebhook(first.body, first.headers, SECRET, 300, { now: created + 301_000 }))
+      reasonOf(() =>
+        verifyWebhook(first.body, first.headers, SECRET, 300, { now: created + 301_000 })
+      )
     ).toBe('timestamp_outside_tolerance');
     expect(
       reasonOf(() =>

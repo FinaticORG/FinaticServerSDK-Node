@@ -22,6 +22,11 @@ export interface PaginateOptions {
   pageToken?: string;
   /** Start at this offset (offset mode). */
   offset?: number;
+  /**
+   * Resource name for the error text: failures read `Listing <label> failed: <code>: <message>`,
+   * the wording the per-resource iterators have always used.
+   */
+  label?: string;
 }
 
 type PageResponse<Row> = Pick<FinaticV1Response<Row[]>, 'data' | 'errors' | 'traceId'> & {
@@ -54,7 +59,11 @@ export async function* paginate<Row = unknown>(
     });
     const failure = page.errors[0];
     if (failure) {
-      throw FinaticApiError.fromV1Error(failure, page.traceId);
+      const error = FinaticApiError.fromV1Error(failure, page.traceId);
+      if (options.label) {
+        error.message = `Listing ${options.label} failed: ${failure.code}: ${failure.message}`;
+      }
+      throw error;
     }
     for (const row of page.data ?? []) {
       yield row;

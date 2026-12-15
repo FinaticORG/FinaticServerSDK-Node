@@ -107,6 +107,27 @@ describe('typed errors', () => {
     expect(error).toMatchObject({ status: 422, field: 'body.symbol', category: 'VALIDATION' });
   });
 
+  it('takes the field from error.details.errors[].loc (validation envelope)', async () => {
+    const { wrapper } = wrapperFor([
+      {
+        status: 422,
+        data: {
+          trace_id: 't1',
+          error: {
+            type: 'VALIDATION',
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid order payload for broker: assetType: Field required',
+            status: 422,
+            details: { errors: [{ type: 'missing', loc: ['assetType'], msg: 'Field required' }] },
+          },
+        },
+      },
+    ]);
+    const result = await wrapper.getAccount('a');
+    const typed = FinaticApiError.fromV1Error(result.errors[0]!, result.traceId);
+    expect(typed).toMatchObject({ field: 'assetType', traceId: 't1', status: 422 });
+  });
+
   it('surfaces non-envelope failures as the same error shape', async () => {
     const { wrapper } = wrapperFor(
       Array.from({ length: 4 }, () => ({ status: 502, data: '<html>bad gateway</html>' }))

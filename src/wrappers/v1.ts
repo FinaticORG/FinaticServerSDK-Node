@@ -977,7 +977,10 @@ export class V1Wrapper {
           },
           options
         ),
-      params.pageToken !== undefined ? { pageToken: params.pageToken } : {}
+      {
+        label: resource,
+        ...(params.pageToken !== undefined ? { pageToken: params.pageToken } : {}),
+      }
     );
   }
 
@@ -1039,7 +1042,11 @@ export class V1Wrapper {
           },
           options
         ),
-      { mode: 'offset', ...(params.offset !== undefined ? { offset: params.offset } : {}) }
+      {
+        mode: 'offset',
+        label: 'order fills',
+        ...(params.offset !== undefined ? { offset: params.offset } : {}),
+      }
     );
   }
 
@@ -1189,7 +1196,10 @@ export class V1Wrapper {
           { ...params, ...(cursor.pageToken !== undefined ? { pageToken: cursor.pageToken } : {}) },
           options
         ),
-      params.pageToken !== undefined ? { pageToken: params.pageToken } : {}
+      {
+        label: 'account fills',
+        ...(params.pageToken !== undefined ? { pageToken: params.pageToken } : {}),
+      }
     );
   }
 

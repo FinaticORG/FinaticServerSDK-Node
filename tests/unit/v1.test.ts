@@ -832,7 +832,7 @@ describe('V1 account list keyset pagination', () => {
     ).rejects.toMatchObject({
       name: 'FinaticApiError',
       code: 'INVALID_PAGE_TOKEN',
-      message: 'bad token',
+      message: expect.stringContaining('INVALID_PAGE_TOKEN: bad token'),
     });
   });
 });

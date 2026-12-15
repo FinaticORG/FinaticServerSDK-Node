@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Iterator errors read `Listing <resource> failed: <code>: <message>` again, as before 1.4.0; the error is still a `FinaticApiError` with `code`, `field` and `traceId`.
+- Error `field` is now also read from `error.details.errors[0].loc` (validation errors), so order validation failures point at the offending field.
+
+## 1.4.0
+
+### Features
+
+- **sdk:** helper-layer parity (realtime, typed error field/traceId, generic paginate, environment())
+
 ## 1.3.0
 
 ### Features
