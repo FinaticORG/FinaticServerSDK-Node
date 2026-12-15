@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.2.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 6e52f604; infer environment from the API key
+- SDK header, webhook verification, retries, pagination, real changelogs (#288)
+- add Event Contract public contract to Node Server SDK (#225) (#269)
+- **v1:** pageToken support, response meta and iterateAccountResource
+- **v1:** getAccountRiskStatus with a typed FeatureNotSupportedError (#264)
+
+### Fixes
+
+- **ci:** carry inert dependency workflow repair to staging
+- **ci:** remove unconditional dependency auto-enable (#293)
+- **v1:** send canonical lowercase order asset types, keep uppercase aliases (#270) (#271)
+- preserve asset filters while adding functional capability filters (#268)
+- **v1:** derive traceId from wire trace_id, not _id
+- **v1:** stop iterating when the next page token repeats
+
+### Other changes
+
+- chore: license the SDK under Apache-2.0
+- docs: **changelog:** note the Apache-2.0 license
+- readme: dedupe on eventId, tolerance null for redeliveries, unsigned
+- docs: generated broker matrix in README (#289)
+- chore: **deps-dev:** patch minimatch 11.0.12 and glob 14.0.7 advisories (#282)
+- chore: **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2
+- docs: replace FinaticConnect links with hosted Connect docs
+- test: **integration:** link sandbox users through session link-user (#274)
+- chore: **deps-dev:** bump the development-dependencies group with 10 updates (#273)
+- chore: **deps:** bump axios (#272)
+
 ## 1.1.0
 
 ### Features
