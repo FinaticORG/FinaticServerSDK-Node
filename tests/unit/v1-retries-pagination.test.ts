@@ -276,7 +276,9 @@ describe('pagination iterators', () => {
       { data: ['a', 'b'], meta: { has_more: true, next_offset: 2 }, errors: [] },
       { data: ['c'], meta: { has_more: false, next_offset: null }, errors: [] },
     ]);
-    const rows = await collect(wrapper.iterateOrderFills({ accountId: 'a', orderId: 'o', limit: 2 }));
+    const rows = await collect(
+      wrapper.iterateOrderFills({ accountId: 'a', orderId: 'o', limit: 2 })
+    );
     expect(rows).toEqual(['a', 'b', 'c']);
     expect(requests[0]?.url).toBe('/api/v1/accounts/a/orders/o/fills');
     expect(requests[0]?.params).toEqual({ limit: 2 });
@@ -299,8 +301,8 @@ describe('pagination iterators', () => {
     const { wrapper } = pages([
       { data: null, errors: [{ code: 'NOT_FOUND', message: 'missing' }] },
     ]);
-    await expect(collect(wrapper.iterateOrderFills({ accountId: 'a', orderId: 'o' }))).rejects.toThrow(
-      'Listing order fills failed'
-    );
+    await expect(
+      collect(wrapper.iterateOrderFills({ accountId: 'a', orderId: 'o' }))
+    ).rejects.toMatchObject({ name: 'FinaticApiError', code: 'NOT_FOUND', message: 'missing' });
   });
 });
