@@ -17,7 +17,6 @@
 import type { ReauthNotificationPreference } from './reauth-notification-preference';
 
 export interface SuccessPayloadReauthNotificationPreference {
-  _id?: string;
   data?: ReauthNotificationPreference | null;
   meta?: { [key: string]: any } | null;
 }

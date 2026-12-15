@@ -35,3 +35,27 @@ api/accounts-api.ts
 api/consents-api.ts
 api/sessions-api.ts
 api/webhooks-api.ts
+# Scoped to the account-first v1/session surface plus owner-portal/portal; the
+# other tag APIs are not generated (hand-written wrappers call them directly).
+api/core-api.ts
+api/default-api.ts
+api/integrations-api.ts
+api/mcp-api.ts
+api/mt-connectors-api.ts
+api/realtime-api.ts
+api/telemetry-api.ts
+api/user-lifecycle-api.ts
+# Hand-tuned for exactOptionalPropertyTypes / the three kept API classes.
+api.ts
+base.ts
+common.ts
+configuration.ts
+index.ts
+# Curated grouped-sync webhook types (docs/grouped-sync-openapi-provenance.json);
+# the generator emits untyped unions for these anyOf schemas.
+models/fdxorders-sync-summary-change-counts.ts
+models/fdxsync-summary-change-counts.ts
+models/fdxsync-summary-data.ts
+models/fdxsync-summary-result.ts
+models/fdxwebhook-payload-resource.ts
+models/fdxwebhook-payload.ts

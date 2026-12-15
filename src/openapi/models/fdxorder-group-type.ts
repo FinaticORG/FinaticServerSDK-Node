@@ -16,10 +16,12 @@
  * FDX broker order group types.
  */
 
-export enum FDXOrderGroupType {
-  Oco = 'OCO',
-  Oto = 'OTO',
-  Bracket = 'BRACKET',
-  Replacement = 'REPLACEMENT',
-  Chain = 'CHAIN',
-}
+export const FDXOrderGroupType = {
+  Oco: 'OCO',
+  Oto: 'OTO',
+  Bracket: 'BRACKET',
+  Replacement: 'REPLACEMENT',
+  Chain: 'CHAIN',
+} as const;
+
+export type FDXOrderGroupType = (typeof FDXOrderGroupType)[keyof typeof FDXOrderGroupType];

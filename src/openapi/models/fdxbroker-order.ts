@@ -29,72 +29,38 @@ import type { Ordertype } from './ordertype';
 import type { Status } from './status';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Timeinforce } from './timeinforce';
+import type { Timeinforce1 } from './timeinforce1';
 
 /**
  * FDX-style broker order schema following FDX patterns.  New broker-specific schema for trading orders.
  */
 export interface FDXBrokerOrder {
-  _id?: string;
   /**
    * Broker account identifier
    */
   accountId: string;
-  /**
-   * Broker-provided order ID
-   */
   brokerOrderId?: string | null;
-  /**
-   * Client reference ID
-   */
   clientOrderId?: string | null;
   commission?: Commission | null;
-  /**
-   * User-broker connection identifier
-   */
   connectionId?: string | null;
-  /**
-   * Internal account UUID (Finatic account id)
-   */
   internalAccountId?: string | null;
   /**
    * Multi-leg orders
    */
   legs?: Array<FDXOrderLeg>;
-  /**
-   * Extended broker-specific data (excluded when None for FDX compliance)
-   */
   metadata?: { [key: string]: any } | null;
   orderClass?: Orderclass | null;
-  /**
-   * When order was created
-   */
   orderCreatedAt?: string | null;
-  /**
-   * Order group ID for OCO/OTO/Bracket orders
-   */
   orderGroupId?: string | null;
   /**
    * Finatic canonical order ID
    */
   orderId: string;
-  /**
-   * When order became active/acknowledged
-   */
   orderLiveAt?: string | null;
-  /**
-   * When order reached final state
-   */
   orderTerminalAt?: string | null;
   orderType?: Ordertype | null;
-  /**
-   * Last broker-reported update
-   */
   orderUpdatedAt?: string | null;
-  /**
-   * Additional state information
-   */
   state?: string | null;
   status: Status;
-  timeInForce?: Timeinforce | null;
+  timeInForce?: Timeinforce1 | null;
 }

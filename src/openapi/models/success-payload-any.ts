@@ -13,7 +13,6 @@
  */
 
 export interface SuccessPayloadAny {
-  _id?: string;
   data?: any;
   meta?: { [key: string]: any } | null;
 }

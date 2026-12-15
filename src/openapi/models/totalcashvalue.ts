@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Total cash value
- */
 export interface Totalcashvalue {}

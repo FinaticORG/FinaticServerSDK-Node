@@ -16,7 +16,6 @@
  * Mutable account-grant fields.
  */
 export interface FDXAccountGrantUpdate {
-  _id?: string;
   canRead?: boolean | null;
   canTrade?: boolean | null;
   dataClusters?: Array<string> | null;

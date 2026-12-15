@@ -20,19 +20,19 @@ import type { FDXOrderLeg } from './fdxorder-leg';
  * Order reference within an order group.
  */
 export interface FDXOrderGroupOrder {
-  /**
-   * Order identifier
-   */
-  orderId: string;
   brokerOrderId?: string | null;
-  /**
-   * Order status
-   */
-  status: string;
-  orderType?: string | null;
-  symbol?: string | null;
   /**
    * Order legs
    */
   legs?: Array<FDXOrderLeg>;
+  /**
+   * Order identifier
+   */
+  orderId: string;
+  orderType?: string | null;
+  /**
+   * Order status
+   */
+  status: string;
+  symbol?: string | null;
 }

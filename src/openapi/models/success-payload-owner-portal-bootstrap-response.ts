@@ -17,7 +17,6 @@
 import type { OwnerPortalBootstrapResponse } from './owner-portal-bootstrap-response';
 
 export interface SuccessPayloadOwnerPortalBootstrapResponse {
-  _id?: string;
   data?: OwnerPortalBootstrapResponse | null;
   meta?: { [key: string]: any } | null;
 }

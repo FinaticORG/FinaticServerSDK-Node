@@ -12,7 +12,11 @@
  * Do not edit the class manually.
  */
 
-export enum BrokerDataOrderSideEnum {
-  Buy = 'buy',
-  Sell = 'sell',
-}
+export const BrokerDataOrderSideEnum = {
+  Buy: 'buy',
+  Sell: 'sell',
+  Unknown: 'unknown',
+} as const;
+
+export type BrokerDataOrderSideEnum =
+  (typeof BrokerDataOrderSideEnum)[keyof typeof BrokerDataOrderSideEnum];

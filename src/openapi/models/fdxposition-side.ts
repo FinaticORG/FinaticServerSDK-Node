@@ -16,7 +16,10 @@
  * FDX broker position side.
  */
 
-export enum FDXPositionSide {
-  Long = 'LONG',
-  Short = 'SHORT',
-}
+export const FDXPositionSide = {
+  Long: 'LONG',
+  Short: 'SHORT',
+  Unknown: 'UNKNOWN',
+} as const;
+
+export type FDXPositionSide = (typeof FDXPositionSide)[keyof typeof FDXPositionSide];

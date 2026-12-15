@@ -16,15 +16,19 @@
  * FDX broker order status.
  */
 
-export enum FDXOrderStatus {
-  Created = 'CREATED',
-  Submitted = 'SUBMITTED',
-  Received = 'RECEIVED',
-  New = 'NEW',
-  PartiallyFilled = 'PARTIALLY_FILLED',
-  Filled = 'FILLED',
-  PendingCancel = 'PENDING_CANCEL',
-  Cancelled = 'CANCELLED',
-  Rejected = 'REJECTED',
-  Expired = 'EXPIRED',
-}
+export const FDXOrderStatus = {
+  Created: 'CREATED',
+  Submitted: 'SUBMITTED',
+  Received: 'RECEIVED',
+  New: 'NEW',
+  PartiallyFilled: 'PARTIALLY_FILLED',
+  Filled: 'FILLED',
+  PendingCancel: 'PENDING_CANCEL',
+  PendingReplace: 'PENDING_REPLACE',
+  Cancelled: 'CANCELLED',
+  Replaced: 'REPLACED',
+  Rejected: 'REJECTED',
+  Expired: 'EXPIRED',
+} as const;
+
+export type FDXOrderStatus = (typeof FDXOrderStatus)[keyof typeof FDXOrderStatus];

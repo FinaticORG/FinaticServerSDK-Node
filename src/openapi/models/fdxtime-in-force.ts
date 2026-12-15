@@ -16,10 +16,12 @@
  * FDX broker time in force.
  */
 
-export enum FDXTimeInForce {
-  Day = 'DAY',
-  Gtc = 'GTC',
-  Gtd = 'GTD',
-  Ioc = 'IOC',
-  Fok = 'FOK',
-}
+export const FDXTimeInForce = {
+  Day: 'DAY',
+  Gtc: 'GTC',
+  Gtd: 'GTD',
+  Ioc: 'IOC',
+  Fok: 'FOK',
+} as const;
+
+export type FDXTimeInForce = (typeof FDXTimeInForce)[keyof typeof FDXTimeInForce];

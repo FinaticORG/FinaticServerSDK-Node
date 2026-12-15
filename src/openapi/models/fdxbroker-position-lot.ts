@@ -56,39 +56,23 @@ import type { Side2 } from './side2';
  * FDX-style position lot schema for tax lot tracking.  Represents tax lots for positions, used for tax reporting and FIFO/LIFO tracking.
  */
 export interface FDXBrokerPositionLot {
-  _id?: string;
   /**
    * Broker account identifier
    */
   accountId: string;
   assetType: Assettype;
   closePriceAvg?: Closepriceavg | null;
-  /**
-   * When lot was closed
-   */
   closedAt?: string | null;
   closedQuantity: Closedquantity;
-  /**
-   * Connection UUID
-   */
   connectionId?: string | null;
   costBasis: Costbasis1;
   costBasisWithCommission: Costbasiswithcommission1;
-  /**
-   * Versioned Finatic instrument identity
-   */
   instrument?: FDXInstrumentDescriptor | null;
-  /**
-   * Internal account UUID (Finatic account id)
-   */
   internalAccountId?: string | null;
   /**
    * Lot identifier
    */
   lotId: string;
-  /**
-   * Extended broker-specific data (excluded when None for FDX compliance)
-   */
   metadata?: { [key: string]: any } | null;
   openPrice: Openprice;
   openQuantity: Openquantity;
@@ -96,9 +80,6 @@ export interface FDXBrokerPositionLot {
    * When lot was opened
    */
   openedAt: string;
-  /**
-   * Associated position identifier
-   */
   positionId?: string | null;
   /**
    * Fills associated with this lot
