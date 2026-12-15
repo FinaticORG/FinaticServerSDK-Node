@@ -486,7 +486,8 @@
             "order.fill.created",
             "order.cancelled",
             "order.rejected",
-            "connection.reauth.required"
+            "connection.reauth.required",
+            "user.merged"
           ],
           "title": "Eventtype",
           "type": "string"
@@ -567,7 +568,8 @@
               "order.fill.created",
               "order.cancelled",
               "order.rejected",
-              "connection.reauth.required"
+              "connection.reauth.required",
+              "user.merged"
             ],
             "type": "string"
           },
@@ -626,7 +628,8 @@
                   "order.fill.created",
                   "order.cancelled",
                   "order.rejected",
-                  "connection.reauth.required"
+                  "connection.reauth.required",
+                  "user.merged"
                 ],
                 "type": "string"
               },

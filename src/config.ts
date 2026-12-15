@@ -89,3 +89,18 @@ export function getConfig(overrides?: Partial<SdkConfig>): SdkConfig {
   }
   return config;
 }
+
+/**
+ * Environment implied by the API key prefix (`fntc_sandbox_` keys are sandbox).
+ * Precedence: explicit `apiEnvironment` > `FINATIC_API_ENVIRONMENT` > key prefix > live,
+ * so switching between sandbox and live only needs a different key.
+ */
+export function resolveApiEnvironment(
+  apiKey: string | undefined,
+  explicit?: FinaticApiEnvironment
+): FinaticApiEnvironment {
+  if (explicit) return explicit;
+  const fromEnv = process.env['FINATIC_API_ENVIRONMENT'];
+  if (fromEnv === 'sandbox' || fromEnv === 'live') return fromEnv;
+  return apiKey?.startsWith('fntc_sandbox_') ? 'sandbox' : 'live';
+}

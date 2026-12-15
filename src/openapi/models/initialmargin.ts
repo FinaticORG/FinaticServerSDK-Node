@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Initial margin
- */
 export interface Initialmargin {}

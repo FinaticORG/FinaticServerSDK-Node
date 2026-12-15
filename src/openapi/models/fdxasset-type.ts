@@ -16,14 +16,16 @@
  * Public asset types, including Finatic extensions to FDX.
  */
 
-export enum FDXAssetType {
-  Equity = 'EQUITY',
-  Option = 'OPTION',
-  Crypto = 'CRYPTO',
-  Forex = 'FOREX',
-  Future = 'FUTURE',
-  FutureOption = 'FUTURE_OPTION',
-  Bond = 'BOND',
-  Cfd = 'CFD',
-  EventContract = 'EVENT_CONTRACT',
-}
+export const FDXAssetType = {
+  Equity: 'EQUITY',
+  Option: 'OPTION',
+  Crypto: 'CRYPTO',
+  Forex: 'FOREX',
+  Future: 'FUTURE',
+  FutureOption: 'FUTURE_OPTION',
+  Bond: 'BOND',
+  Cfd: 'CFD',
+  EventContract: 'EVENT_CONTRACT',
+} as const;
+
+export type FDXAssetType = (typeof FDXAssetType)[keyof typeof FDXAssetType];

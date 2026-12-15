@@ -15,6 +15,12 @@
 // May contain unused imports in some cases
 // @ts-ignore
 import type { FDXFutureInstrumentDetails } from './fdxfuture-instrument-details';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXOptionInstrumentDetails } from './fdxoption-instrument-details';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXPartialOptionInstrumentDetails } from './fdxpartial-option-instrument-details';
 
 /**
  * Stable, non-secret Finatic identity attached to an FDX resource.
@@ -25,12 +31,17 @@ export interface FDXInstrumentDescriptor {
   finaticInstrumentId: string;
   future?: FDXFutureInstrumentDetails | null;
   observedAt?: string | null;
+  option?: FDXOptionInstrumentDetails | null;
+  partialOption?: FDXPartialOptionInstrumentDetails | null;
   provenance?: { [key: string]: string } | null;
   providerNativeId?: string | null;
   providerSymbol?: string | null;
   version?: FDXInstrumentDescriptorVersionEnum;
 }
 
-export enum FDXInstrumentDescriptorVersionEnum {
-  _10 = '1.0',
-}
+export const FDXInstrumentDescriptorVersionEnum = {
+  _10: '1.0',
+} as const;
+
+export type FDXInstrumentDescriptorVersionEnum =
+  (typeof FDXInstrumentDescriptorVersionEnum)[keyof typeof FDXInstrumentDescriptorVersionEnum];

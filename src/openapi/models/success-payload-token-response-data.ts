@@ -17,7 +17,6 @@
 import type { TokenResponseData } from './token-response-data';
 
 export interface SuccessPayloadTokenResponseData {
-  _id?: string;
   data?: TokenResponseData | null;
   meta?: { [key: string]: any } | null;
 }

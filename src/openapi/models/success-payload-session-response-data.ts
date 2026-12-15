@@ -17,7 +17,6 @@
 import type { SessionResponseData } from './session-response-data';
 
 export interface SuccessPayloadSessionResponseData {
-  _id?: string;
   data?: SessionResponseData | null;
   meta?: { [key: string]: any } | null;
 }

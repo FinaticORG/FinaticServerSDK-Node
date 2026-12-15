@@ -16,34 +16,40 @@
  * Create a webhook subscription for customer event delivery.
  */
 export interface FDXWebhookSubscriptionCreate {
-  _id?: string;
   description?: string | null;
-  environment?: FDXWebhookSubscriptionCreateEnvironmentEnum;
+  environment?: FDXWebhookSubscriptionCreateEnvironmentEnum | null;
   eventTypes: Array<FDXWebhookSubscriptionCreateEventTypesEnum>;
   url: string;
 }
 
-export enum FDXWebhookSubscriptionCreateEnvironmentEnum {
-  Live = 'live',
-  Sandbox = 'sandbox',
-}
-export enum FDXWebhookSubscriptionCreateEventTypesEnum {
-  AccountGrantCreated = 'account.grant.created',
-  AccountGrantUpdated = 'account.grant.updated',
-  AccountGrantRevoked = 'account.grant.revoked',
-  AccountSyncStarted = 'account.sync.started',
-  AccountSyncSucceeded = 'account.sync.succeeded',
-  AccountSyncFailed = 'account.sync.failed',
-  AccountBalanceUpdated = 'account.balance.updated',
-  AccountPositionUpdated = 'account.position.updated',
-  AccountTransactionCreated = 'account.transaction.created',
-  AccountOrdersUpdated = 'account.orders.updated',
-  AccountTransactionsUpdated = 'account.transactions.updated',
-  OrderCreated = 'order.created',
-  OrderUpdated = 'order.updated',
-  OrderFilled = 'order.filled',
-  OrderFillCreated = 'order.fill.created',
-  OrderCancelled = 'order.cancelled',
-  OrderRejected = 'order.rejected',
-  ConnectionReauthRequired = 'connection.reauth.required',
-}
+export const FDXWebhookSubscriptionCreateEnvironmentEnum = {
+  Live: 'live',
+  Sandbox: 'sandbox',
+} as const;
+
+export type FDXWebhookSubscriptionCreateEnvironmentEnum =
+  (typeof FDXWebhookSubscriptionCreateEnvironmentEnum)[keyof typeof FDXWebhookSubscriptionCreateEnvironmentEnum];
+export const FDXWebhookSubscriptionCreateEventTypesEnum = {
+  AccountGrantCreated: 'account.grant.created',
+  AccountGrantUpdated: 'account.grant.updated',
+  AccountGrantRevoked: 'account.grant.revoked',
+  AccountSyncStarted: 'account.sync.started',
+  AccountSyncSucceeded: 'account.sync.succeeded',
+  AccountSyncFailed: 'account.sync.failed',
+  AccountBalanceUpdated: 'account.balance.updated',
+  AccountPositionUpdated: 'account.position.updated',
+  AccountTransactionCreated: 'account.transaction.created',
+  AccountOrdersUpdated: 'account.orders.updated',
+  AccountTransactionsUpdated: 'account.transactions.updated',
+  OrderCreated: 'order.created',
+  OrderUpdated: 'order.updated',
+  OrderFilled: 'order.filled',
+  OrderFillCreated: 'order.fill.created',
+  OrderCancelled: 'order.cancelled',
+  OrderRejected: 'order.rejected',
+  ConnectionReauthRequired: 'connection.reauth.required',
+  UserMerged: 'user.merged',
+} as const;
+
+export type FDXWebhookSubscriptionCreateEventTypesEnum =
+  (typeof FDXWebhookSubscriptionCreateEventTypesEnum)[keyof typeof FDXWebhookSubscriptionCreateEventTypesEnum];

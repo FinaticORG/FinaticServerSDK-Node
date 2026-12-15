@@ -20,16 +20,14 @@ import type { AccountOrderPayload } from './account-order-payload';
  * Account-scoped order command body for place and modify.
  */
 export interface AccountOrderCommandRequest {
-  /**
-   * Optional broker id hint for schema discrimination; must match the account grant when provided.
-   */
   broker?: string | null;
   /**
    * Broker-specific order payload. Provider-specific fields are accepted and preserved.
    */
   order: AccountOrderPayload;
   /**
-   * Explicit per-operation confirmation for paper-trading writes. Public sandbox orders are rejected unless this is true.
+   * Deprecated and ignored. Paper and live orders run the same way; no per-operation confirmation is required. Accepted so existing clients keep working.
+   * @deprecated
    */
   paperTradeConfirmed?: boolean;
 }

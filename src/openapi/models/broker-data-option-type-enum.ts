@@ -12,7 +12,14 @@
  * Do not edit the class manually.
  */
 
-export enum BrokerDataOptionTypeEnum {
-  Call = 'call',
-  Put = 'put',
-}
+/**
+ * Wire enum for integration.option_type (call/put).
+ */
+
+export const BrokerDataOptionTypeEnum = {
+  Call: 'call',
+  Put: 'put',
+} as const;
+
+export type BrokerDataOptionTypeEnum =
+  (typeof BrokerDataOptionTypeEnum)[keyof typeof BrokerDataOptionTypeEnum];

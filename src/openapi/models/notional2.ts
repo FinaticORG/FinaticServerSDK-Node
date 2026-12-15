@@ -12,4 +12,7 @@
  * Do not edit the class manually.
  */
 
+/**
+ * Notional value for this leg
+ */
 export interface Notional2 {}

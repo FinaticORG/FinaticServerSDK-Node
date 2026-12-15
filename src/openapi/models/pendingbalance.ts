@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Pending balance
- */
 export interface Pendingbalance {}

@@ -17,20 +17,11 @@
 import type { SuccessPayloadDictStrUnionStrNoneType } from './success-payload-dict-str-union-str-none-type';
 
 export interface FinaticResponseDictStrUnionStrNoneType {
-  /**
-   * Optional error object with message, code, status, and details
-   */
   error?: { [key: string]: any } | null;
-  /**
-   * Success payload containing data and optional meta. None when error is present.
-   */
   success?: SuccessPayloadDictStrUnionStrNoneType | null;
   /**
    * Request trace identifier for tracking and debugging. Auto-generated if not provided.
    */
   trace_id?: string;
-  /**
-   * Optional array of warning objects
-   */
-  warning?: Array<{ [key: string]: any }> | null;
+  warning?: Array<{ [key: string]: any } | null> | null;
 }

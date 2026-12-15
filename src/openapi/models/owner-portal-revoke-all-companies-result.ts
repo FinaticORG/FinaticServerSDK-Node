@@ -16,7 +16,14 @@
  * Result of revoking every company grant on a connection.
  */
 export interface OwnerPortalRevokeAllCompaniesResult {
+  completed_grant_count?: number;
   connection_id: string;
-  revoked_company_count: number;
+  correlation_id?: string | null;
+  disconnect_operation_id?: string | null;
+  failed_grant_count?: number;
+  intended_grant_count?: number;
   message: string;
+  operation_id?: string | null;
+  revoked_company_count: number;
+  status?: string | null;
 }

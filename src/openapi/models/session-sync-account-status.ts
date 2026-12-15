@@ -21,9 +21,20 @@ import type { Lastsyncedat } from './lastsyncedat';
  */
 export interface SessionSyncAccountStatus {
   accountId?: string | null;
+  availableResources?: Array<string>;
   brokerId?: string | null;
   lastSyncedAt?: Lastsyncedat | null;
   providerHealth?: string;
   syncError?: string | null;
   syncStatus: string;
+  unavailableResourceReason?: SessionSyncAccountStatusUnavailableResourceReasonEnum | null;
+  unavailableResources?: Array<string>;
 }
+
+export const SessionSyncAccountStatusUnavailableResourceReasonEnum = {
+  ProviderUnavailable: 'provider_unavailable',
+  SelectedAccountScopeUnimplemented: 'selected_account_scope_unimplemented',
+} as const;
+
+export type SessionSyncAccountStatusUnavailableResourceReasonEnum =
+  (typeof SessionSyncAccountStatusUnavailableResourceReasonEnum)[keyof typeof SessionSyncAccountStatusUnavailableResourceReasonEnum];

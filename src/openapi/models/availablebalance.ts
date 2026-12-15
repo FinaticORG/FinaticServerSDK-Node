@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Available balance
- */
 export interface Availablebalance {}

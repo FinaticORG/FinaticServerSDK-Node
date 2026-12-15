@@ -108,6 +108,12 @@ so Finatic can tell which SDK versions are calling the API. It carries no user o
 
 `FinaticServer.init(apiKey, userId?)` is a shortcut that calls `startSession`. Use the constructor + `getToken()` when you only need to hand a token to the browser.
 
+## Environment
+
+The environment is inferred from the API key: `fntc_sandbox_` keys use sandbox and
+every other key uses live, so switching only needs a different key. An explicit
+`apiEnvironment` option (or `FINATIC_API_ENVIRONMENT`) overrides the inference.
+
 ## Exact instrument descriptors
 
 Order legs, fills, events, and positions use generated descriptor types by default. Exact futures

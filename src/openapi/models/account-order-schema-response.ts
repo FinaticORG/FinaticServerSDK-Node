@@ -20,8 +20,6 @@ import type { EventContractCapabilityResponse } from './event-contract-capabilit
  * Public broker order schema and account-specific capability response.
  */
 export interface AccountOrderSchemaResponse {
-  [key: string]: any;
-
   /**
    * Normalized order command action.
    */
@@ -45,8 +43,11 @@ export interface AccountOrderSchemaResponse {
   supportedOrderTypesByAssetClass: { [key: string]: Array<string> };
 }
 
-export enum AccountOrderSchemaResponseActionEnum {
-  Place = 'PLACE',
-  Modify = 'MODIFY',
-  Cancel = 'CANCEL',
-}
+export const AccountOrderSchemaResponseActionEnum = {
+  Place: 'PLACE',
+  Modify: 'MODIFY',
+  Cancel: 'CANCEL',
+} as const;
+
+export type AccountOrderSchemaResponseActionEnum =
+  (typeof AccountOrderSchemaResponseActionEnum)[keyof typeof AccountOrderSchemaResponseActionEnum];

@@ -17,7 +17,6 @@
 import type { OwnerPortalRevokeAllCompaniesResult } from './owner-portal-revoke-all-companies-result';
 
 export interface SuccessPayloadOwnerPortalRevokeAllCompaniesResult {
-  _id?: string;
   data?: OwnerPortalRevokeAllCompaniesResult | null;
   meta?: { [key: string]: any } | null;
 }

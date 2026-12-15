@@ -17,4 +17,5 @@
  */
 export interface CreateSessionRequest {
   deviceInfo?: { [key: string]: string } | null;
+  userId?: string | null;
 }

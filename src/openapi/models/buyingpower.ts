@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Buying power
- */
 export interface Buyingpower {}

@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Available to withdraw
- */
 export interface Availabletowithdraw {}
