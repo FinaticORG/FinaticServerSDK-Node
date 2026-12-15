@@ -1,0 +1,417 @@
+/**
+ * Realtime WebSocket client: one shared socket per `finatic.v1` instance.
+ *
+ * Opens on the first subscription and closes with the last (or on `close()`).
+ * Uses the global `WebSocket` (Node 22+) or an injected `ws`-compatible
+ * constructor, plus timers. Port of the Finatic client SDK realtime client.
+ *
+ * Beta: realtime is rolling out and may not be enabled on every environment
+ * yet. Keep webhooks for durable delivery and REST for the first load and for
+ * recovery after `onResumeGap`.
+ */
+
+import {
+  RealtimeError,
+  type RealtimeClientOptions,
+  type RealtimeEvent,
+  type RealtimeHandler,
+  type RealtimeResumeGap,
+  type RealtimeSocket,
+  type RealtimeSocketConstructor,
+  type RealtimeStatus,
+  type RealtimeSubscribeOptions,
+  type RealtimeSubscription,
+} from './types';
+
+export const PING_INTERVAL_MS = 30_000;
+export const MAX_MISSED_PONGS = 2;
+export const BACKOFF_BASE_MS = 500;
+export const BACKOFF_MAX_MS = 30_000;
+const DEDUPE_CAPACITY = 1_000;
+const FATAL_TICKET_STATUSES = new Set([400, 401, 403, 404, 422]);
+
+type StatusListener = (status: RealtimeStatus, error?: RealtimeError) => void;
+type ErrorListener = (error: RealtimeError) => void;
+type ResumeGapListener = (gap: RealtimeResumeGap) => void;
+
+interface ActiveSubscription {
+  id: string;
+  options: RealtimeSubscribeOptions;
+  handler: RealtimeHandler;
+}
+
+/** HTTP status behind a failed ticket request (typed API error or axios-style error). */
+function ticketFailureStatus(error: unknown): number | undefined {
+  const record = error as { status?: unknown; response?: { status?: unknown } } | null;
+  const status = record?.status ?? record?.response?.status;
+  return typeof status === 'number' ? status : undefined;
+}
+
+type ServerFrame = { type?: unknown } & Record<string, unknown>;
+
+/** See the file comment. Get one with `finatic.v1.realtime()`. */
+export class RealtimeClient {
+  private readonly subscriptions = new Map<string, ActiveSubscription>();
+  private readonly statusListeners = new Set<StatusListener>();
+  private readonly errorListeners = new Set<ErrorListener>();
+  private readonly gapListeners = new Set<ResumeGapListener>();
+  /** `<subscriptionId>:<eventId>` keys, oldest first. */
+  private readonly seen = new Set<string>();
+  private state: RealtimeStatus = 'idle';
+  private lastError: RealtimeError | undefined;
+  private socket: RealtimeSocket | null = null;
+  private ready = false;
+  /** Bumped to invalidate an in-flight ticket fetch. */
+  private generation = 0;
+  private attempt = 0;
+  private nextSubscriptionId = 1;
+  private lastSequence: number | undefined;
+  private pendingPings = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private pingTimer: ReturnType<typeof setInterval> | null = null;
+
+  constructor(private readonly options: RealtimeClientOptions) {}
+
+  /**
+   * Subscribe to events for the signed-in end user. `events` and `accounts`
+   * are optional filters (omitted = all). Opens the socket if it is not open.
+   */
+  subscribe(options: RealtimeSubscribeOptions, handler: RealtimeHandler): RealtimeSubscription {
+    const id = `s${this.nextSubscriptionId++}`;
+    const subscription: ActiveSubscription = { id, options, handler };
+    this.subscriptions.set(id, subscription);
+    if (this.ready) {
+      this.sendSubscribe(subscription);
+    } else if (this.state === 'idle' || this.state === 'closed' || this.state === 'error') {
+      void this.connect();
+    }
+    return { id, unsubscribe: () => this.unsubscribe(id) };
+  }
+
+  /** `idle`, `connecting`, `open`, `reconnecting`, `closed` or `error`. */
+  get status(): RealtimeStatus {
+    return this.state;
+  }
+
+  getStatus(): RealtimeStatus {
+    return this.state;
+  }
+
+  /** The error behind the `error` status, if any. */
+  getError(): RealtimeError | undefined {
+    return this.lastError;
+  }
+
+  /** Connection state changes. Returns a function that removes the listener. */
+  onStatusChange(listener: StatusListener): () => void {
+    return this.addListener(this.statusListeners, listener);
+  }
+
+  /** Server error frames (`invalid_subscription`, `rate_limited`, ...) and handler exceptions. */
+  onError(listener: ErrorListener): () => void {
+    return this.addListener(this.errorListeners, listener);
+  }
+
+  /** Emitted when missed events cannot be replayed: reload state through REST. */
+  onResumeGap(listener: ResumeGapListener): () => void {
+    return this.addListener(this.gapListeners, listener);
+  }
+
+  private addListener<T>(set: Set<T>, listener: T): () => void {
+    set.add(listener);
+    return () => {
+      set.delete(listener);
+    };
+  }
+
+  private unsubscribe(id: string): void {
+    if (!this.subscriptions.delete(id)) {
+      return;
+    }
+    if (this.subscriptions.size === 0) {
+      this.close();
+    } else if (this.ready) {
+      this.send({ type: 'unsubscribe', subscriptionId: id });
+    }
+  }
+
+  /** Close the socket and drop every subscription. */
+  close(): void {
+    this.subscriptions.clear();
+    this.teardown();
+    this.attempt = 0;
+    this.lastSequence = undefined;
+    this.seen.clear();
+    this.setStatus('closed');
+  }
+
+  private teardown(): void {
+    this.generation++;
+    this.ready = false;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.stopPing();
+    this.dropSocket();
+  }
+
+  private dropSocket(): void {
+    const socket = this.socket;
+    this.socket = null;
+    if (!socket) {
+      return;
+    }
+    socket.onmessage = socket.onclose = null;
+    try {
+      socket.close(1000);
+    } catch {
+      // Already closed.
+    }
+  }
+
+  private setStatus(status: RealtimeStatus, error?: RealtimeError): void {
+    this.lastError = error;
+    if (status === this.state && !error) {
+      return;
+    }
+    this.state = status;
+    this.statusListeners.forEach((listener) => listener(status, error));
+  }
+
+  private async connect(): Promise<void> {
+    const generation = ++this.generation;
+    this.setStatus(this.attempt === 0 ? 'connecting' : 'reconnecting');
+    let url: string;
+    try {
+      const { ticket, url: base } = await this.options.getTicket();
+      url = `${base}${base.includes('?') ? '&' : '?'}ticket=${encodeURIComponent(ticket)}`;
+    } catch (error) {
+      if (generation === this.generation) {
+        this.handleTicketFailure(error);
+      }
+      return;
+    }
+    if (generation !== this.generation) {
+      return;
+    }
+    const SocketConstructor =
+      this.options.WebSocket ?? (globalThis as { WebSocket?: RealtimeSocketConstructor }).WebSocket;
+    if (!SocketConstructor) {
+      this.fail(
+        new RealtimeError(
+          'No WebSocket implementation available: use Node 22+ or pass { WebSocket } from the "ws" package',
+          'no_websocket'
+        )
+      );
+      return;
+    }
+    let socket: RealtimeSocket;
+    try {
+      socket = new SocketConstructor(url);
+    } catch (error) {
+      this.fail(
+        new RealtimeError(error instanceof Error ? error.message : 'WebSocket open failed')
+      );
+      return;
+    }
+    this.socket = socket;
+    socket.onmessage = (event) => this.handleMessage(event.data);
+    socket.onclose = (event) => {
+      this.socket = null;
+      this.handleClose(event.code);
+    };
+  }
+
+  private handleTicketFailure(error: unknown): void {
+    const status = ticketFailureStatus(error);
+    if (status !== undefined && FATAL_TICKET_STATUSES.has(status)) {
+      this.fail(
+        new RealtimeError(
+          error instanceof Error ? error.message : 'Realtime ticket request failed',
+          status
+        )
+      );
+    } else {
+      this.scheduleReconnect(false);
+    }
+  }
+
+  private handleClose(code: number): void {
+    this.ready = false;
+    this.stopPing();
+    if (code === 4400 || code === 4403) {
+      this.fail(
+        new RealtimeError(
+          code === 4403
+            ? 'No granted account left; run Finatic Connect again'
+            : 'Realtime connection closed for a malformed message',
+          code
+        )
+      );
+    } else if (code === 1000) {
+      this.setStatus('closed');
+    } else {
+      // 4401/4410 get a new ticket at once; everything else (including 4429) backs off.
+      this.scheduleReconnect((code === 4401 || code === 4410) && this.attempt === 0);
+    }
+  }
+
+  private fail(error: RealtimeError): void {
+    this.teardown();
+    this.attempt = 0;
+    this.setStatus('error', error);
+  }
+
+  private scheduleReconnect(immediate: boolean): void {
+    this.teardown();
+    const ceiling = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** this.attempt);
+    const delay = immediate ? 0 : Math.random() * ceiling;
+    this.attempt++;
+    this.setStatus('reconnecting');
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      void this.connect();
+    }, delay);
+  }
+
+  private handleMessage(data: unknown): void {
+    let frame: ServerFrame;
+    try {
+      frame = JSON.parse(String(data));
+    } catch {
+      return;
+    }
+    switch (frame.type) {
+      case 'ready':
+        this.handleReady(frame);
+        break;
+      case 'event':
+        this.handleEvent(frame);
+        break;
+      case 'pong':
+        this.pendingPings = 0;
+        break;
+      case 'resume_gap':
+        this.handleResumeGap(frame);
+        break;
+      case 'error':
+        this.handleServerError(frame);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private handleReady(frame: ServerFrame): void {
+    this.ready = true;
+    this.attempt = 0;
+    this.subscriptions.forEach((subscription) => this.sendSubscribe(subscription));
+    if (this.lastSequence === undefined) {
+      this.lastSequence = typeof frame['latestSequence'] === 'number' ? frame['latestSequence'] : 0;
+    } else {
+      this.send({ type: 'resume', fromSequence: this.lastSequence });
+    }
+    this.startPing(
+      typeof frame['heartbeatSeconds'] === 'number'
+        ? frame['heartbeatSeconds'] * 1000
+        : PING_INTERVAL_MS
+    );
+    this.setStatus('open');
+  }
+
+  private handleEvent(frame: ServerFrame): void {
+    const sequence = frame['sequence'] as number;
+    const subscription = this.subscriptions.get(frame['subscriptionId'] as string);
+    this.lastSequence = Math.max(this.lastSequence ?? 0, sequence);
+    const event = frame['event'] as RealtimeEvent;
+    if (!subscription || this.isDuplicate(subscription.id, event.eventId)) {
+      return;
+    }
+    try {
+      subscription.handler({ sequence, subscriptionId: subscription.id, event });
+    } catch (error) {
+      this.emitError(
+        new RealtimeError(
+          error instanceof Error ? error.message : 'Realtime handler threw',
+          'handler_error',
+          subscription.id
+        )
+      );
+    }
+  }
+
+  /** At-least-once delivery: skip an event already handled for this subscription. */
+  private isDuplicate(subscriptionId: string, eventId: string): boolean {
+    const key = `${subscriptionId}:${eventId}`;
+    if (this.seen.has(key)) {
+      return true;
+    }
+    this.seen.add(key);
+    if (this.seen.size > DEDUPE_CAPACITY) {
+      this.seen.delete(this.seen.values().next().value as string);
+    }
+    return false;
+  }
+
+  private handleResumeGap(frame: ServerFrame): void {
+    const gap: RealtimeResumeGap = {
+      action: 'refresh_via_rest',
+      fromSequence: frame['fromSequence'] as number,
+      earliestSequence: frame['earliestSequence'] as number,
+      latestSequence: frame['latestSequence'] as number,
+    };
+    // The app reloads state now; later resumes start from the live position.
+    this.lastSequence = Math.max(this.lastSequence ?? 0, gap.latestSequence);
+    this.gapListeners.forEach((listener) => listener(gap));
+  }
+
+  private handleServerError(frame: ServerFrame): void {
+    const code = String(frame['code']);
+    const requestId = typeof frame['requestId'] === 'string' ? frame['requestId'] : undefined;
+    const rejected = requestId !== undefined && this.subscriptions.has(requestId);
+    this.emitError(new RealtimeError(String(frame['message'] ?? code), code, requestId));
+    if (rejected && code === 'invalid_subscription') {
+      // It would be rejected again on every reconnect.
+      this.unsubscribe(requestId);
+    }
+  }
+
+  private emitError(error: RealtimeError): void {
+    this.errorListeners.forEach((listener) => listener(error));
+  }
+
+  private sendSubscribe({ id, options }: ActiveSubscription): void {
+    this.send({
+      type: 'subscribe',
+      requestId: id,
+      subscriptionId: id,
+      ...(options.events && { eventTypes: options.events }),
+      ...(options.accounts && { accountIds: options.accounts }),
+    });
+  }
+
+  private send(message: Record<string, unknown>): void {
+    this.socket?.send(JSON.stringify(message));
+  }
+
+  private startPing(intervalMs: number): void {
+    this.stopPing();
+    this.pendingPings = 0;
+    this.pingTimer = setInterval(() => {
+      if (this.pendingPings >= MAX_MISSED_PONGS) {
+        this.scheduleReconnect(false);
+        return;
+      }
+      this.pendingPings++;
+      this.send({ type: 'ping' });
+    }, intervalMs);
+  }
+
+  private stopPing(): void {
+    if (this.pingTimer) {
+      clearInterval(this.pingTimer);
+      this.pingTimer = null;
+    }
+  }
+}

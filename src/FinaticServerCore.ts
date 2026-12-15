@@ -4,7 +4,7 @@
  * All versioned API methods live on {@link V1Wrapper} via ``finatic.v1``.
  */
 
-import { SdkConfig, defaultConfig, resolveApiEnvironment } from './config';
+import { SdkConfig, FinaticApiEnvironment, defaultConfig, resolveApiEnvironment } from './config';
 import { getLogger, type Logger } from './utils/logger';
 import { V1Wrapper } from './wrappers/v1';
 
@@ -20,6 +20,11 @@ export class FinaticServer {
     };
     this.logger = getLogger(mergedConfig);
     this.v1 = new V1Wrapper(apiKey, mergedConfig);
+  }
+
+  /** Environment (`live` or `sandbox`) this client sends as `X-Finatic-Environment`. */
+  environment(): FinaticApiEnvironment {
+    return this.v1.environment();
   }
 
   static async init(
