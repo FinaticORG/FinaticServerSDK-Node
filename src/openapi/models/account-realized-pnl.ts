@@ -18,26 +18,50 @@ import type { CurrencyRealizedPnl } from './currency-realized-pnl';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { NotComputed } from './not-computed';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { RealizedPnlCoverage } from './realized-pnl-coverage';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
 
 /**
  * Realized P&L and trade statistics, per currency.
  */
 export interface AccountRealizedPnl {
   /**
+   * Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
+   */
+  basis?: AccountRealizedPnlBasisEnum;
+  basisNotice?: string;
+  /**
    * True when every computed instrument reconciled.
    */
   complete: boolean;
+  coverage?: RealizedPnlCoverage | null;
   currencies: Array<CurrencyRealizedPnl>;
   endDate: string | null;
   fillsCoverageStart: string | null;
   method?: AccountRealizedPnlMethodEnum;
   notComputed: Array<NotComputed>;
+  realizedPnl?: number | null;
+  /**
+   * Estimated net realized P&L per currency (the key \'unknown\' for no currency). Amounts are never converted or added across currencies.
+   */
+  realizedPnlByCurrency?: { [key: string]: TotalvaluebycurrencyValue };
   reconciledInstruments: number;
   scope: AccountRealizedPnlScopeEnum;
   startDate: string | null;
+  totalCurrency?: string | null;
   unreconciledInstruments: number;
 }
 
+export const AccountRealizedPnlBasisEnum = {
+  EstimatedFromFills: 'estimated_from_fills',
+} as const;
+
+export type AccountRealizedPnlBasisEnum =
+  (typeof AccountRealizedPnlBasisEnum)[keyof typeof AccountRealizedPnlBasisEnum];
 export const AccountRealizedPnlMethodEnum = {
   Fifo: 'fifo',
 } as const;

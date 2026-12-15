@@ -42,6 +42,11 @@ export interface CurrencyValueHistory {
   groups?: Array<ValueHistoryGroup> | null;
   metrics: ValueHistoryMetrics;
   /**
+   * Series days that include reconstructed values.
+   */
+  reconstructedDays?: number;
+  reconstructedUntil?: string | null;
+  /**
    * Every day in the requested range within coverage.
    */
   series: Array<ValueHistoryPoint>;

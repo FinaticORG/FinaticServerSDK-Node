@@ -15,6 +15,9 @@
 // May contain unused imports in some cases
 // @ts-ignore
 import type { CurrencyAllocation } from './currency-allocation';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
 
 /**
  * Allocation and concentration, per currency.
@@ -27,6 +30,12 @@ export interface AccountAllocation {
   currencies: Array<CurrencyAllocation>;
   oldestSnapshotDate: string | null;
   scope: AccountAllocationScopeEnum;
+  totalCurrency?: string | null;
+  totalValue?: number | null;
+  /**
+   * Total value per currency (key \'unknown\' when the broker gave none); null for a partial currency. Never converted or added across currencies.
+   */
+  totalValueByCurrency?: { [key: string]: TotalvaluebycurrencyValue };
 }
 
 export const AccountAllocationScopeEnum = {

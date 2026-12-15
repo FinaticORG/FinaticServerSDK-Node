@@ -29,10 +29,7 @@ export interface CurrencyAllocation {
   byBroker: Array<AllocationBucket>;
   bySymbol: Array<AllocationBucket>;
   byUser: Array<AllocationBucket> | null;
-  /**
-   * Sum of cash.
-   */
-  cash: number;
+  cash: number | null;
   concentration: Concentration;
   currency: string | null;
   /**
@@ -60,8 +57,5 @@ export interface CurrencyAllocation {
    */
   positionsValue: number;
   totalValue: number | null;
-  /**
-   * totalValue - cash - positionsValue.
-   */
-  unattributedValue: number;
+  unattributedValue: number | null;
 }

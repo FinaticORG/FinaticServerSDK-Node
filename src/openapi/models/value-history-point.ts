@@ -45,6 +45,10 @@ export interface ValueHistoryPoint {
    */
   partial?: boolean;
   /**
+   * True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.
+   */
+  reconstructed?: boolean;
+  /**
    * Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set.
    */
   removedAccounts?: number;
