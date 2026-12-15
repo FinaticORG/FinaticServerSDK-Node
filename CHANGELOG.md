@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+### Features
+
+- **sdk:** helper-layer parity (realtime, typed error field/traceId, generic paginate, environment())
+
 ## 1.3.0
 
 ### Features
