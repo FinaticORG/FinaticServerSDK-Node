@@ -365,7 +365,7 @@ export interface BrokerConnectionOffboardingResult {
 }
 
 type QueryValue = string | number | boolean | undefined;
-type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type SessionStartStatus = 'pending' | 'authenticating' | 'active' | 'completed' | 'expired';
 
@@ -455,6 +455,42 @@ function failedSessionStart(error: string): SessionStartResult {
     portal_connection_management_pending: false,
     authenticated: false,
   };
+}
+
+/** Range query for account value history and realized P&L (YYYY-MM-DD, America/New_York). */
+export interface AccountDateRangeParams {
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface AccountsHistoryParams extends AccountDateRangeParams {
+  /** Add one rollup per account or per end user. */
+  groupBy?: 'account' | 'user';
+}
+
+export interface AccountsAllocationParams {
+  /** Day to report (YYYY-MM-DD, America/New_York). */
+  asOf?: string;
+}
+
+/** Account fills: keyset-paged by `pageToken`; `startDate` inclusive, `endDate` exclusive (ISO-8601). */
+export interface AccountFillsParams {
+  accountId: string;
+  startDate?: string;
+  endDate?: string;
+  limit?: number;
+  pageToken?: string;
+}
+
+export interface BatchRevokeAccountGrantsParams {
+  body: { grantIds: string[]; declaredCount: number; confirmation: string };
+  idempotencyKey: string;
+}
+
+export interface PublicOrderSchemaParams {
+  broker: string;
+  action?: 'place' | 'modify' | 'cancel';
+  assetType?: string;
 }
 
 export class V1Wrapper {
@@ -1000,6 +1036,244 @@ export class V1Wrapper {
       limit: params.limit,
       offset: params.offset,
     });
+  }
+
+  /**
+   * GET /api/v1/accounts/history: value over time of every readable account, per currency.
+   *
+   * @example
+   * ```typescript-server
+   * const history = await finatic.v1.getAccountsValueHistory({ startDate: '2026-01-01' });
+   * ```
+   */
+  getAccountsValueHistory<T = unknown>(
+    params: AccountsHistoryParams = {},
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      '/api/v1/accounts/history',
+      { params: { startDate: params.startDate, endDate: params.endDate, groupBy: params.groupBy } },
+      options
+    );
+  }
+
+  /** GET /api/v1/accounts/{accountId}/history: value over time of one account. */
+  getAccountValueHistory<T = unknown>(
+    params: { accountId: string } & AccountDateRangeParams,
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      `/api/v1/accounts/${encodeURIComponent(params.accountId)}/history`,
+      { params: { startDate: params.startDate, endDate: params.endDate } },
+      options
+    );
+  }
+
+  /** GET /api/v1/accounts/allocation: allocation and concentration of every readable account. */
+  getAccountsAllocation<T = unknown>(
+    params: AccountsAllocationParams = {},
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      '/api/v1/accounts/allocation',
+      { params: { asOf: params.asOf } },
+      options
+    );
+  }
+
+  /** GET /api/v1/accounts/{accountId}/allocation */
+  getAccountAllocation<T = unknown>(
+    params: { accountId: string } & AccountsAllocationParams,
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      `/api/v1/accounts/${encodeURIComponent(params.accountId)}/allocation`,
+      { params: { asOf: params.asOf } },
+      options
+    );
+  }
+
+  /** GET /api/v1/accounts/realized-pnl: FIFO realized P&L and trade statistics of every readable account. */
+  getAccountsRealizedPnl<T = unknown>(
+    params: AccountDateRangeParams = {},
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      '/api/v1/accounts/realized-pnl',
+      { params: { startDate: params.startDate, endDate: params.endDate } },
+      options
+    );
+  }
+
+  /** GET /api/v1/accounts/{accountId}/realized-pnl */
+  getAccountRealizedPnl<T = unknown>(
+    params: { accountId: string } & AccountDateRangeParams,
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      `/api/v1/accounts/${encodeURIComponent(params.accountId)}/realized-pnl`,
+      { params: { startDate: params.startDate, endDate: params.endDate } },
+      options
+    );
+  }
+
+  /**
+   * GET /api/v1/accounts/{accountId}/fills: every execution on the account, newest first
+   * (see iterateAccountFills to walk all pages).
+   */
+  listAccountFills<T = FDXBrokerOrderFill[]>(
+    params: AccountFillsParams,
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      `/api/v1/accounts/${encodeURIComponent(params.accountId)}/fills`,
+      {
+        params: {
+          startDate: params.startDate,
+          endDate: params.endDate,
+          limit: params.limit,
+          pageToken: params.pageToken,
+        },
+      },
+      options
+    );
+  }
+
+  /**
+   * Iterate every fill of an account using keyset pagination. Throws on an API error.
+   *
+   * @example
+   * ```typescript-server
+   * for await (const fill of finatic.v1.iterateAccountFills({ accountId })) {
+   *   console.log(fill);
+   * }
+   * ```
+   */
+  async *iterateAccountFills<Row = FDXBrokerOrderFill>(
+    params: AccountFillsParams,
+    options?: FinaticV1CallOptions
+  ): AsyncGenerator<Row, void, undefined> {
+    let pageToken = params.pageToken;
+    for (;;) {
+      const page = await this.listAccountFills<Row[]>(
+        { ...params, ...(pageToken !== undefined ? { pageToken } : {}) },
+        options
+      );
+      const failure = page.errors[0];
+      if (failure) {
+        throw new Error(`Listing account fills failed: ${failure.code}: ${failure.message}`);
+      }
+      for (const row of page.data ?? []) {
+        yield row;
+      }
+      const next = page.meta?.next_page_token;
+      if (
+        !page.meta?.has_more ||
+        typeof next !== 'string' ||
+        next.length === 0 ||
+        next === pageToken
+      ) {
+        return;
+      }
+      pageToken = next;
+    }
+  }
+
+  /** POST /api/v1/account-grants/batch-revoke: revoke several grants at once (confirmation required). */
+  batchRevokeAccountGrants<T = unknown>(
+    params: BatchRevokeAccountGrantsParams,
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'POST',
+      '/api/v1/account-grants/batch-revoke',
+      {
+        data: params.body,
+        idempotencyKey: this.requireIdempotencyKey(params.idempotencyKey),
+      },
+      options
+    );
+  }
+
+  /** GET /api/v1/integrations: public integration catalog. */
+  listIntegrations<T = unknown>(
+    params: { environment?: 'live' | 'sandbox' } = {},
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      '/api/v1/integrations',
+      { params: { environment: params.environment } },
+      options
+    );
+  }
+
+  /** GET /api/v1/integrations/{broker}/order-schema: broker order schema from the public catalog. */
+  getPublicOrderSchema<T = unknown>(
+    params: PublicOrderSchemaParams,
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'GET',
+      `/api/v1/integrations/${encodeURIComponent(params.broker)}/order-schema`,
+      { params: { action: params.action, assetType: params.assetType } },
+      options
+    );
+  }
+
+  /** POST /api/v1/users/{userId}/offboarding: remove a user's data from the company (idempotent). */
+  offboardUser<T = unknown>(
+    params: { userId: string; idempotencyKey: string },
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'POST',
+      `/api/v1/users/${encodeURIComponent(params.userId)}/offboarding`,
+      { idempotencyKey: this.requireIdempotencyKey(params.idempotencyKey) },
+      options
+    );
+  }
+
+  /** POST /api/v1/realtime/ticket: one-time WebSocket ticket for the current session (valid 30 seconds). */
+  createRealtimeTicket<T = unknown>(options?: FinaticV1CallOptions): Promise<FinaticV1Response<T>> {
+    return this.request<T>('POST', '/api/v1/realtime/ticket', {}, options);
+  }
+
+  /** PUT /api/v1/company/mt-ingest-host: request a custom MetaTrader ingest hostname (enterprise; live company key). */
+  setMtIngestHost<T = unknown>(
+    params: { hostname: string },
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>(
+      'PUT',
+      '/api/v1/company/mt-ingest-host',
+      { data: { hostname: params.hostname } },
+      options
+    );
+  }
+
+  /** DELETE /api/v1/company/mt-ingest-host: fall back to the shared ingress. */
+  removeMtIngestHost<T = unknown>(options?: FinaticV1CallOptions): Promise<FinaticV1Response<T>> {
+    return this.request<T>('DELETE', '/api/v1/company/mt-ingest-host', {}, options);
+  }
+
+  /** GET /api/v1/company/mt-ingest-host/status: lifecycle status and the exact DNS records to create. */
+  getMtIngestHostStatus<T = unknown>(
+    options?: FinaticV1CallOptions
+  ): Promise<FinaticV1Response<T>> {
+    return this.request<T>('GET', '/api/v1/company/mt-ingest-host/status', {}, options);
+  }
+
+  /** POST /api/v1/company/mt-ingest-host/verify: schedule a DNS/TLS check now (throttled server-side). */
+  verifyMtIngestHost<T = unknown>(options?: FinaticV1CallOptions): Promise<FinaticV1Response<T>> {
+    return this.request<T>('POST', '/api/v1/company/mt-ingest-host/verify', {}, options);
   }
 
   getAccountOrderEvents<T = FDXBrokerOrderEvent[]>(
