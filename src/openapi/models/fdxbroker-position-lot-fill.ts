@@ -29,7 +29,6 @@ import type { Fillquantity } from './fillquantity';
  * FDX-style position lot fill schema.  Represents individual fills associated with position lots for tax lot tracking.
  */
 export interface FDXBrokerPositionLotFill {
-  _id?: string;
   commissionShare?: Commissionshare | null;
   /**
    * Execution timestamp
@@ -37,9 +36,6 @@ export interface FDXBrokerPositionLotFill {
   executedAt: string;
   fillPrice: Fillprice;
   fillQuantity: Fillquantity;
-  /**
-   * Versioned Finatic instrument identity
-   */
   instrument?: FDXInstrumentDescriptor | null;
   /**
    * Lot fill identifier
@@ -49,9 +45,6 @@ export interface FDXBrokerPositionLotFill {
    * Associated position lot identifier
    */
   lotId: string;
-  /**
-   * Extended broker-specific data (excluded when None for FDX compliance)
-   */
   metadata?: { [key: string]: any } | null;
   /**
    * Associated order fill identifier

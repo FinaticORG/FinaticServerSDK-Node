@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Net liquidation value
- */
 export interface Netliquidationvalue {}

@@ -17,7 +17,6 @@
 import type { ReauthNotificationOptOutResult } from './reauth-notification-opt-out-result';
 
 export interface SuccessPayloadReauthNotificationOptOutResult {
-  _id?: string;
   data?: ReauthNotificationOptOutResult | null;
   meta?: { [key: string]: any } | null;
 }

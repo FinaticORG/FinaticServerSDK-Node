@@ -18,6 +18,12 @@ export interface SdkConfig {
   /** Custom headers to include in all requests */
   headers: Record<string, string>;
 
+  /**
+   * Retries for idempotent requests (GET, or writes with an Idempotency-Key) on
+   * 429/502/503/504 and network errors. 0 disables. Default 3.
+   */
+  maxRetries?: number;
+
   /** Log level */
   logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
 
@@ -61,6 +67,7 @@ export const defaultConfig: SdkConfig = {
   ...(process.env['FINATIC_API_KEY'] ? { apiKey: process.env['FINATIC_API_KEY'] } : {}),
   timeout: parseInt(process.env['FINATIC_TIMEOUT'] || '30000', 10),
   headers: {},
+  maxRetries: parseInt(process.env['FINATIC_MAX_RETRIES'] || '3', 10),
   logLevel: (process.env['FINATIC_LOG_LEVEL'] || 'error') as SdkConfig['logLevel'],
   structuredLogging: process.env['FINATIC_STRUCTURED_LOGGING'] === 'true',
   logRequestBody: process.env['FINATIC_LOG_REQUEST_BODY'] === 'true',
@@ -81,4 +88,19 @@ export function getConfig(overrides?: Partial<SdkConfig>): SdkConfig {
     }
   }
   return config;
+}
+
+/**
+ * Environment implied by the API key prefix (`fntc_sandbox_` keys are sandbox).
+ * Precedence: explicit `apiEnvironment` > `FINATIC_API_ENVIRONMENT` > key prefix > live,
+ * so switching between sandbox and live only needs a different key.
+ */
+export function resolveApiEnvironment(
+  apiKey: string | undefined,
+  explicit?: FinaticApiEnvironment
+): FinaticApiEnvironment {
+  if (explicit) return explicit;
+  const fromEnv = process.env['FINATIC_API_ENVIRONMENT'];
+  if (fromEnv === 'sandbox' || fromEnv === 'live') return fromEnv;
+  return apiKey?.startsWith('fntc_sandbox_') ? 'sandbox' : 'live';
 }

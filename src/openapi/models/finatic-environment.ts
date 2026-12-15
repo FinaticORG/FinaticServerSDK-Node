@@ -16,7 +16,9 @@
  * Finatic execution environment. live uses real broker I/O; sandbox uses Finatic synthetic/mock partner data.
  */
 
-export enum FinaticEnvironment {
-  Live = 'live',
-  Sandbox = 'sandbox',
-}
+export const FinaticEnvironment = {
+  Live: 'live',
+  Sandbox: 'sandbox',
+} as const;
+
+export type FinaticEnvironment = (typeof FinaticEnvironment)[keyof typeof FinaticEnvironment];

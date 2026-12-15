@@ -16,8 +16,6 @@
  * Independent account-scoped Event Contract capability axes.
  */
 export interface EventContractCapabilityResponse {
-  [key: string]: any;
-
   accountEntitled: boolean | null;
   closingOnly: boolean | null;
   /**

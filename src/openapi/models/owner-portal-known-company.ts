@@ -18,6 +18,8 @@
 export interface OwnerPortalKnownCompany {
   company_id: string;
   company_name: string;
-  trading_enabled?: boolean;
+  connected_app_names?: Array<string>;
+  is_personal_account?: boolean;
   logo_url?: string | null;
+  trading_enabled?: boolean;
 }

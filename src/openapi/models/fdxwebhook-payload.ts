@@ -25,9 +25,11 @@ export interface FDXWebhookPayload {
     | 'order.created'
     | 'order.updated'
     | 'order.filled'
+    | 'order.fill.created'
     | 'order.cancelled'
     | 'order.rejected'
-    | 'connection.reauth.required';
+    | 'connection.reauth.required'
+    | 'user.merged';
   grantId?: string | null;
   resource: FDXWebhookPayloadResource;
   schemaVersion?: 'v1';

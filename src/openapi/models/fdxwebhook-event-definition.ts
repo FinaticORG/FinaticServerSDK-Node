@@ -16,14 +16,16 @@
  * Public webhook event catalog entry.
  */
 export interface FDXWebhookEventDefinition {
-  _id?: string;
   category: string;
   description: string;
   environments?: Array<FDXWebhookEventDefinitionEnvironmentsEnum>;
   eventType: string;
 }
 
-export enum FDXWebhookEventDefinitionEnvironmentsEnum {
-  Live = 'live',
-  Sandbox = 'sandbox',
-}
+export const FDXWebhookEventDefinitionEnvironmentsEnum = {
+  Live: 'live',
+  Sandbox: 'sandbox',
+} as const;
+
+export type FDXWebhookEventDefinitionEnvironmentsEnum =
+  (typeof FDXWebhookEventDefinitionEnvironmentsEnum)[keyof typeof FDXWebhookEventDefinitionEnvironmentsEnum];

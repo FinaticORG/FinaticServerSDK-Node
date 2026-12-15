@@ -17,13 +17,6 @@
 import type { FDXBrokerOrderEvent } from './fdxbroker-order-event';
 
 export interface SuccessPayloadListFDXBrokerOrderEvent {
-  _id?: string;
-  /**
-   * The response data (None when error is present)
-   */
   data?: Array<FDXBrokerOrderEvent> | null;
-  /**
-   * Optional metadata (pagination, etc.)
-   */
   meta?: { [key: string]: any } | null;
 }

@@ -12,7 +12,4 @@
  * Do not edit the class manually.
  */
 
-/**
- * Cash balance
- */
 export interface Cashbalance {}

@@ -16,11 +16,13 @@
  * FDX broker order classes (multi-leg structures).
  */
 
-export enum FDXOrderClass {
-  Single = 'SINGLE',
-  Oco = 'OCO',
-  Oto = 'OTO',
-  Bracket = 'BRACKET',
-  OcoChild = 'OCO_CHILD',
-  OtoChild = 'OTO_CHILD',
-}
+export const FDXOrderClass = {
+  Single: 'SINGLE',
+  Oco: 'OCO',
+  Oto: 'OTO',
+  Bracket: 'BRACKET',
+  OcoChild: 'OCO_CHILD',
+  OtoChild: 'OTO_CHILD',
+} as const;
+
+export type FDXOrderClass = (typeof FDXOrderClass)[keyof typeof FDXOrderClass];

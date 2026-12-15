@@ -20,6 +20,9 @@ import type { Assettype } from './assettype';
 import type { Averagefillprice } from './averagefillprice';
 // May contain unused imports in some cases
 // @ts-ignore
+import type { Contractmultiplier1 } from './contractmultiplier1';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { FDXInstrumentDescriptor } from './fdxinstrument-descriptor';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -32,28 +35,34 @@ import type { Futureunderlyingassettype } from './futureunderlyingassettype';
 import type { Limitprice } from './limitprice';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Notional } from './notional';
+import type { Notional2 } from './notional2';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Positionintent } from './positionintent';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Quantity } from './quantity';
+import type { Quantity2 } from './quantity2';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Remainingquantity } from './remainingquantity';
+import type { Remainingquantity1 } from './remainingquantity1';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Securityidtype } from './securityidtype';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Side } from './side';
+import type { Side3 } from './side3';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Stopprice } from './stopprice';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Strikeprice } from './strikeprice';
+import type { Strikeprice1 } from './strikeprice1';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { Ticksize1 } from './ticksize1';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { Tickvalue1 } from './tickvalue1';
 
 /**
  * FDX-style order leg schema for multi-leg orders.
@@ -61,55 +70,35 @@ import type { Strikeprice } from './strikeprice';
 export interface FDXOrderLeg {
   assetType: Assettype;
   averageFillPrice?: Averagefillprice | null;
-  /**
-   * Raw symbol/contract from broker
-   */
   brokerProvidedSymbol?: string | null;
-  /**
-   * Future contract code (e.g., ESZ4)
-   */
   contractCode?: string | null;
-  /**
-   * Crypto base symbol
-   */
+  contractMultiplier?: Contractmultiplier1 | null;
   cryptoBaseSymbol?: string | null;
-  /**
-   * Crypto quote symbol
-   */
   cryptoQuoteSymbol?: string | null;
-  /**
-   * Expiration date
-   */
   expirationDate?: string | null;
   filledQuantity?: Filledquantity | null;
   futureUnderlyingAssetType?: Futureunderlyingassettype | null;
-  /**
-   * Versioned Finatic instrument identity
-   */
   instrument?: FDXInstrumentDescriptor | null;
   /**
    * Leg index (0 for single-leg)
    */
   legIndex: number;
   limitPrice?: Limitprice | null;
-  notional?: Notional | null;
-  /**
-   * Option type (CALL, PUT)
-   */
+  notional?: Notional2 | null;
   optionType?: string | null;
   positionIntent?: Positionintent | null;
-  quantity: Quantity;
-  remainingQuantity?: Remainingquantity | null;
+  quantity: Quantity2;
+  quoteCurrency?: string | null;
+  remainingQuantity?: Remainingquantity1 | null;
   /**
    * Symbol or instrument identifier
    */
   securityId: string;
   securityIdType: Securityidtype;
-  side: Side;
+  side: Side3;
   stopPrice?: Stopprice | null;
-  strikePrice?: Strikeprice | null;
-  /**
-   * Underlying symbol
-   */
+  strikePrice?: Strikeprice1 | null;
+  tickSize?: Ticksize1 | null;
+  tickValue?: Tickvalue1 | null;
   underlyingSymbol?: string | null;
 }
