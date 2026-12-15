@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1
+
+### Features
+
+- **facade:** new v1 methods `getAccountsValueHistory`, `getAccountValueHistory`, `getAccountsAllocation`, `getAccountAllocation`, `getAccountsRealizedPnl`, `getAccountRealizedPnl`, `listAccountFills`, `batchRevokeAccountGrants`, `listIntegrations`, `getPublicOrderSchema`, `offboardUser`, `createRealtimeTicket`, `setMtIngestHost`, `removeMtIngestHost`, `getMtIngestHostStatus` and `verifyMtIngestHost` (#301)
+
+### Notes
+
+- 1.2.0 was published from `main` before these facade methods were promoted and does not contain them; use 1.2.1.
+
 ## 1.2.0
 
 ### Features
