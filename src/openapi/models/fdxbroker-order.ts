@@ -14,9 +14,6 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Commission } from './commission';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { FDXOrderLeg } from './fdxorder-leg';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -41,7 +38,7 @@ export interface FDXBrokerOrder {
   accountId: string;
   brokerOrderId?: string | null;
   clientOrderId?: string | null;
-  commission?: Commission | null;
+  commission?: number | null;
   connectionId?: string | null;
   internalAccountId?: string | null;
   /**

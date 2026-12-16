@@ -16,4 +16,13 @@ export interface NotComputed {
   assetClass: string;
   fills: number;
   reason: string;
+  reasonCode?: NotComputedReasonCodeEnum;
 }
+
+export const NotComputedReasonCodeEnum = {
+  AssetTypeNotSupported: 'asset_type_not_supported',
+  SideNotBuyOrSell: 'side_not_buy_or_sell',
+} as const;
+
+export type NotComputedReasonCodeEnum =
+  (typeof NotComputedReasonCodeEnum)[keyof typeof NotComputedReasonCodeEnum];

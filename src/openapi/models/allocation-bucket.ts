@@ -31,5 +31,14 @@ export interface AllocationBucket {
    * Broker-reported value of the slice.
    */
   value: number;
+  valueSource?: AllocationBucketValueSourceEnum | null;
   weight: number | null;
 }
+
+export const AllocationBucketValueSourceEnum = {
+  Broker: 'broker',
+  Calculated: 'calculated',
+} as const;
+
+export type AllocationBucketValueSourceEnum =
+  (typeof AllocationBucketValueSourceEnum)[keyof typeof AllocationBucketValueSourceEnum];

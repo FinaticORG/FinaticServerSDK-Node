@@ -13,6 +13,6 @@
  */
 
 /**
- * Total commission for this order (aggregated from fills)
+ * Commission fee (can be negative for rebates)
  */
 export interface Commission {}
