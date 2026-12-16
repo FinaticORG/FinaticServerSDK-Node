@@ -6,6 +6,10 @@ import type { FDXSyncSummaryData } from './openapi/models/fdxsync-summary-data';
 import type { FDXOrdersSyncSummaryChangeCounts } from './openapi/models/fdxorders-sync-summary-change-counts';
 
 export const FDXGroupedSyncEventType = {
+  /**
+   * @deprecated No longer sent. Use the `order.*` events and the counts on
+   * `account.sync.succeeded` (`SyncSucceededCounts`). Kept so stored events still decode.
+   */
   AccountOrdersUpdated: 'account.orders.updated',
   AccountTransactionsUpdated: 'account.transactions.updated',
 } as const;
@@ -29,7 +33,35 @@ type SummaryData = FDXSyncSummaryData & {
   contractVersion: 'account.resource.sync-summary.v1';
 };
 
-/** Grouped order events include fills; narrowing eventType narrows the data contract. */
+/**
+ * Counts for one resource on `account.sync.succeeded`. `records` is what this sync covered
+ * (rows received from the broker for the account), not the account total; `0` means the
+ * broker returned none and a missing field means unknown, never zero. The other counts appear
+ * only where they are exact.
+ */
+export interface SyncResourceCounts {
+  records?: number;
+  created?: number;
+  updated?: number;
+  deleted?: number;
+  unchanged?: number;
+  fillsCreated?: number;
+}
+
+/** Additive fields in `data` of `account.sync.succeeded`. */
+export interface SyncSucceededCounts {
+  /** `orderRefresh` reads only recent or touched orders, so its `records` are a small window. */
+  syncType?: 'initial' | 'poll' | 'reconcile' | 'orderRefresh';
+  changeCounts?: Partial<
+    Record<'orders' | 'positions' | 'balances' | 'transactions', SyncResourceCounts>
+  >;
+  historyCoverage?: Record<string, unknown>;
+}
+
+/**
+ * Grouped order events include fills; narrowing eventType narrows the data contract.
+ * The `account.orders.updated` member is deprecated: it is no longer sent.
+ */
 export type FDXGroupedSyncWebhookPayload =
   | (SummaryEnvelope & {
       eventType: 'account.orders.updated';
