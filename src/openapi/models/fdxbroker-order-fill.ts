@@ -17,7 +17,7 @@
 import type { Assettype } from './assettype';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Commission1 } from './commission1';
+import type { Commission } from './commission';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Contractmultiplier } from './contractmultiplier';
@@ -48,7 +48,7 @@ import type { Tickvalue } from './tickvalue';
  */
 export interface FDXBrokerOrderFill {
   assetType: Assettype;
-  commission?: Commission1 | null;
+  commission?: Commission | null;
   contractMultiplier?: Contractmultiplier | null;
   /**
    * Broker execution timestamp

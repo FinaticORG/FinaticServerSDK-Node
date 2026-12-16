@@ -12,6 +12,10 @@
  * Do not edit the class manually.
  */
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { PublicOrderFeatures } from './public-order-features';
+
 /**
  * Trading capability for one provider asset class.
  */
@@ -20,6 +24,7 @@ export interface PublicTradeCapability {
    * Public provider-specific trading caveats.
    */
   caveats: Array<string>;
+  orderFeatures?: PublicOrderFeatures | null;
   /**
    * Supported normalized order types.
    */

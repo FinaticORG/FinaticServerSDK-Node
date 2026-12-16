@@ -17,6 +17,9 @@
 import type { CurrencyAllocation } from './currency-allocation';
 // May contain unused imports in some cases
 // @ts-ignore
+import type { OutOfDateAccount } from './out-of-date-account';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
 
 /**
@@ -29,6 +32,10 @@ export interface AccountAllocation {
   asOfDate: string;
   currencies: Array<CurrencyAllocation>;
   oldestSnapshotDate: string | null;
+  /**
+   * Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.
+   */
+  outOfDateAccounts?: Array<OutOfDateAccount>;
   scope: AccountAllocationScopeEnum;
   totalCurrency?: string | null;
   totalValue?: number | null;

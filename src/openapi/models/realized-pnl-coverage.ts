@@ -14,7 +14,13 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { BrokerRealizedCheck } from './broker-realized-check';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { CoverageDateRange } from './coverage-date-range';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { CoverageExclusion } from './coverage-exclusion';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { UnreconciledInstrument } from './unreconciled-instrument';
@@ -23,17 +29,33 @@ import type { UnreconciledInstrument } from './unreconciled-instrument';
  * How much of the trading the estimate covers.
  */
 export interface RealizedPnlCoverage {
+  /**
+   * Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker\'s figure. A status of differs means fills are likely missing and makes sufficient false.
+   */
+  brokerChecks?: Array<BrokerRealizedCheck>;
   coverageRatio: number | null;
   /**
    * First and last fill of the included instruments.
    */
   dateRange: CoverageDateRange;
+  /**
+   * Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.
+   */
+  exclusions?: Array<CoverageExclusion>;
   fillsExcluded: number;
+  /**
+   * Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.
+   */
+  fillsExpiredUnsettled?: number;
   fillsIncluded: number;
   /**
-   * Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.
+   * Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).
    */
   fillsNotComputed: number;
+  /**
+   * Fills in the totals whose commission we do not hold. Their P&L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).
+   */
+  fillsWithoutFee?: number;
   instrumentsExcluded: number;
   instrumentsIncluded: number;
   /**
@@ -41,7 +63,7 @@ export interface RealizedPnlCoverage {
    */
   minCoverageRatio: number;
   /**
-   * True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).
+   * True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).
    */
   sufficient: boolean;
   /**
