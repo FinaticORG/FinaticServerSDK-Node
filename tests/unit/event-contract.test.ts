@@ -60,6 +60,7 @@ describe('Event Contract public contract (Node#225)', () => {
       brokerId: 'tasty_trade',
       brokerWireSchema: null,
       eventContract: capability,
+      orderFeaturesByAssetClass: { event_contract: { fractional: false } },
       orderSchema: {},
       supportedOrderTypesByAssetClass: { event_contract: ['limit'] },
     };
