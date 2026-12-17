@@ -1,6 +1,9 @@
 name: CI
 
 on:
+  # Dispatched by broker-matrix.yml: pushes made with GITHUB_TOKEN do not start
+  # pull_request runs, so the bot branch gets its required checks this way.
+  workflow_dispatch:
   pull_request:
     branches: [main, develop, staging, fdx-account-consent-v1]
   # Release-lane evidence: the promotion helper requires completed check runs
