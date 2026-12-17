@@ -23,6 +23,6 @@ import type { FDXPersistenceAuditReceipt } from './fdxpersistence-audit-receipt'
  * Versioned, privacy-safe order completion evidence.
  */
 export interface FDXSyncCompletionEvidence {
-  historyCoverage: FDXHistoryCoverageReceipt;
+  historyCoverage: FDXHistoryCoverageReceipt | null;
   persistenceAudit: FDXPersistenceAuditReceipt;
 }

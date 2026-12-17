@@ -4289,6 +4289,17 @@
             "title": "Id",
             "type": "string"
           },
+          "instrument": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXInstrumentDescriptor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Versioned Finatic instrument identity, same object as on orders and positions. Omitted when the broker's transaction does not identify exactly one instrument."
+          },
           "memo": {
             "anyOf": [
               {
@@ -5552,6 +5563,58 @@
         "title": "FDXSecurityIdType",
         "type": "string"
       },
+      "FDXSyncChangeCounts": {
+        "additionalProperties": false,
+        "description": "Per-resource counts, only for resources the grant may read.",
+        "properties": {
+          "balances": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXSyncResourceCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "orders": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXSyncResourceCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "positions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXSyncResourceCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "transactions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXSyncResourceCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "title": "FDXSyncChangeCounts",
+        "type": "object"
+      },
       "FDXSyncCompletionEvidence": {
         "additionalProperties": false,
         "description": "Versioned, privacy-safe order completion evidence.",
@@ -5568,6 +5631,140 @@
           "persistenceAudit"
         ],
         "title": "FDXSyncCompletionEvidence",
+        "type": "object"
+      },
+      "FDXSyncResourceCounts": {
+        "additionalProperties": false,
+        "description": "Counts for one resource in an ``account.sync.succeeded`` event.\n\n``records`` is what this sync covered: the rows received from the broker\nfor the account in this sync, not the account total (an incremental poll\nreports only the window it read). ``0`` means the broker returned none;\nan absent field means unknown, never zero. The other counts are present\nonly where they are exact.",
+        "properties": {
+          "created": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created"
+          },
+          "deleted": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deleted"
+          },
+          "fillsCreated": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fillscreated"
+          },
+          "records": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Records"
+          },
+          "unchanged": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unchanged"
+          },
+          "updated": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Updated"
+          }
+        },
+        "title": "FDXSyncResourceCounts",
+        "type": "object"
+      },
+      "FDXSyncSucceededData": {
+        "additionalProperties": true,
+        "description": "Additive fields on ``account.sync.succeeded`` ``data``.\n\n``syncType`` says what kind of sync finished: ``initial`` (first sync or\nhistory backfill), ``poll`` (recurring poll), ``reconcile`` (stream\ncatch-up) or ``orderRefresh`` (a refresh after an order was placed, which\nreads only recent or touched orders, so its ``records`` are a small\nwindow). ``changeCounts`` and ``historyCoverage`` are omitted when the\ncounts are unavailable. The event's other\n``data`` fields are unchanged.",
+        "properties": {
+          "changeCounts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXSyncChangeCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "historyCoverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FDXHistoryCoverageReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "syncType": {
+            "anyOf": [
+              {
+                "enum": [
+                  "initial",
+                  "poll",
+                  "reconcile",
+                  "orderRefresh"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Synctype"
+          }
+        },
+        "title": "FDXSyncSucceededData",
         "type": "object"
       },
       "FDXSyncSummaryChangeCounts": {
@@ -6402,6 +6599,9 @@
               },
               {
                 "$ref": "#/components/schemas/FDXSyncSummaryData"
+              },
+              {
+                "$ref": "#/components/schemas/FDXSyncSucceededData"
               }
             ],
             "title": "Data"

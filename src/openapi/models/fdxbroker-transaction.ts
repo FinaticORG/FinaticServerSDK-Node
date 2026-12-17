@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { FDXInstrumentDescriptor } from './fdxinstrument-descriptor';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { Transactionamount } from './transactionamount';
 
 /**
@@ -30,6 +33,7 @@ export interface FDXBrokerTransaction {
    * Unique transaction identifier (UUID)
    */
   id: string;
+  instrument?: FDXInstrumentDescriptor | null;
   memo?: string | null;
   metadata?: { [key: string]: any } | null;
   postedDate?: string | null;
