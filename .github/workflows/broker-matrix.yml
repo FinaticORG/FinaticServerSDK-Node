@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: broker-matrix
@@ -55,3 +56,8 @@ jobs:
               -f head="$BRANCH" -f base="$BASE" \
               -f body="Automated: the live Finatic catalog (https://api.finatic.dev/api/v1/integrations) changed, so the generated broker matrix was regenerated with scripts/broker_matrix.py."
           fi
+          # Pushes and PRs made with GITHUB_TOKEN never start other workflows,
+          # so run CI on the bot branch explicitly (its checks attach to the PR
+          # head commit), then let the PR merge itself once they pass.
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh pr merge "$BRANCH" --auto --merge
