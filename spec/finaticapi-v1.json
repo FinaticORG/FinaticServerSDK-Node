@@ -12496,35 +12496,26 @@
         "type": "object"
       },
       "OwnerPortalHostedMtCredentials": {
-        "additionalProperties": false,
         "description": "Turn on hosted MetaTrader: MT server, login and master password.\n\nThe password is write-only: encrypted on receipt, never echoed or logged.",
         "properties": {
           "login": {
-            "maxLength": 64,
-            "minLength": 1,
+            "default": "",
             "title": "Login",
             "type": "string"
           },
           "password": {
+            "default": "",
             "format": "password",
-            "maxLength": 256,
-            "minLength": 1,
             "title": "Password",
             "type": "string",
             "writeOnly": true
           },
           "server": {
-            "maxLength": 255,
-            "minLength": 1,
+            "default": "",
             "title": "Server",
             "type": "string"
           }
         },
-        "required": [
-          "server",
-          "login",
-          "password"
-        ],
         "title": "OwnerPortalHostedMtCredentials",
         "type": "object"
       },
