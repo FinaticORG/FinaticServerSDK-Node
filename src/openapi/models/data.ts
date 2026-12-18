@@ -14,10 +14,16 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Changecounts } from './changecounts';
+import type { FDXHistoryCoverageReceipt } from './fdxhistory-coverage-receipt';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXSyncChangeCounts } from './fdxsync-change-counts';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { FDXSyncCompletionEvidence } from './fdxsync-completion-evidence';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXSyncSucceededData } from './fdxsync-succeeded-data';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { FDXSyncSummaryData } from './fdxsync-summary-data';
@@ -27,12 +33,14 @@ import type { FDXSyncSummaryResult } from './fdxsync-summary-result';
 
 export interface Data {
   batchId: string;
-  changeCounts: Changecounts;
+  changeCounts: FDXSyncChangeCounts;
   completedAt: string;
   completionEvidence?: FDXSyncCompletionEvidence;
   contractVersion?: DataContractVersionEnum;
   origin: DataOriginEnum;
   result: FDXSyncSummaryResult;
+  historyCoverage?: FDXHistoryCoverageReceipt;
+  syncType?: DataSyncTypeEnum;
 }
 
 export const DataContractVersionEnum = {
@@ -47,3 +55,11 @@ export const DataOriginEnum = {
 } as const;
 
 export type DataOriginEnum = (typeof DataOriginEnum)[keyof typeof DataOriginEnum];
+export const DataSyncTypeEnum = {
+  Initial: 'initial',
+  Poll: 'poll',
+  Reconcile: 'reconcile',
+  OrderRefresh: 'orderRefresh',
+} as const;
+
+export type DataSyncTypeEnum = (typeof DataSyncTypeEnum)[keyof typeof DataSyncTypeEnum];

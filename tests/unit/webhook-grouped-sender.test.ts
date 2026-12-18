@@ -44,8 +44,8 @@ describe('sender-signed grouped sync deliveries', () => {
       verify(byName('transactions_sync_summary_with_evidence'))
     );
     expect(decoded.eventType).toBe('account.transactions.updated');
-    expect(decoded.data.completionEvidence?.historyCoverage.status).toBe('complete');
-    expect(decoded.data.completionEvidence?.historyCoverage.requestedLowerBound).toBe('2026-11-12');
+    expect(decoded.data.completionEvidence?.historyCoverage?.status).toBe('complete');
+    expect(decoded.data.completionEvidence?.historyCoverage?.requestedLowerBound).toBe('2026-11-12');
     expect(decoded.data.completionEvidence?.persistenceAudit.savedCount).toBe(4);
   });
 });
