@@ -34,6 +34,10 @@ export interface HostedMtOwnerTerminal {
   mt_server_name?: string | null;
   next_action?: string | null;
   opted_out?: boolean;
+  personal_available?: boolean;
+  personal_billing_active?: boolean;
+  personal_price_cents?: number | null;
+  personal_stops_at?: string | null;
   platform?: string | null;
   run_decision?: string;
   runner?: string | null;
