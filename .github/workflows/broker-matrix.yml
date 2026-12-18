@@ -4,8 +4,13 @@ name: Broker matrix
 # catalog (script shared from FinaticORG/finatic-skills) and opens (or updates) a pull request when it changed.
 
 on:
+  repository_dispatch:
+    types: [finatic-catalog-updated]
   schedule:
-    - cron: "17 9 * * *"
+    # Safety net only. The catalog normally triggers this through
+    # repository_dispatch from FinaticAPI after a production deploy; a weekly
+    # run is a no-op unless the matrix actually changed.
+    - cron: "17 9 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -41,6 +46,12 @@ jobs:
         run: |
           if git diff --quiet; then
             echo "Broker matrix is current."
+            exit 0
+          fi
+          if git fetch -q origin "$BRANCH" 2>/dev/null \
+            && git diff --quiet FETCH_HEAD -- $FILES \
+            && [ "$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq length)" != "0" ]; then
+            echo "The open $BRANCH pull request already carries this matrix; nothing to do."
             exit 0
           fi
           git config user.name "github-actions[bot]"
