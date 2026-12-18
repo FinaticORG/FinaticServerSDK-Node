@@ -1,0 +1,177 @@
+name: Spec sync
+
+# Regenerate this SDK from the FinaticAPI OpenAPI artifact, but only when the
+# artifact content really changed.
+#
+# Triggers: repository_dispatch from FinaticAPI (event type
+# "finatic-api-spec-updated", client_payload {sha, sha256}) or a manual run.
+# There is no schedule. Needs the FINATIC_API_SPEC_TOKEN secret (read access to
+# the private FinaticORG/FinaticAPI repo); without it the run is skipped.
+#
+# Cost controls:
+# - The run stops before any generation when the artifact sha256 equals the one
+#   pinned in spec/finaticapi-v1.provenance.json, when the open bot/spec-sync PR already carries that hash,
+#   or when the same hash was already regenerated with no effect on the SDK.
+# - A spec change that leaves the generated SDK identical opens no PR; the hash
+#   is remembered in the Actions cache so it is not regenerated again.
+# - One branch (bot/spec-sync) and one open PR: later changes update it.
+# - Concurrent runs queue and only the newest pending run is kept.
+
+on:
+  repository_dispatch:
+    types: [finatic-api-spec-updated]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: FinaticAPI ref or SHA to pin
+        required: false
+        default: develop
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BRANCH: bot/spec-sync
+      BASE: develop
+      SPEC: spec/finaticapi-v1.json
+      PROV: spec/finaticapi-v1.provenance.json
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+      - name: Check credentials
+        id: creds
+        env:
+          SPEC_TOKEN: ${{ secrets.FINATIC_API_SPEC_TOKEN }}
+        run: |
+          if [ -z "$SPEC_TOKEN" ]; then
+            echo "::warning::FINATIC_API_SPEC_TOKEN is not set; skipping spec sync."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Skip when the spec hash is unchanged
+        id: gate
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          SPEC_TOKEN: ${{ secrets.FINATIC_API_SPEC_TOKEN }}
+          REPO_TOKEN: ${{ github.token }}
+          REF: ${{ github.event.client_payload.sha || inputs.ref || 'develop' }}
+        run: |
+          set -euo pipefail
+          sha=$(GH_TOKEN="$SPEC_TOKEN" gh api "repos/FinaticORG/FinaticAPI/commits/$REF" -q .sha)
+          GH_TOKEN="$SPEC_TOKEN" gh api -H "Accept: application/vnd.github.raw" \
+            "repos/FinaticORG/FinaticAPI/contents/artifacts/openapi/finaticapi-v1.json?ref=$sha" > "$RUNNER_TEMP/spec.json"
+          new=$(sha256sum "$RUNNER_TEMP/spec.json" | cut -d' ' -f1)
+          pinned=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["sha256"])' "$PROV")
+          echo "source_sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "spec_sha256=$new" >> "$GITHUB_OUTPUT"
+          if [ "$new" = "$pinned" ]; then
+            echo "Spec sha256 ${new:0:12} is already pinned on develop; nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git fetch -q origin "$BRANCH" 2>/dev/null \
+            && [ "$(git show "FETCH_HEAD:$PROV" 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("sha256",""))' 2>/dev/null || true)" = "$new" ] \
+            && [ "$(GH_TOKEN="$REPO_TOKEN" gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq length)" != "0" ]; then
+            echo "The open $BRANCH pull request already carries spec sha256 ${new:0:12}; nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          seen=$(GH_TOKEN="$REPO_TOKEN" gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=spec-noop-$new" --jq '.total_count' || echo 0)
+          if [ "$seen" != "0" ]; then
+            echo "Spec sha256 ${new:0:12} was already regenerated and does not change this SDK; nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "Spec sha256 ${pinned:0:12} -> ${new:0:12}; regenerating."
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: steps.gate.outputs.changed == 'true'
+        with:
+          node-version: 20.x
+          cache: npm
+      - name: Install dependencies
+        if: steps.gate.outputs.changed == 'true'
+        run: npm ci
+      - name: Pull the FinaticAPI artifact
+        if: steps.gate.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FINATIC_API_SPEC_TOKEN }}
+          SOURCE_SHA: ${{ steps.gate.outputs.source_sha }}
+        run: scripts/pull_spec.sh "$SOURCE_SHA"
+      - name: Regenerate
+        if: steps.gate.outputs.changed == 'true'
+        run: scripts/generate-openapi.sh
+      - name: Detect changes
+        if: steps.gate.outputs.changed == 'true'
+        id: diff
+        run: |
+          # Spec and provenance always change with the hash; only a change to the
+          # generated SDK itself is worth a pull request.
+          sdk=$(git status --porcelain --untracked-files=all -- . ':(exclude)build' ":(exclude)$SPEC" ":(exclude)$PROV")
+          if [ -z "$sdk" ]; then
+            echo "The spec changed but the generated SDK is identical; no pull request."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "noop=true" >> "$GITHUB_OUTPUT"
+          else
+            git status --short
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Remember a spec change with no SDK effect
+        if: steps.diff.outputs.noop == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/spec-noop"
+          echo "${{ steps.gate.outputs.spec_sha256 }}" > "$RUNNER_TEMP/spec-noop/hash"
+      - uses: actions/cache/save@v4
+        if: steps.diff.outputs.noop == 'true'
+        with:
+          path: ${{ runner.temp }}/spec-noop
+          key: spec-noop-${{ steps.gate.outputs.spec_sha256 }}
+      - name: Test
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm run type:check
+          npm run test:coverage
+      - name: Open or update pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["source_sha"])' "$PROV")
+          h=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["sha256"])' "$PROV")
+          title="feat(spec): regenerate from FinaticAPI ${sha:0:12}"
+          body="Automated: FinaticAPI artifacts/openapi/finaticapi-v1.json changed (FinaticORG/FinaticAPI@${sha}, spec sha256 ${h}). Regenerated with the repo generator; type check and the unit tests passed in the sync run. This single bot/spec-sync pull request is updated in place by later spec changes. Review the generated diff and add a CHANGELOG line if the public surface changed."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "$title"
+          git push --force origin "$BRANCH"
+          owner="${GITHUB_REPOSITORY%%/*}"
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
+              -f title="$title" -f head="$BRANCH" -f base="$BASE" -f body="$body"
+          else
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          fi
+          # Pushes and PRs made with GITHUB_TOKEN never start other workflows,
+          # so run CI on the bot branch explicitly (its checks attach to the PR
+          # head commit), then let the PR merge itself once they pass.
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh pr merge "$BRANCH" --auto --merge
+          current=$(gh pr view "$BRANCH" --json number --jq .number)
+          # Only one regen PR stays open: close older ones (any branch).
+          gh pr list --state open --base "$BASE" --search "feat(spec): regenerate from FinaticAPI in:title" --json number,title --jq '.[]|select(.title|startswith("feat(spec): regenerate from FinaticAPI"))|.number' | while read -r n; do
+            if [ "$n" -lt "$current" ]; then
+              gh pr close "$n" --delete-branch --comment "Superseded by #$current."
+            fi
+          done
