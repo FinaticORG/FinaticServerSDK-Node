@@ -16,7 +16,10 @@
  * Turn on hosted MetaTrader: MT server, login and master password.  The password is write-only: encrypted on receipt, never echoed or logged.
  */
 export interface OwnerPortalHostedMtCredentials {
+  billing?: string | null;
   login?: string;
   password?: string;
   server?: string;
+  server_address?: string | null;
+  server_file_base64?: string | null;
 }
