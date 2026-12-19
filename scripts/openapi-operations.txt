@@ -2,7 +2,6 @@
 # surface is called by the hand-written wrappers). Models are generated for every schema.
 post /api/v1/portal/reauth-notification-opt-out
 get /api/v1/owner-portal/bootstrap
-post /api/v1/owner-portal/brokers/connect
 delete /api/v1/owner-portal/connections/{connection_id}
 delete /api/v1/owner-portal/connections/{connection_id}/companies
 post /api/v1/session/init
