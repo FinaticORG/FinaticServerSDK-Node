@@ -32,3 +32,9 @@ Every issue should include:
 - Add a **Related Issues** section with direct links to dependent/coupled tasks.
 - Add a **Subtasks** checklist for child tasks when work can be split.
 - Keep relationships current as issues move across statuses.
+
+## Sources of truth
+
+The API surface of this SDK has one owner: the published Finatic API contract (OpenAPI), pulled into `spec/` by `scripts/pull_spec.sh`. Files generated from it (`scripts/generate.sh`) must not be edited by hand; `scripts/check_drift.sh` (the CI gate) fails when the committed generated code is not reproducible from `spec/`. If an operation, field or enum value is wrong, fix the contract in the API and regenerate here.
+
+Webhook event names, signature verification rules and error codes also come from the API contract and documentation, not from this repository.
