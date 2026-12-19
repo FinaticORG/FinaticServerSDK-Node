@@ -218,10 +218,9 @@ for await (const position of paginate((cursor) =>
 
 ## Verify a webhook
 
-`verifyWebhook(rawBody, headers, secret, toleranceSeconds = 300)` checks the HMAC-SHA256 signature
-and the signed timestamp and returns the typed event, or throws `WebhookVerificationError`. Pass the
-raw body, never a parsed object. Full details, replay protection and the grouped-sync decoder are
-under "Grouped sync webhooks" and "Verifying webhook deliveries" below.
+`verifyWebhook(rawBody, headers, secret | secrets[], toleranceSeconds = 300)` checks the HMAC-SHA256
+signature and the signed send time and returns the typed event, or throws `WebhookVerificationError`.
+Pass the raw body, never a parsed object. Details are under "Verifying webhook deliveries" below.
 
 ## Realtime (beta)
 
@@ -498,56 +497,20 @@ This README is the Node SDK contract. Fetch the rest before writing a full integ
 - Agent index: [https://finatic.dev/llms.txt](https://finatic.dev/llms.txt)
 - Agent notes: [https://finatic.dev/AGENTS.md](https://finatic.dev/AGENTS.md)
 
-## Grouped sync webhooks
+## Verifying webhook deliveries
 
-Subscribe to account-level order and transaction summaries with the public enums:
+Every delivery is signed with your endpoint's signing secret as shown in the portal (use the string
+as-is; do not hex-decode it).
 
-```ts
-import {
-  decodeGroupedSyncWebhook,
-  verifyWebhook,
-  FDXWebhookSubscriptionCreateEventTypesEnum as WebhookEvent,
-  type FDXWebhookSubscriptionCreate,
-} from '@finatic/server-node';
+- **v2 (current):** `Finatic-Signature-Timestamp` is the Unix-seconds **send time** of this attempt
+  and `Finatic-Signature-V2` is `v2=<hex>`, an HMAC-SHA256 of `<timestamp>.<raw body>`. Each retry
+  or redelivery is signed again with a fresh send time. (All headers are also sent as `X-Finatic-*`.)
+- **v1 (compatibility):** `Finatic-Signature: sha256=<hex>`, an HMAC-SHA256 of the raw body.
 
-const subscription: FDXWebhookSubscriptionCreate = {
-  url: 'https://example.com/webhooks',
-  eventTypes: [WebhookEvent.AccountOrdersUpdated, WebhookEvent.AccountTransactionsUpdated],
-};
-await finatic.webhooksApi.createWebhookSubscription({
-  fDXWebhookSubscriptionCreate: subscription,
-});
-
-// Verify the delivery with verifyWebhook (see "Verifying webhook deliveries"), then decode it.
-const verified = verifyWebhook(rawBody, headers, process.env.FINATIC_WEBHOOK_SECRET!);
-const event = decodeGroupedSyncWebhook(verified);
-console.log(event.data.contractVersion); // account.resource.sync-summary.v1
-console.log(event.data.batchId, event.data.origin, event.data.completedAt);
-console.log(event.data.result.resourceUrl, event.data.result.cursor);
-if (event.eventType === 'account.orders.updated') {
-  console.log(event.data.changeCounts.fillsCreated);
-}
-```
-
-The decoder throws for malformed or non-grouped events; it does not authenticate deliveries,
-fetch result URLs, or decode legacy per-resource events. Counts are non-negative integers.
-`data.completionEvidence` (order history coverage and persistence audit) is typed and may be
-`null`. Fields added by newer Finatic releases are kept rather than rejected; required fields are
-still validated.
-OpenAPI defaults are applied when version fields are omitted. The raw `FDXWebhookPayload`,
-`FDXSyncSummaryData`, result/count types, and create/update subscription types are also exported.
-Existing FDX v1 event names remain unchanged.
-
-### Verifying webhook deliveries
-
-Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as `X-Finatic-Signature`): an
-HMAC-SHA256 of the exact raw request body, keyed with your endpoint's signing secret as shown in the
-portal (use the string as-is; do not hex-decode it). `verifyWebhook` checks it in constant time,
-rejects deliveries whose signed `createdAt` is more than `toleranceSeconds` (default 300) from now,
-and returns the typed event (`FDXVerifiedWebhookEvent`). Its `eventType` is one of the catalog
-names (`FDXWebhookEventType`) or, for event types added after your SDK version, any other string:
-a correctly signed delivery is never rejected just because its type is new, so handle unknown
-types by ignoring or logging them.
+`verifyWebhook` uses v2 when both v2 headers are present (and then never falls back to v1), otherwise
+v1. It compares in constant time and returns the typed event (`FDXVerifiedWebhookEvent`). Its
+`eventType` is one of the catalog names (`FDXWebhookEventType`) or, for event types added after your
+SDK version, any other string, so handle unknown types by ignoring or logging them.
 
 ```ts
 import express from 'express';
@@ -570,25 +533,29 @@ app.post('/webhooks/finatic', express.raw({ type: 'application/json' }), (req, r
 ```
 
 Pass the raw body (string, `Buffer` or `Uint8Array`), never a parsed object: `JSON.stringify` does not
-reproduce the signed bytes, so `verifyWebhook` throws a `TypeError` for objects. Failure reasons: `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
-`invalid_payload`, `missing_timestamp`, `timestamp_outside_tolerance`.
+reproduce the signed bytes, so `verifyWebhook` throws a `TypeError` for objects. Failure reasons:
+`missing_signature`, `invalid_signature_format`, `signature_mismatch`, `invalid_payload`,
+`timestamp_outside_tolerance`.
 
-**Replay protection and duplicates.**
+**Secret rotation.** Pass every active secret: `verifyWebhook(body, headers, [newSecret, oldSecret])`.
+A delivery verifies if any secret matches any signature on it (during a rotation overlap Finatic
+sends one signature per active secret).
 
-- **Dedupe on `eventId`.** Delivery is at-least-once. Retries and redeliveries resend the same
-  body, so they carry the same `eventId` and the same `createdAt`. Record processed `eventId`s and
-  skip repeats; this is also your replay protection beyond the time window.
-- **Old or redelivered events: pass `toleranceSeconds` `null` (or `0`).** The window is measured
-  from the event's `createdAt`, not from when it was sent, so a manual redelivery or a delivery
-  delayed by a backlog can be older than 5 minutes. Verify those with the window off and rely on
+**Replay window and duplicates.**
+
+- The window (`toleranceSeconds`, default 300) is measured on the **signed send time**, never on the
+  event's `createdAt`. A retry or backlog delivery of an old event, sent just now, verifies.
+  Pass `null` (or `0`) to skip the window.
+- **Dedupe on `eventId`.** Delivery is at-least-once; retries resend the same body and `eventId`.
+- v1-only deliveries (no v2 headers) have no signed send time, so no window applies to them; rely on
   `eventId` dedupe.
-- **The `Finatic-Timestamp` header is not signed.** Only the body is signed, so the window uses the
-  signed body's `createdAt` and ignores the header.
-- **Planned:** a v2 signing scheme that signs a timestamp together with the body. The current
-  `sha256=` scheme stays supported; `verifyWebhook` will accept both when it ships.
 
-Contract provenance and the curated source schemas are committed in
-[`docs/grouped-sync-openapi-provenance.json`](docs/grouped-sync-openapi-provenance.json).
+## Event catalog
+
+The catalog has 18 events, generated from the Finatic Core catalog. The former summary events
+`account.orders.updated` and `account.transactions.updated` are removed: use the per-item events
+(`order.*`, `account.transaction.created`) and the counts on `account.sync.succeeded`.
+`account.risk.updated` is a public event.
 
 ## License
 

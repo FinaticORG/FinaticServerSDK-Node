@@ -25,9 +25,7 @@ npx prettier --config "$ROOT/.prettierrc" --write "$TMP/**/*.ts" >/dev/null
 # Hand-tuned files are never overwritten: the support files and the six typed
 # webhook / grouped-sync models (the generator collapses their unions) and the
 # two position-lot models, exported publicly but referenced by no SDK operation.
-HAND_KEPT=(models/fdxorders-sync-summary-change-counts.ts models/fdxsync-summary-change-counts.ts
-  models/fdxsync-summary-data.ts models/fdxsync-summary-result.ts
-  models/fdxwebhook-payload-resource.ts models/fdxwebhook-payload.ts
+HAND_KEPT=(models/fdxwebhook-payload-resource.ts models/fdxwebhook-payload.ts
   models/fdxbroker-position-lot.ts models/fdxbroker-position-lot-fill.ts)
 for f in base.ts common.ts configuration.ts index.ts "${HAND_KEPT[@]}"; do rm -f "$TMP/$f"; done
 KEEP="$(mktemp -d "$SCRATCH/sdk-keep.XXXXXX")"; mkdir -p "$KEEP/models"

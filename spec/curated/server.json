@@ -5413,118 +5413,6 @@
         "title": "FDXFutureInstrumentDetails",
         "type": "object"
       },
-      "FDXHistoryCoverageReceipt": {
-        "additionalProperties": false,
-        "description": "Privacy-safe proof of the order-history boundary that was exhausted.",
-        "properties": {
-          "boundaryMode": {
-            "enum": [
-              "provider_unbounded",
-              "fixed_date",
-              "account_opened_at",
-              "provider_retention",
-              "unknown"
-            ],
-            "title": "Boundarymode",
-            "type": "string"
-          },
-          "exhaustionEvidence": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pagination_exhausted",
-                  "range_exhausted",
-                  "provider_boundary",
-                  "empty_exhausted"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Exhaustionevidence"
-          },
-          "failureCategory": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Z][A-Z0-9_]*$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Failurecategory"
-          },
-          "initialRequest": {
-            "title": "Initialrequest",
-            "type": "boolean"
-          },
-          "observedEarliestAt": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Observedearliestat"
-          },
-          "requestedLowerBound": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Requestedlowerbound"
-          },
-          "retryable": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Retryable"
-          },
-          "status": {
-            "enum": [
-              "complete",
-              "incomplete",
-              "coverage_unknown"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "version": {
-            "const": 1,
-            "default": 1,
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "boundaryMode",
-          "initialRequest",
-          "status"
-        ],
-        "title": "FDXHistoryCoverageReceipt",
-        "type": "object"
-      },
       "FDXInstrumentDescriptor": {
         "description": "Stable, non-secret Finatic identity attached to an FDX resource.",
         "properties": {
@@ -6101,46 +5989,6 @@
         "title": "FDXOrderType",
         "type": "string"
       },
-      "FDXOrdersSyncSummaryChangeCounts": {
-        "additionalProperties": false,
-        "description": "Order changes with fills folded into the grouped order event.",
-        "properties": {
-          "created": {
-            "minimum": 0,
-            "title": "Created",
-            "type": "integer"
-          },
-          "deleted": {
-            "minimum": 0,
-            "title": "Deleted",
-            "type": "integer"
-          },
-          "fillsCreated": {
-            "minimum": 0,
-            "title": "Fillscreated",
-            "type": "integer"
-          },
-          "unchanged": {
-            "minimum": 0,
-            "title": "Unchanged",
-            "type": "integer"
-          },
-          "updated": {
-            "minimum": 0,
-            "title": "Updated",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "created",
-          "updated",
-          "deleted",
-          "unchanged",
-          "fillsCreated"
-        ],
-        "title": "FDXOrdersSyncSummaryChangeCounts",
-        "type": "object"
-      },
       "FDXPartialOptionInstrumentDetails": {
         "description": "Persisted option identity that intentionally omits underlying linkage.",
         "properties": {
@@ -6183,62 +6031,6 @@
         "title": "FDXPartialOptionInstrumentDetails",
         "type": "object"
       },
-      "FDXPersistenceAuditReceipt": {
-        "additionalProperties": false,
-        "description": "Aggregate-only proof that fetched orders reached durable storage.",
-        "properties": {
-          "durableFillCount": {
-            "minimum": 0,
-            "title": "Durablefillcount",
-            "type": "integer"
-          },
-          "persistedFillCount": {
-            "minimum": 0,
-            "title": "Persistedfillcount",
-            "type": "integer"
-          },
-          "persistedLifecycleCount": {
-            "minimum": 0,
-            "title": "Persistedlifecyclecount",
-            "type": "integer"
-          },
-          "persistedTerminalCount": {
-            "minimum": 0,
-            "title": "Persistedterminalcount",
-            "type": "integer"
-          },
-          "savedCount": {
-            "minimum": 0,
-            "title": "Savedcount",
-            "type": "integer"
-          },
-          "status": {
-            "enum": [
-              "succeeded",
-              "not_attempted",
-              "failed"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "version": {
-            "const": 1,
-            "default": 1,
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "status",
-          "savedCount",
-          "persistedTerminalCount",
-          "persistedLifecycleCount",
-          "persistedFillCount",
-          "durableFillCount"
-        ],
-        "title": "FDXPersistenceAuditReceipt",
-        "type": "object"
-      },
       "FDXPositionSide": {
         "description": "FDX broker position side.",
         "enum": [
@@ -6268,144 +6060,6 @@
         ],
         "title": "FDXSecurityIdType",
         "type": "string"
-      },
-      "FDXSyncCompletionEvidence": {
-        "additionalProperties": false,
-        "description": "Versioned, privacy-safe order completion evidence.",
-        "properties": {
-          "historyCoverage": {
-            "$ref": "#/components/schemas/FDXHistoryCoverageReceipt"
-          },
-          "persistenceAudit": {
-            "$ref": "#/components/schemas/FDXPersistenceAuditReceipt"
-          }
-        },
-        "required": [
-          "historyCoverage",
-          "persistenceAudit"
-        ],
-        "title": "FDXSyncCompletionEvidence",
-        "type": "object"
-      },
-      "FDXSyncSummaryChangeCounts": {
-        "additionalProperties": false,
-        "description": "Non-negative resource changes committed by one sync batch.",
-        "properties": {
-          "created": {
-            "minimum": 0,
-            "title": "Created",
-            "type": "integer"
-          },
-          "deleted": {
-            "minimum": 0,
-            "title": "Deleted",
-            "type": "integer"
-          },
-          "unchanged": {
-            "minimum": 0,
-            "title": "Unchanged",
-            "type": "integer"
-          },
-          "updated": {
-            "minimum": 0,
-            "title": "Updated",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "created",
-          "updated",
-          "deleted",
-          "unchanged"
-        ],
-        "title": "FDXSyncSummaryChangeCounts",
-        "type": "object"
-      },
-      "FDXSyncSummaryData": {
-        "additionalProperties": false,
-        "description": "Typed data contract for account resource grouped-sync events.",
-        "properties": {
-          "batchId": {
-            "format": "uuid",
-            "title": "Batchid",
-            "type": "string"
-          },
-          "changeCounts": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXOrdersSyncSummaryChangeCounts"
-              },
-              {
-                "$ref": "#/components/schemas/FDXSyncSummaryChangeCounts"
-              }
-            ],
-            "title": "Changecounts"
-          },
-          "completedAt": {
-            "format": "date-time",
-            "title": "Completedat",
-            "type": "string"
-          },
-          "completionEvidence": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXSyncCompletionEvidence"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
-          },
-          "contractVersion": {
-            "const": "account.resource.sync-summary.v1",
-            "default": "account.resource.sync-summary.v1",
-            "title": "Contractversion",
-            "type": "string"
-          },
-          "origin": {
-            "enum": [
-              "initialSync",
-              "poll"
-            ],
-            "title": "Origin",
-            "type": "string"
-          },
-          "result": {
-            "$ref": "#/components/schemas/FDXSyncSummaryResult"
-          }
-        },
-        "required": [
-          "batchId",
-          "origin",
-          "completedAt",
-          "changeCounts",
-          "result"
-        ],
-        "title": "FDXSyncSummaryData",
-        "type": "object"
-      },
-      "FDXSyncSummaryResult": {
-        "additionalProperties": false,
-        "description": "Immutable result-set locator for a completed grouped sync.",
-        "properties": {
-          "cursor": {
-            "minLength": 1,
-            "title": "Cursor",
-            "type": "string"
-          },
-          "resourceUrl": {
-            "minLength": 1,
-            "title": "Resourceurl",
-            "type": "string"
-          }
-        },
-        "required": [
-          "resourceUrl",
-          "cursor"
-        ],
-        "title": "FDXSyncSummaryResult",
-        "type": "object"
       },
       "FDXTimeInForce": {
         "description": "FDX broker time in force.",
@@ -7548,10 +7202,9 @@
               "account.sync.succeeded",
               "account.sync.failed",
               "account.balance.updated",
+              "account.risk.updated",
               "account.position.updated",
               "account.transaction.created",
-              "account.orders.updated",
-              "account.transactions.updated",
               "order.created",
               "order.updated",
               "order.filled",
@@ -7761,10 +7414,9 @@
                 "account.sync.succeeded",
                 "account.sync.failed",
                 "account.balance.updated",
+                "account.risk.updated",
                 "account.position.updated",
                 "account.transaction.created",
-                "account.orders.updated",
-                "account.transactions.updated",
                 "order.created",
                 "order.updated",
                 "order.filled",
@@ -7989,10 +7641,9 @@
                     "account.sync.succeeded",
                     "account.sync.failed",
                     "account.balance.updated",
+                    "account.risk.updated",
                     "account.position.updated",
                     "account.transaction.created",
-                    "account.orders.updated",
-                    "account.transactions.updated",
                     "order.created",
                     "order.updated",
                     "order.filled",

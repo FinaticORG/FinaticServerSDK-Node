@@ -51,11 +51,7 @@ base.ts
 common.ts
 configuration.ts
 index.ts
-# Curated grouped-sync webhook types (docs/grouped-sync-openapi-provenance.json);
+# Curated webhook payload types;
 # the generator emits untyped unions for these anyOf schemas.
-models/fdxorders-sync-summary-change-counts.ts
-models/fdxsync-summary-change-counts.ts
-models/fdxsync-summary-data.ts
-models/fdxsync-summary-result.ts
 models/fdxwebhook-payload-resource.ts
 models/fdxwebhook-payload.ts

@@ -1,17 +1,6 @@
-/** Account-first webhook signature verification and grouped-sync decoding. */
+/** Webhook signature verification (v2 send-time timestamp, v1 fallback). */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { z } from 'zod';
 import type { FDXWebhookPayload } from './openapi/models/fdxwebhook-payload';
-import type { FDXSyncSummaryData } from './openapi/models/fdxsync-summary-data';
-import type { FDXOrdersSyncSummaryChangeCounts } from './openapi/models/fdxorders-sync-summary-change-counts';
-
-export const FDXGroupedSyncEventType = {
-  AccountOrdersUpdated: 'account.orders.updated',
-  AccountTransactionsUpdated: 'account.transactions.updated',
-} as const;
-
-export type FDXGroupedSyncEventType =
-  (typeof FDXGroupedSyncEventType)[keyof typeof FDXGroupedSyncEventType];
 
 /** Webhook event types in the published v1 catalog. */
 export type FDXWebhookEventType = FDXWebhookPayload['eventType'];
@@ -23,117 +12,6 @@ export type FDXWebhookEventType = FDXWebhookPayload['eventType'];
 export type FDXVerifiedWebhookEvent = Omit<FDXWebhookPayload, 'eventType'> & {
   eventType: FDXWebhookEventType | (string & {});
 };
-
-type SummaryEnvelope = Omit<FDXWebhookPayload, 'eventType' | 'data'>;
-type SummaryData = FDXSyncSummaryData & {
-  contractVersion: 'account.resource.sync-summary.v1';
-};
-
-/** Grouped order events include fills; narrowing eventType narrows the data contract. */
-export type FDXGroupedSyncWebhookPayload =
-  | (SummaryEnvelope & {
-      eventType: 'account.orders.updated';
-      data: SummaryData & { changeCounts: FDXOrdersSyncSummaryChangeCounts };
-    })
-  | (SummaryEnvelope & {
-      eventType: 'account.transactions.updated';
-      data: SummaryData;
-    });
-
-// Loose objects: required fields are validated, unknown additive fields from newer
-// senders are kept instead of failing the whole delivery.
-const count = z.number().int().nonnegative();
-const changeCounts = z.looseObject({
-  created: count,
-  updated: count,
-  deleted: count,
-  unchanged: count,
-});
-const ordersChangeCounts = changeCounts.extend({ fillsCreated: count });
-const historyCoverage = z.looseObject({
-  version: z.literal(1).default(1),
-  boundaryMode: z.enum([
-    'provider_unbounded',
-    'fixed_date',
-    'account_opened_at',
-    'provider_retention',
-    'unknown',
-  ]),
-  initialRequest: z.boolean(),
-  requestedLowerBound: z.iso.date().nullable().optional(),
-  observedEarliestAt: z.iso.datetime({ offset: true }).nullable().optional(),
-  status: z.enum(['complete', 'incomplete', 'coverage_unknown']),
-  exhaustionEvidence: z
-    .enum(['pagination_exhausted', 'range_exhausted', 'provider_boundary', 'empty_exhausted'])
-    .nullable()
-    .optional(),
-  failureCategory: z
-    .string()
-    .regex(/^[A-Z][A-Z0-9_]*$/)
-    .nullable()
-    .optional(),
-  retryable: z.boolean().nullable().optional(),
-});
-const persistenceAudit = z.looseObject({
-  version: z.literal(1).default(1),
-  status: z.enum(['succeeded', 'not_attempted', 'failed']),
-  savedCount: count,
-  persistedTerminalCount: count,
-  persistedLifecycleCount: count,
-  persistedFillCount: count,
-  durableFillCount: count,
-});
-const completionEvidence = z.looseObject({ historyCoverage, persistenceAudit });
-const summary = z.looseObject({
-  contractVersion: z
-    .literal('account.resource.sync-summary.v1')
-    .default('account.resource.sync-summary.v1'),
-  batchId: z.uuid(),
-  origin: z.enum(['initialSync', 'poll']),
-  completedAt: z.iso.datetime({ offset: true }),
-  changeCounts: z.union([ordersChangeCounts, changeCounts]),
-  result: z.looseObject({ resourceUrl: z.string().min(1), cursor: z.string().min(1) }),
-  completionEvidence: completionEvidence.nullable().optional(),
-});
-const envelope = {
-  schemaVersion: z.literal('v1').default('v1'),
-  eventId: z.string(),
-  createdAt: z.iso.datetime({ offset: true }),
-  environment: z.enum(['live', 'sandbox']),
-  companyAccountId: z.string(),
-  accountId: z.string().nullable().default(null),
-  grantId: z.string().nullable().default(null),
-  resource: z.looseObject({
-    resourceType: z.string(),
-    resourceId: z.string(),
-    accountId: z.string().nullable().default(null),
-    grantId: z.string().nullable().default(null),
-  }),
-};
-const groupedSummary = z.discriminatedUnion('eventType', [
-  z.looseObject({
-    ...envelope,
-    eventType: z.literal(FDXGroupedSyncEventType.AccountOrdersUpdated),
-    data: summary.extend({ changeCounts: ordersChangeCounts }),
-  }),
-  z.looseObject({
-    ...envelope,
-    eventType: z.literal(FDXGroupedSyncEventType.AccountTransactionsUpdated),
-    data: summary,
-  }),
-]);
-
-/**
- * Decode a JSON string or parsed unknown value. Throws for malformed or non-grouped payloads.
- * Applies the OpenAPI defaults; validates shape, not authenticity. Verify delivery signatures first.
- * Orders require fillsCreated; transactions retain the artifact's change-count union.
- * `data.completionEvidence` is optional and nullable; unknown additive fields are kept.
- */
-export function decodeGroupedSyncWebhook(payload: unknown): FDXGroupedSyncWebhookPayload {
-  return groupedSummary.parse(
-    typeof payload === 'string' ? JSON.parse(payload) : payload
-  ) as FDXGroupedSyncWebhookPayload;
-}
 
 /** Why {@link verifyWebhook} rejected a delivery. */
 export type WebhookVerificationFailureReason =
@@ -168,7 +46,58 @@ export interface VerifyWebhookOptions {
 export const DEFAULT_WEBHOOK_TOLERANCE_SECONDS = 300;
 
 const SIGNATURE_HEADERS = ['finatic-signature', 'x-finatic-signature'] as const;
-const SIGNATURE_PATTERN = /^sha256=([0-9a-fA-F]{64})$/;
+const SIGNATURE_V2_HEADERS = ['finatic-signature-v2', 'x-finatic-signature-v2'] as const;
+const SIGNATURE_TIMESTAMP_HEADERS = [
+  'finatic-signature-timestamp',
+  'x-finatic-signature-timestamp',
+] as const;
+const SIGNATURE_V1_PATTERN = /^sha256=([0-9a-fA-F]{64})$/;
+const SIGNATURE_V2_PATTERN = /^v2=([0-9a-fA-F]{64})$/;
+const TIMESTAMP_PATTERN = /^[0-9]{1,12}$/;
+
+function readAny(headers: WebhookHeaders, names: readonly string[]): string | undefined {
+  for (const name of names) {
+    const value = readHeader(headers, name);
+    if (value !== undefined) {
+      return value;
+    }
+  }
+  return undefined;
+}
+
+/** Parse a comma-separated signature list; every entry must match `pattern`. */
+function parseSignatureList(header: string, pattern: RegExp): Buffer[] | undefined {
+  const entries = header
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  if (entries.length === 0) {
+    return undefined;
+  }
+  const out: Buffer[] = [];
+  for (const entry of entries) {
+    const match = pattern.exec(entry);
+    if (!match || match[1] === undefined) {
+      return undefined;
+    }
+    out.push(Buffer.from(match[1], 'hex'));
+  }
+  return out;
+}
+
+/** True when any secret's MAC over `signed` equals any received signature (all compared). */
+function anyMatch(secrets: readonly string[], signed: Buffer, received: readonly Buffer[]): boolean {
+  let matched = false;
+  for (const secret of secrets) {
+    const expected = createHmac('sha256', Buffer.from(secret, 'utf8')).update(signed).digest();
+    for (const candidate of received) {
+      if (candidate.length === expected.length && timingSafeEqual(candidate, expected)) {
+        matched = true;
+      }
+    }
+  }
+  return matched;
+}
 
 function readHeader(headers: WebhookHeaders, name: string): string | undefined {
   const getter = (headers as { get?: unknown }).get;
@@ -204,16 +133,20 @@ function rawBodyBytes(payload: unknown): Buffer {
 /**
  * Verify a Finatic webhook delivery and return the typed event.
  *
- * Scheme: `Finatic-Signature` (or `X-Finatic-Signature`) is `sha256=<hex>`, an
- * HMAC-SHA256 of the exact raw request body keyed with the endpoint secret's
- * UTF-8 bytes (use the secret string as shown in the portal; do not hex-decode it).
- * The comparison is constant-time.
+ * v2 (current): `Finatic-Signature-Timestamp` is the Unix-seconds send time of this
+ * attempt and `Finatic-Signature-V2` is `v2=<hex>`, an HMAC-SHA256 of
+ * `<timestamp>.<raw body>` keyed with the endpoint secret's UTF-8 bytes (use the secret
+ * string as shown in the portal; do not hex-decode it). The comparison is constant-time.
+ * The replay window is measured on that signed send time, never on the event's
+ * `createdAt`, so late deliveries (retries, backlog after an outage) still verify.
+ * Pass `0` or `null` to skip the window; always dedupe on `eventId`.
  *
- * Replay window: the `Finatic-Timestamp` header is not signed, so the window is
- * checked against the signed body's `createdAt`. Deliveries more than
- * `toleranceSeconds` away from now are rejected. Pass `0` or `null` to skip the
- * check (for example when processing a manual redelivery); always dedupe on `eventId`.
- * Delivery is at-least-once: retries and redeliveries reuse `eventId` and `createdAt`.
+ * v1 fallback (deliveries without the v2 headers): `Finatic-Signature` is
+ * `sha256=<hex>`, an HMAC over the raw body. v1 carries no signed send time, so no
+ * freshness check applies; dedupe on `eventId`.
+ *
+ * Secret rotation: pass an array of secrets (old + new). The delivery is authentic if any
+ * secret matches any signature entry.
  *
  * Unknown event types are returned, not rejected: a signature-valid delivery of an
  * event type added after this SDK version still verifies (`eventType` is widened to string).
@@ -233,37 +166,70 @@ function rawBodyBytes(payload: unknown): Buffer {
 export function verifyWebhook(
   payload: string | Buffer | Uint8Array,
   headers: WebhookHeaders,
-  secret: string,
+  secret: string | readonly string[],
   toleranceSeconds: number | null = DEFAULT_WEBHOOK_TOLERANCE_SECONDS,
   options: VerifyWebhookOptions = {}
 ): FDXVerifiedWebhookEvent {
   const body = rawBodyBytes(payload);
-  if (typeof secret !== 'string' || secret.length === 0) {
+  const secrets = typeof secret === 'string' ? [secret] : [...(secret ?? [])];
+  if (secrets.length === 0 || secrets.some((entry) => typeof entry !== 'string' || entry.length === 0)) {
     throw new TypeError('verifyWebhook needs the webhook endpoint secret');
   }
 
-  let header: string | undefined;
-  for (const name of SIGNATURE_HEADERS) {
-    header = readHeader(headers, name);
-    if (header !== undefined) {
-      break;
-    }
-  }
-  if (header === undefined) {
+  const v1Header = readAny(headers, SIGNATURE_HEADERS);
+  const v2Header = readAny(headers, SIGNATURE_V2_HEADERS);
+  const stampHeader = readAny(headers, SIGNATURE_TIMESTAMP_HEADERS);
+
+  if (v1Header === undefined && v2Header === undefined && stampHeader === undefined) {
     throw new WebhookVerificationError('missing_signature', 'Missing Finatic-Signature header');
   }
-  const match = SIGNATURE_PATTERN.exec(header.trim());
-  if (!match || match[1] === undefined) {
-    throw new WebhookVerificationError(
-      'invalid_signature_format',
-      'Finatic-Signature must be sha256=<64 hex characters>'
-    );
-  }
 
-  const expected = createHmac('sha256', Buffer.from(secret, 'utf8')).update(body).digest();
-  const received = Buffer.from(match[1], 'hex');
-  if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
-    throw new WebhookVerificationError('signature_mismatch', 'Webhook signature does not match');
+  if (v2Header !== undefined || stampHeader !== undefined) {
+    if (v2Header === undefined || stampHeader === undefined) {
+      throw new WebhookVerificationError(
+        'invalid_signature_format',
+        'Finatic-Signature-V2 and Finatic-Signature-Timestamp must be sent together'
+      );
+    }
+    const stamp = stampHeader.trim();
+    if (!TIMESTAMP_PATTERN.test(stamp)) {
+      throw new WebhookVerificationError(
+        'invalid_signature_format',
+        'Finatic-Signature-Timestamp must be Unix seconds'
+      );
+    }
+    const received = parseSignatureList(v2Header, SIGNATURE_V2_PATTERN);
+    if (!received) {
+      throw new WebhookVerificationError(
+        'invalid_signature_format',
+        'Finatic-Signature-V2 must be v2=<64 hex characters>[,v2=...]'
+      );
+    }
+    const signed = Buffer.concat([Buffer.from(`${stamp}.`, 'utf8'), body]);
+    if (!anyMatch(secrets, signed, received)) {
+      throw new WebhookVerificationError('signature_mismatch', 'Webhook signature does not match');
+    }
+    if (toleranceSeconds !== null && toleranceSeconds > 0) {
+      const nowMs =
+        options.now instanceof Date ? options.now.getTime() : (options.now ?? Date.now());
+      if (Math.abs(nowMs - Number(stamp) * 1000) > toleranceSeconds * 1000) {
+        throw new WebhookVerificationError(
+          'timestamp_outside_tolerance',
+          `Webhook send time is more than ${toleranceSeconds}s from now`
+        );
+      }
+    }
+  } else {
+    const received = parseSignatureList(v1Header as string, SIGNATURE_V1_PATTERN);
+    if (!received) {
+      throw new WebhookVerificationError(
+        'invalid_signature_format',
+        'Finatic-Signature must be sha256=<64 hex characters>'
+      );
+    }
+    if (!anyMatch(secrets, body, received)) {
+      throw new WebhookVerificationError('signature_mismatch', 'Webhook signature does not match');
+    }
   }
 
   let event: unknown;
@@ -275,25 +241,5 @@ export function verifyWebhook(
   if (!event || typeof event !== 'object' || Array.isArray(event)) {
     throw new WebhookVerificationError('invalid_payload', 'Webhook body is not a JSON object');
   }
-  const record = event as Record<string, unknown>;
-
-  if (toleranceSeconds !== null && toleranceSeconds > 0) {
-    const stamp = record['createdAt'] ?? record['occurred_at'];
-    const createdMs = typeof stamp === 'string' ? Date.parse(stamp) : Number.NaN;
-    if (Number.isNaN(createdMs)) {
-      throw new WebhookVerificationError(
-        'missing_timestamp',
-        'Webhook body has no valid createdAt timestamp'
-      );
-    }
-    const nowMs = options.now instanceof Date ? options.now.getTime() : (options.now ?? Date.now());
-    if (Math.abs(nowMs - createdMs) > toleranceSeconds * 1000) {
-      throw new WebhookVerificationError(
-        'timestamp_outside_tolerance',
-        `Webhook createdAt is more than ${toleranceSeconds}s from now`
-      );
-    }
-  }
-
-  return record as unknown as FDXVerifiedWebhookEvent;
+  return event as FDXVerifiedWebhookEvent;
 }
