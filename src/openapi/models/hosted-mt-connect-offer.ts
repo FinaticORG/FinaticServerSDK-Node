@@ -18,6 +18,7 @@
 export interface HostedMtConnectOffer {
   company_covers?: boolean;
   included?: boolean;
+  mt4_available?: boolean;
   personal_price_cents?: number | null;
   personal_purchase_available?: boolean;
   user_limit_reached?: boolean;

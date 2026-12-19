@@ -27,4 +27,5 @@ export interface HostedMtStatus {
   opted_out?: boolean;
   run_decision?: string | null;
   state?: string | null;
+  state_reason?: string | null;
 }
