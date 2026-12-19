@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { ConvertedTotal } from './converted-total';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { CurrencyRealizedPnl } from './currency-realized-pnl';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -38,6 +41,7 @@ export interface AccountRealizedPnl {
    * True when every computed instrument reconciled.
    */
   complete: boolean;
+  converted?: ConvertedTotal | null;
   coverage?: RealizedPnlCoverage | null;
   currencies: Array<CurrencyRealizedPnl>;
   endDate: string | null;

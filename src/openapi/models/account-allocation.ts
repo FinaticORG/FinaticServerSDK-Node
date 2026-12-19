@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { ConvertedTotal } from './converted-total';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { CurrencyAllocation } from './currency-allocation';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -30,6 +33,7 @@ export interface AccountAllocation {
    * Requested day; each account uses its latest snapshot day.
    */
   asOfDate: string;
+  converted?: ConvertedTotal | null;
   currencies: Array<CurrencyAllocation>;
   oldestSnapshotDate: string | null;
   /**
