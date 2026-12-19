@@ -1,0 +1,27 @@
+{
+  "$comment": "Per-SDK settings for FinaticORG/.github sdk-tooling (see sdk-tooling/README.md). The tooling ref is pinned in .github/workflows/*.yml (tooling_ref), never here.",
+  "profile": "server",
+  "version": {
+    "source": {
+      "file": "package.json",
+      "pattern": "(?m)^  \"version\": \"(?P<v>[^\"]+)\",$"
+    },
+    "mirrors": [
+      {
+        "file": "package-lock.json",
+        "pattern": "\"name\": \"@finatic/server-node\",\\n\\s+\"version\": \"(?P<v>[^\"]+)\"",
+        "count": 2
+      },
+      {
+        "file": "src/version.ts",
+        "pattern": "SDK_VERSION = '(?P<v>[^']*)'"
+      }
+    ]
+  },
+  "drift": {
+    "paths": [
+      "src/openapi",
+      "spec/curated"
+    ]
+  }
+}

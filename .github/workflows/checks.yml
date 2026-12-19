@@ -1,0 +1,21 @@
+name: Checks
+
+# Offline hygiene gates (no Docker, no secrets): sdk-tooling pins agree, version source and mirrors
+# agree, spec/curated is byte-identical to what the pinned curate_spec.py produces.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: FinaticORG/.github/.github/workflows/sdk-checks.yml@db4aebf7cdcb8eefb3ab5138f8ff8d1a25701487
+    with:
+      tooling_ref: db4aebf7cdcb8eefb3ab5138f8ff8d1a25701487

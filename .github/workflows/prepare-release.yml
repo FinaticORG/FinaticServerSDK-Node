@@ -1,0 +1,28 @@
+name: Prepare release
+
+# Thin caller (logic: FinaticORG/.github sdk-tooling). Opens "chore(release): vX.Y.Z" against main: sets the
+# version in its single source and every mirror, regenerates when the generated tree embeds the version,
+# and writes the CHANGELOG entry from conventional commits since the last tag. It never publishes.
+# After the PR merges, tag the merge commit (vX.Y.Z) and push the tag; release.yml does the rest.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (X.Y.Z)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare:
+    uses: FinaticORG/.github/.github/workflows/sdk-prepare-release.yml@db4aebf7cdcb8eefb3ab5138f8ff8d1a25701487
+    with:
+      tooling_ref: db4aebf7cdcb8eefb3ab5138f8ff8d1a25701487
+      version: ${{ inputs.version }}
+      toolchain: none
+      toolchain_version: "22"
+      regenerate_cmd: ""

@@ -81,4 +81,4 @@ jobs:
           cache: 'npm'
       - run: npm ci --ignore-scripts
       - name: Curate, regenerate from the pinned spec and compare
-        run: scripts/check_drift.sh
+        run: scripts/tooling.sh check_drift
