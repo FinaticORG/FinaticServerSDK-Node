@@ -31455,8 +31455,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32202,8 +32200,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32256,8 +32252,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32320,8 +32314,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32386,8 +32378,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32442,8 +32432,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32498,8 +32486,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32652,8 +32638,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
