@@ -11,7 +11,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 PROFILE=server
 IMAGE="openapitools/openapi-generator-cli:v7.18.0"
 python3 scripts/curate_spec.py --profile "$PROFILE" >/dev/null
-TMP="$(mktemp -d "${TMPDIR:-/home/claw/work-tmp}/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
+SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
+TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
 docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
   -g typescript-axios -i "/spec/$PROFILE.json" -o /out \
   --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=models,supportsES6=true,useSingleRequestParameter=false \
@@ -29,7 +30,7 @@ HAND_KEPT=(models/fdxorders-sync-summary-change-counts.ts models/fdxsync-summary
   models/fdxwebhook-payload-resource.ts models/fdxwebhook-payload.ts
   models/fdxbroker-position-lot.ts models/fdxbroker-position-lot-fill.ts)
 for f in base.ts common.ts configuration.ts index.ts "${HAND_KEPT[@]}"; do rm -f "$TMP/$f"; done
-KEEP="$(mktemp -d "${TMPDIR:-/home/claw/work-tmp}/sdk-keep.XXXXXX")"; mkdir -p "$KEEP/models"
+KEEP="$(mktemp -d "$SCRATCH/sdk-keep.XXXXXX")"; mkdir -p "$KEEP/models"
 for f in "${HAND_KEPT[@]}"; do cp "src/openapi/$f" "$KEEP/$f"; done
 rm -rf -- src/openapi/api src/openapi/models
 mkdir -p src/openapi/models; cp "$KEEP"/models/* src/openapi/models/; rm -rf -- "$KEEP"
