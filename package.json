@@ -15,7 +15,7 @@
     "build": "rollup -c && npm run build:types",
     "build:watch": "rollup -c -w",
     "test": "jest",
-    "test:scripts": "node scripts/sync-sdk-version.mjs --check && node --test scripts/release-changelog.test.mjs scripts/sync-release-to-develop.test.mjs",
+    "test:scripts": "scripts/tooling.sh version check",
     "test:integration": "FINATIC_INTEGRATION=1 jest tests/integration",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
@@ -35,7 +35,7 @@
     "import:check": "tsc --noEmit --skipLibCheck",
     "quality:check": "npm run format:check && npm run lint && npm run type:check && npm run build",
     "quality:fix": "npm run format:fix && (npm run lint:fix || true) && npm run build",
-    "dev": "yarn build:watch",
+    "dev": "npm run build:watch",
     "demo:dev": "yarn --cwd ../../../demoapps/server-node/demo-app dev",
     "demo:build": "yarn --cwd ../../../demoapps/server-node/demo-app build",
     "demo:start": "yarn --cwd ../../../demoapps/server-node/demo-app start"

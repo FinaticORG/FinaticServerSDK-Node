@@ -1,209 +1,61 @@
-name: Release Node Server SDK to NPM
+name: Release
+
+# Tag-driven thin caller (logic: FinaticORG/.github sdk-release.yml). Pushing vX.Y.Z on main verifies the
+# tag against the version source + mirrors, runs the tests, builds the artifacts, creates the GitHub release
+# from the CHANGELOG entry and opens the develop version-sync PR; then the `publish` job below publishes.
+# Publishes @finatic/server-node to npm via OIDC Trusted Publisher (bound to this file name, release.yml).
 
 on:
-  # Manual only: auto-publish on every main push fights branch-protection version sync.
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: "Build and pack without publishing to NPM"
-        required: true
-        default: "true"
-        type: choice
-        options: ["true", "false"]
-      version:
-        description: "Optional release version. Defaults to the next patch version."
-        required: false
-        type: string
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: write
   pull-requests: write
-  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):')
+    uses: FinaticORG/.github/.github/workflows/sdk-release.yml@4fc4102c0cb18f18e25a9d77866fb01d0c4aafc5
+    with:
+      tooling_ref: 4fc4102c0cb18f18e25a9d77866fb01d0c4aafc5
+      toolchain: node
+      toolchain_version: "22"
+      install_cmd: |
+        npm ci
+      test_cmd: |
+        npm run lint
+        npm run format:check
+        npm test
+        npm run build
+      build_cmd: |
+        npm pack
+      artifact_paths: |
+        finatic-server-node-*.tgz
+      regenerate_cmd: ""
+
+  publish:
+    name: publish to npm (trusted publishing)
+    needs: release
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # Trusted Publishing (OIDC) requires Node >= 22.14 and npm >= 11.5.1.
-      - name: Use Node.js
-        uses: actions/setup-node@v7
+      # Trusted Publishing (OIDC) requires Node >= 22.14 and npm >= 11.5.1; no NPM_TOKEN.
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Resolve release mode
-        id: mode
-        shell: bash
-        run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "dry_run=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Guard publish ref
-        shell: bash
-        run: |
-          if [[ "${{ steps.mode.outputs.dry_run }}" != "true" && "$GITHUB_REF" != "refs/heads/main" ]]; then
-            echo "::error::Non-dry-run releases must run from refs/heads/main."
-            exit 1
-          fi
-
-      - name: Prepare release version
-        id: version
-        shell: bash
-        env:
-          REQUESTED_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '' }}
-          DRY_RUN: ${{ steps.mode.outputs.dry_run }}
-        run: |
-          if [[ -n "$REQUESTED_VERSION" ]]; then
-            npm version "$REQUESTED_VERSION" --no-git-tag-version
-          else
-            npm version patch --no-git-tag-version
-          fi
-
-          VERSION="$(node -p "require('./package.json').version")"
-          TAG="v${VERSION}"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-
-          # Keep the X-Finatic-SDK header version in step with package.json.
-          node scripts/sync-sdk-version.mjs
-
-          # Changelog entry from conventional commits since the previous v* tag.
-          if [[ "$DRY_RUN" != "true" ]]; then
-            node scripts/release-changelog.mjs --version "$VERSION"
-          else
-            node scripts/release-changelog.mjs --version "$VERSION" --print
-          fi
-
-      - name: Run quality gate
-        run: |
-          npm run lint
-          npm run format:check
-          npm test
-          npm run build
-
-      - name: Pack release artifact
-        run: npm pack
-
-      - name: Upload release artifact
-        uses: actions/upload-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
-          name: finatic-server-node-${{ steps.version.outputs.version }}
-          path: finatic-server-node-*.tgz
-
-      # Publish via OIDC Trusted Publisher — no NPM_TOKEN.
-      # Branch protection blocks direct pushes to main, so version sync is a follow-up PR.
-      - name: Publish to NPM
-        if: steps.mode.outputs.dry_run != 'true'
+          name: release-artifacts
+          path: artifacts
+      - name: Publish to npm
         run: |
-          # OIDC trusted publishing needs npm >= 11.5.1; keep npm 10 for npm ci lockfile compat.
           npm install -g npm@^11.5.1
           npm --version
-          npm publish --access public
-
-      - name: Open version bump pull request
-        if: steps.mode.outputs.dry_run != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          BRANCH="chore/release-v${VERSION}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git add package.json package-lock.json CHANGELOG.md src/version.ts
-          if git diff --cached --quiet; then
-            echo "No version/changelog changes to commit."
-            exit 0
-          fi
-          git commit -m "chore(release): v${VERSION}"
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag ${TAG} already exists locally."
-          else
-            git tag "$TAG"
-          fi
-          if ! git push -u origin "HEAD:${BRANCH}" --tags; then
-            echo "::warning::Could not push release branch/tag after npm publish of v${VERSION}."
-            exit 0
-          fi
-          if gh pr create \
-            --base main \
-            --head "$BRANCH" \
-            --title "chore(release): v${VERSION}" \
-            --body "$(cat <<EOF
-          ## Summary
-          - Sync \`package.json\` / changelog after publishing \`@finatic/server-node@${VERSION}\` to npm.
-          - Direct pushes to \`main\` are blocked by branch protection; this PR carries the version bump.
-
-          ## Test plan
-          - [ ] Confirm npm shows \`@finatic/server-node@${VERSION}\`
-          - [ ] Merge this PR so \`main\` matches the published version
-          EOF
-          )"; then
-            echo "Opened version bump PR for v${VERSION}."
-          else
-            echo "::warning::npm publish of v${VERSION} succeeded, but could not open the version bump PR (org may block Actions from creating PRs)."
-          fi
-
-      # main gets the bump through the PR above; develop needs the same version or the
-      # X-Finatic-SDK header and the next patch bump start from a stale number. Build the
-      # develop change on top of develop (not a merge of the release branch), so promotion
-      # develop -> staging -> main later carries identical version lines and no conflict.
-      - name: Open version sync pull request to develop
-        if: steps.mode.outputs.dry_run != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          BRANCH="chore/release-v${VERSION}-develop"
-          cp CHANGELOG.md "${RUNNER_TEMP}/released-CHANGELOG.md"
-          git fetch origin develop
-          git checkout -f -B "$BRANCH" origin/develop
-          npm version "$VERSION" --no-git-tag-version --allow-same-version
-          node scripts/sync-sdk-version.mjs
-          node scripts/sync-release-to-develop.mjs --version "$VERSION" --released "${RUNNER_TEMP}/released-CHANGELOG.md"
-          git add package.json package-lock.json CHANGELOG.md src/version.ts
-          if git diff --cached --quiet; then
-            echo "develop already at v${VERSION}."
-            exit 0
-          fi
-          git commit -m "chore(release): sync v${VERSION} to develop"
-          if ! git push -u origin "HEAD:${BRANCH}"; then
-            echo "::warning::Could not push ${BRANCH}; sync develop to v${VERSION} by hand."
-            exit 0
-          fi
-          if gh pr create \
-            --base develop \
-            --head "$BRANCH" \
-            --title "chore(release): sync v${VERSION} to develop" \
-            --body "$(cat <<EOF
-          ## Summary
-          - \`@finatic/server-node@${VERSION}\` is published; bring develop's \`package.json\`, lockfile, \`src/version.ts\` and changelog to the same version.
-          - Released Unreleased bullets move under \`## ${VERSION}\`; anything added on develop since stays under Unreleased.
-
-          ## Test plan
-          - [ ] CI green
-          - [ ] Merge so develop and main report the same version
-          EOF
-          )"; then
-            echo "Opened develop version sync PR for v${VERSION}."
-          else
-            echo "::warning::Could not open the develop version sync PR for v${VERSION}."
-          fi
+          npm publish "$(ls artifacts/finatic-server-node-*.tgz)" --access public

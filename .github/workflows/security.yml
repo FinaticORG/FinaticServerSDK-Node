@@ -1,10 +1,7 @@
 name: Security
 
-# Cost controls:
-# - PR: actionlint + gitleaks only (cheap)
-# - schedule / workflow_dispatch only: + osv, licenses, codeql
-# - PR cheap jobs run for Dependabot; heavy jobs still skip Dependabot
-# - cancel superseded runs on the same ref
+# Thin caller: the policy (cost controls, which scanners run when) lives in
+# FinaticORG/.github sdk-tooling (sdk-security.yml). Only the per-language bits are set here.
 
 on:
   pull_request:
@@ -24,40 +21,8 @@ permissions:
   actions: read
 
 jobs:
-  actionlint:
-    uses: FinaticORG/.github/.github/workflows/reusable-actionlint.yml@main
+  security:
+    uses: FinaticORG/.github/.github/workflows/sdk-security.yml@4fc4102c0cb18f18e25a9d77866fb01d0c4aafc5
     with:
-      strict: true
-
-  gitleaks:
-    uses: FinaticORG/.github/.github/workflows/reusable-gitleaks.yml@main
-    with:
-      strict: true
-      scan-mode: no-git
-
-  osv:
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name == 'schedule' ||
-       github.event_name == 'workflow_dispatch')
-    uses: FinaticORG/.github/.github/workflows/reusable-osv.yml@main
-    with:
-      strict: true
-
-  licenses:
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name == 'schedule' ||
-       github.event_name == 'workflow_dispatch')
-    uses: FinaticORG/.github/.github/workflows/reusable-licenses-npm.yml@main
-    with:
-      strict: true
-
-  codeql:
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name == 'schedule' ||
-       github.event_name == 'workflow_dispatch')
-    uses: FinaticORG/.github/.github/workflows/reusable-codeql.yml@main
-    with:
-      languages: '["javascript-typescript"]'
+      codeql_languages: '["javascript-typescript"]'
+      licenses: npm
