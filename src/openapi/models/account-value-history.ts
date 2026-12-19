@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { ConvertedTotal } from './converted-total';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { CurrencyValueHistory } from './currency-value-history';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -23,6 +26,7 @@ import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
  * Account value over time, per currency.
  */
 export interface AccountValueHistory {
+  converted?: ConvertedTotal | null;
   coverageStart: string | null;
   /**
    * One entry per currency; totals are never converted.
