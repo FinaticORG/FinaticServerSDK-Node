@@ -39,10 +39,6 @@ import {
   operationServerMap,
 } from '../base';
 // @ts-ignore
-import type { BrokerConnectionRequest } from '../models';
-// @ts-ignore
-import type { FinaticResponseAny } from '../models';
-// @ts-ignore
 import type { FinaticResponseOwnerPortalBootstrapResponse } from '../models';
 // @ts-ignore
 import type { FinaticResponseOwnerPortalRevokeAllCompaniesResult } from '../models';
@@ -87,60 +83,6 @@ export const OwnerPortalApiAxiosParamCreator = function (configuration?: Configu
         ...headersFromBaseOptions,
         ...options.headers,
       };
-
-      return {
-        url: toPathString(localVarUrlObj),
-        options: localVarRequestOptions,
-      };
-    },
-    /**
-     * Connect or reauth a broker without granting company access (personal connection).
-     * @summary Owner Portal Connect Broker
-     * @param {BrokerConnectionRequest} brokerConnectionRequest
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost: async (
-      brokerConnectionRequest: BrokerConnectionRequest,
-      options: RawAxiosRequestConfig = {}
-    ): Promise<RequestArgs> => {
-      // verify required parameter 'brokerConnectionRequest' is not null or undefined
-      assertParamExists(
-        'ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost',
-        'brokerConnectionRequest',
-        brokerConnectionRequest
-      );
-      const localVarPath = `/api/v1/owner-portal/brokers/connect`;
-      // use dummy base URL string because the URL constructor only accepts absolute URLs.
-      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-      let baseOptions;
-      if (configuration) {
-        baseOptions = configuration.baseOptions;
-      }
-
-      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
-      const localVarHeaderParameter = {} as any;
-      const localVarQueryParameter = {} as any;
-
-      // authentication FinaticOwnerJWT required
-      // http bearer authentication required
-      await setBearerAuthToObject(localVarHeaderParameter, configuration);
-
-      localVarHeaderParameter['Content-Type'] = 'application/json';
-      localVarHeaderParameter['Accept'] = 'application/json';
-
-      setSearchParams(localVarUrlObj, localVarQueryParameter);
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-      localVarRequestOptions.headers = {
-        ...localVarHeaderParameter,
-        ...headersFromBaseOptions,
-        ...options.headers,
-      };
-      localVarRequestOptions.data = serializeDataIfNeeded(
-        brokerConnectionRequest,
-        localVarRequestOptions,
-        configuration
-      );
 
       return {
         url: toPathString(localVarUrlObj),
@@ -306,35 +248,6 @@ export const OwnerPortalApiFp = function (configuration?: Configuration) {
         )(axios, localVarOperationServerBasePath || basePath);
     },
     /**
-     * Connect or reauth a broker without granting company access (personal connection).
-     * @summary Owner Portal Connect Broker
-     * @param {BrokerConnectionRequest} brokerConnectionRequest
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    async ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost(
-      brokerConnectionRequest: BrokerConnectionRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<FinaticResponseAny>> {
-      const localVarAxiosArgs =
-        await localVarAxiosParamCreator.ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost(
-          brokerConnectionRequest,
-          options
-        );
-      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-      const localVarOperationServerBasePath =
-        operationServerMap[
-          'OwnerPortalApi.ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost'
-        ]?.[localVarOperationServerIndex]?.url;
-      return (axios, basePath) =>
-        createRequestFunction(
-          localVarAxiosArgs,
-          globalAxios,
-          BASE_PATH,
-          configuration
-        )(axios, localVarOperationServerBasePath || basePath);
-    },
-    /**
      * Disconnect a user-owned broker connection (personal or after revoking company access).
      * @summary Owner Portal Delete Connection
      * @param {string} connectionId
@@ -438,24 +351,6 @@ export const OwnerPortalApiFactory = function (
         .then((request) => request(axios, basePath));
     },
     /**
-     * Connect or reauth a broker without granting company access (personal connection).
-     * @summary Owner Portal Connect Broker
-     * @param {OwnerPortalApiOwnerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPostRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost(
-      requestParameters: OwnerPortalApiOwnerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPostRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FinaticResponseAny> {
-      return localVarFp
-        .ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost(
-          requestParameters.brokerConnectionRequest,
-          options
-        )
-        .then((request) => request(axios, basePath));
-    },
-    /**
      * Disconnect a user-owned broker connection (personal or after revoking company access).
      * @summary Owner Portal Delete Connection
      * @param {OwnerPortalApiOwnerPortalDeleteConnectionApiV1OwnerPortalConnectionsConnectionIdDeleteRequest} requestParameters Request parameters.
@@ -498,13 +393,6 @@ export const OwnerPortalApiFactory = function (
 };
 
 /**
- * Request parameters for ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost operation in OwnerPortalApi.
- */
-export interface OwnerPortalApiOwnerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPostRequest {
-  readonly brokerConnectionRequest: BrokerConnectionRequest;
-}
-
-/**
  * Request parameters for ownerPortalDeleteConnectionApiV1OwnerPortalConnectionsConnectionIdDelete operation in OwnerPortalApi.
  */
 export interface OwnerPortalApiOwnerPortalDeleteConnectionApiV1OwnerPortalConnectionsConnectionIdDeleteRequest {
@@ -537,25 +425,6 @@ export class OwnerPortalApi extends BaseAPI {
   public getOwnerPortalBootstrapApiV1OwnerPortalBootstrapGet(options?: RawAxiosRequestConfig) {
     return OwnerPortalApiFp(this.configuration)
       .getOwnerPortalBootstrapApiV1OwnerPortalBootstrapGet(options)
-      .then((request) => request(this.axios, this.basePath));
-  }
-
-  /**
-   * Connect or reauth a broker without granting company access (personal connection).
-   * @summary Owner Portal Connect Broker
-   * @param {OwnerPortalApiOwnerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPostRequest} requestParameters Request parameters.
-   * @param {*} [options] Override http request option.
-   * @throws {RequiredError}
-   */
-  public ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost(
-    requestParameters: OwnerPortalApiOwnerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPostRequest,
-    options?: RawAxiosRequestConfig
-  ) {
-    return OwnerPortalApiFp(this.configuration)
-      .ownerPortalConnectBrokerApiV1OwnerPortalBrokersConnectPost(
-        requestParameters.brokerConnectionRequest,
-        options
-      )
       .then((request) => request(this.axios, this.basePath));
   }
 
