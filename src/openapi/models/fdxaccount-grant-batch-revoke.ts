@@ -18,7 +18,7 @@
 export interface FDXAccountGrantBatchRevoke {
   confirmation: FDXAccountGrantBatchRevokeConfirmationEnum;
   declaredCount: number;
-  grantIds: Array<string | null>;
+  grantIds: Array<string>;
 }
 
 export const FDXAccountGrantBatchRevokeConfirmationEnum = {

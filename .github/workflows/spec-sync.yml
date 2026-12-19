@@ -109,7 +109,7 @@ jobs:
         run: scripts/pull_spec.sh "$SOURCE_SHA"
       - name: Regenerate
         if: steps.gate.outputs.changed == 'true'
-        run: scripts/generate-openapi.sh
+        run: scripts/generate.sh
       - name: Detect changes
         if: steps.gate.outputs.changed == 'true'
         id: diff

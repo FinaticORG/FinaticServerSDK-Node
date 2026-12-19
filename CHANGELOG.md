@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **spec:** the generated layer now follows the same rule as every other Finatic SDK: `scripts/curate_spec.py` keeps only operations whose `x-sdk-audiences` contains `sdk`, prunes components to what those operations reference, then `scripts/generate.sh` generates `src/openapi` from `spec/curated/server.json`. The hand-kept operation allowlist (`openapi-operations.txt`) and legacy models are gone; no public wrapper method changes. The generated layer no longer contains the owner-portal and portal clients or any credential-accepting model (`BrokerConnectionRequest`, hosted-MT credentials and connect offer, and similar); none were exported from the package entry point.
 - Iterator errors read `Listing <resource> failed: <code>: <message>` again, as before 1.4.0; the error is still a `FinaticApiError` with `code`, `field` and `traceId`.
 - Error `field` is now also read from `error.details.errors[0].loc` (validation errors), so order validation failures point at the offending field.
 

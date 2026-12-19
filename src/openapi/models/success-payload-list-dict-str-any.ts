@@ -12,7 +12,11 @@
  * Do not edit the class manually.
  */
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXV1Account } from './fdxv1-account';
+
 export interface SuccessPayloadListDictStrAny {
-  data?: Array<{ [key: string]: any } | null> | null;
+  data?: Array<FDXV1Account> | null;
   meta?: { [key: string]: any } | null;
 }
