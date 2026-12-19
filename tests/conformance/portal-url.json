@@ -214,6 +214,22 @@
       }
     },
     {
+      "name": "stage keeps exactly what the caller asked for, even all three",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "stage": [
+          "production",
+          "beta",
+          "alpha"
+        ]
+      },
+      "expect": {
+        "params": {
+          "stage": "production,beta,alpha"
+        }
+      }
+    },
+    {
       "name": "email and mode",
       "base_url": "https://connect.finatic.dev/portal?session=abc123",
       "options": {
