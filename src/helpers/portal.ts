@@ -87,7 +87,7 @@ export function appendKindToURL(baseUrl: string, kind?: 'broker' | 'exchange'): 
 function normalizeFilterValues(values?: string[]): string[] {
   const seen = new Set<string>();
   for (const value of values ?? []) {
-    const normalized = String(value).trim().toLowerCase();
+    const normalized = String(value).trim();
     if (normalized) seen.add(normalized);
   }
   return [...seen];
@@ -207,7 +207,7 @@ export function buildPortalUrl(
   if (kind) {
     portalUrl = appendKindToURL(portalUrl, kind);
   }
-  portalUrl = appendAssetTypesToURL(portalUrl, [...(asset_types ?? []), ...(asset_classes ?? [])]);
+  portalUrl = appendAssetTypesToURL(portalUrl, [...(asset_classes ?? []), ...(asset_types ?? [])]);
   portalUrl = appendCapabilitiesToURL(portalUrl, capabilities);
   if (stage && stage.length > 0) {
     portalUrl = appendStageToURL(portalUrl, stage);

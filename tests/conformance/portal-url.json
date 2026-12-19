@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "description": "Portal (Finatic Connect) URL building. options use snake_case keys; each SDK maps them to its own option names. Compare DECODED query parameters (order and percent-encoding style are not part of the contract). brokers and themeObject are base64(JSON). params: exact decoded value; absent: parameter must not be present; preserved: parameters from base_url that must survive.",
+  "cases": [
+    {
+      "name": "no options keeps the base url",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {},
+      "expect": {
+        "params": {},
+        "absent": [
+          "theme",
+          "brokers",
+          "type",
+          "asset_classes",
+          "functional_capabilities",
+          "stage",
+          "email",
+          "mode"
+        ],
+        "preserved": {
+          "session": "abc123"
+        }
+      }
+    },
+    {
+      "name": "preset theme",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "theme": "dark"
+      },
+      "expect": {
+        "params": {
+          "theme": "dark"
+        },
+        "absent": [
+          "themeObject"
+        ],
+        "preserved": {
+          "session": "abc123"
+        }
+      }
+    },
+    {
+      "name": "custom theme is base64 json",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "custom_theme": {
+          "primary": "#112233"
+        }
+      },
+      "expect": {
+        "params": {
+          "theme": "custom"
+        },
+        "theme_object_json": {
+          "primary": "#112233"
+        }
+      }
+    },
+    {
+      "name": "custom theme wins over preset",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "theme": "dark",
+        "custom_theme": {
+          "primary": "#112233"
+        }
+      },
+      "expect": {
+        "params": {
+          "theme": "custom"
+        },
+        "theme_object_json": {
+          "primary": "#112233"
+        }
+      }
+    },
+    {
+      "name": "brokers are base64 json",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "brokers": [
+          "alpaca",
+          "IBKR"
+        ]
+      },
+      "expect": {
+        "params": {},
+        "brokers_json": [
+          "alpaca",
+          "IBKR"
+        ]
+      }
+    },
+    {
+      "name": "kind goes out as type",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "kind": "exchange"
+      },
+      "expect": {
+        "params": {
+          "type": "exchange"
+        }
+      }
+    },
+    {
+      "name": "asset_classes",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "asset_classes": [
+          "equity",
+          "crypto"
+        ]
+      },
+      "expect": {
+        "params": {
+          "asset_classes": "equity,crypto"
+        },
+        "absent": [
+          "asset_types",
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "name": "asset_types is an alias of asset_classes",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "asset_types": [
+          "equity",
+          "crypto"
+        ]
+      },
+      "expect": {
+        "params": {
+          "asset_classes": "equity,crypto"
+        },
+        "absent": [
+          "asset_types",
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "name": "asset_classes and asset_types merge, classes first, de-duplicated",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "asset_classes": [
+          "equity",
+          "crypto"
+        ],
+        "asset_types": [
+          "crypto",
+          "options"
+        ]
+      },
+      "expect": {
+        "params": {
+          "asset_classes": "equity,crypto,options"
+        }
+      }
+    },
+    {
+      "name": "values are trimmed, blanks dropped, case kept",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "asset_classes": [
+          " equity ",
+          "",
+          "Crypto",
+          " "
+        ]
+      },
+      "expect": {
+        "params": {
+          "asset_classes": "equity,Crypto"
+        }
+      }
+    },
+    {
+      "name": "capabilities go out as functional_capabilities only",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "capabilities": [
+          "orders",
+          "read_only"
+        ]
+      },
+      "expect": {
+        "params": {
+          "functional_capabilities": "orders,read_only"
+        },
+        "absent": [
+          "capabilities",
+          "asset_classes"
+        ]
+      }
+    },
+    {
+      "name": "stage",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "stage": [
+          "production",
+          "beta"
+        ]
+      },
+      "expect": {
+        "params": {
+          "stage": "production,beta"
+        }
+      }
+    },
+    {
+      "name": "email and mode",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "email": "a+b@example.com",
+        "mode": "dark"
+      },
+      "expect": {
+        "params": {
+          "email": "a+b@example.com",
+          "mode": "dark"
+        }
+      }
+    },
+    {
+      "name": "empty lists add nothing",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "brokers": [],
+        "asset_classes": [],
+        "asset_types": [],
+        "capabilities": [],
+        "stage": []
+      },
+      "expect": {
+        "params": {},
+        "absent": [
+          "brokers",
+          "asset_classes",
+          "functional_capabilities",
+          "stage"
+        ]
+      }
+    },
+    {
+      "name": "existing query parameters are kept, same-named ones replaced",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123&mode=dark&keep=1",
+      "options": {
+        "kind": "broker",
+        "mode": "light"
+      },
+      "expect": {
+        "params": {
+          "type": "broker",
+          "mode": "light"
+        },
+        "preserved": {
+          "session": "abc123",
+          "keep": "1"
+        }
+      }
+    },
+    {
+      "name": "every option together",
+      "base_url": "https://connect.finatic.dev/portal?session=abc123",
+      "options": {
+        "theme": "light",
+        "brokers": [
+          "alpaca"
+        ],
+        "kind": "broker",
+        "asset_classes": [
+          "equity"
+        ],
+        "asset_types": [
+          "crypto"
+        ],
+        "capabilities": [
+          "orders"
+        ],
+        "stage": [
+          "production"
+        ],
+        "email": "u@example.com",
+        "mode": "light"
+      },
+      "expect": {
+        "params": {
+          "theme": "light",
+          "type": "broker",
+          "asset_classes": "equity,crypto",
+          "functional_capabilities": "orders",
+          "stage": "production",
+          "email": "u@example.com",
+          "mode": "light"
+        },
+        "brokers_json": [
+          "alpaca"
+        ],
+        "preserved": {
+          "session": "abc123"
+        }
+      }
+    }
+  ],
+  "invalid_base_urls": [
+    {
+      "name": "empty base url",
+      "base_url": ""
+    },
+    {
+      "name": "relative base url",
+      "base_url": "/portal?session=abc"
+    },
+    {
+      "name": "not a url",
+      "base_url": "not a url"
+    }
+  ]
+}

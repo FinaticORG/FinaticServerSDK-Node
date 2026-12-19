@@ -6,6 +6,8 @@
  * Envelope: `{ "error": {type, code, message, status, details, field?, fields?}, "trace_id": ... }`.
  */
 
+import { RETRYABLE_STATUS_CODES } from './retry';
+
 /** Stable, generic error category for category-based handling. */
 export type FinaticV1ErrorCategory =
   | 'AUTHENTICATION'
@@ -66,6 +68,11 @@ export class FinaticApiError extends Error {
     this.traceId = init.traceId ?? null;
     this.details = init.details ?? null;
     this.retryAfter = init.retryAfter ?? null;
+  }
+
+  /** True for the statuses the transport retries (429, 502, 503, 504): trying again later may succeed. */
+  get retryable(): boolean {
+    return this.status !== undefined && RETRYABLE_STATUS_CODES.has(this.status);
   }
 
   /** Build the error from a normalized v1 response error. */
