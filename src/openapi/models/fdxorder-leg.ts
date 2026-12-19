@@ -29,7 +29,7 @@ import type { Positionintent } from './positionintent';
 import type { Securityidtype } from './securityidtype';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Side3 } from './side3';
+import type { Side2 } from './side2';
 
 /**
  * FDX-style order leg schema for multi-leg orders.
@@ -65,7 +65,7 @@ export interface FDXOrderLeg {
    */
   securityId: string;
   securityIdType: Securityidtype;
-  side: Side3;
+  side: Side2;
   stopPrice?: number | null;
   strikePrice?: number | null;
   tickSize?: number | null;

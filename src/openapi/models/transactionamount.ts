@@ -13,6 +13,6 @@
  */
 
 /**
- * Transaction amount (positive for credits, negative for debits)
+ * Signed amount: negative for money leaving the account.
  */
 export interface Transactionamount {}

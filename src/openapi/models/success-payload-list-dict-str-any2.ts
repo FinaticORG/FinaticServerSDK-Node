@@ -14,9 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { FDXV1Balance } from './fdxv1-balance';
+import type { FDXV1Transaction } from './fdxv1-transaction';
 
 export interface SuccessPayloadListDictStrAny2 {
-  data?: Array<FDXV1Balance> | null;
+  data?: Array<FDXV1Transaction> | null;
   meta?: { [key: string]: any } | null;
 }

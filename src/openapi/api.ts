@@ -12,6 +12,12 @@
  * Do not edit the class manually.
  */
 
-export * from './api/owner-portal-api';
-export * from './api/portal-api';
+export * from './api/account-grants-api';
+export * from './api/accounts-api';
+export * from './api/company-api';
+export * from './api/integrations-api';
+export * from './api/realtime-api';
 export * from './api/session-api';
+export * from './api/sessions-api';
+export * from './api/user-lifecycle-api';
+export * from './api/webhooks-api';
