@@ -14,6 +14,7 @@ const FORBIDDEN = [
   'getAccounts(',
   'get_all_positions',
   'openPortal',
+  'finatic.v1.',
 ];
 
 describe('partner-facing README matches published v1', () => {
@@ -36,23 +37,24 @@ describe('partner-facing README matches published v1', () => {
     ).not.toThrow();
   });
 
-  it('documents getToken, getPortalUrl, and listAccounts', () => {
-    expect(readme).toContain('v1.getToken()');
-    expect(readme).toContain('v1.getPortalUrl');
-    expect(readme).toContain('v1.listAccounts');
+  it('documents getToken, getPortalUrl, listAccounts and the migration guide', () => {
+    expect(readme).toContain('finatic.getToken()');
+    expect(readme).toContain('finatic.getPortalUrl');
+    expect(readme).toContain('finatic.accountsApi.listAccounts');
     expect(readme).toContain(
       'https://github.com/FinaticORG/FinaticClientSDK/blob/develop/README.md'
     );
+    expect(readme).toContain('MIGRATION.md');
     expect(readme).toContain('https://finatic.dev/AGENTS.md');
     expect(readme).toContain('https://finatic.dev/openapi.json');
   });
 
   it('stops before account reads when the authenticated session fails', () => {
     const authenticatedStart = readme.indexOf(
-      'const authenticatedSession = await finatic.v1.startSession'
+      'const authenticatedSession = await finatic.startSession'
     );
     const authenticatedGuard = readme.indexOf('if (!authenticatedSession.authenticated)');
-    const accountRead = readme.indexOf('finatic.v1.listAccounts<AccountSummary[]>');
+    const accountRead = readme.indexOf('finatic.accountsApi.listAccounts()');
 
     expect(authenticatedStart).toBeGreaterThan(-1);
     expect(authenticatedGuard).toBeGreaterThan(authenticatedStart);

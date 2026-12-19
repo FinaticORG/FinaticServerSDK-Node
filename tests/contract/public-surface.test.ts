@@ -1,7 +1,7 @@
 /**
  * Contract tests for stable public exports.
  */
-import { FinaticServer, V1Wrapper } from '../../src/index';
+import { FinaticServer } from '../../src/index';
 import {
   FDXFutureInstrumentDetailsIdentityQualityEnum,
   FDXInstrumentDescriptorVersionEnum,
@@ -33,10 +33,6 @@ describe('public surface @finatic/server-node', () => {
     expect(typeof FinaticServer.init).toBe('function');
   });
 
-  it('exports V1Wrapper for account-first data access', () => {
-    expect(V1Wrapper).toBeDefined();
-  });
-
   it('keeps specific error codes open while categories remain closed', () => {
     const specificCode: FinaticV1ErrorCode = 'IDEMPOTENCY_KEY_REUSED';
     const category: FinaticV1ErrorCategory = 'CONFLICT';
@@ -48,27 +44,23 @@ describe('public surface @finatic/server-node', () => {
     expect(invalidCategory).toBe('IDEMPOTENCY_KEY_REUSED');
   });
 
-  it('exposes versioned v1 API including session and account data', () => {
+  it('exposes the session helpers and one generated reader per API tag', () => {
     const finatic = new FinaticServer('fntc_test_key');
 
-    expect(finatic.v1).toBeDefined();
-    expect(typeof finatic.v1.startSession).toBe('function');
-    expect(typeof finatic.v1.getPortalUrl).toBe('function');
-    expect(typeof finatic.v1.listAccounts).toBe('function');
-    expect(typeof finatic.v1.listBalances).toBe('function');
-    expect(typeof finatic.v1.listPositions).toBe('function');
-    expect(typeof finatic.v1.listAccountGrants).toBe('function');
-    expect(typeof (finatic as unknown as Record<string, unknown>)['startSession']).toBe(
-      'undefined'
-    );
+    expect(typeof finatic.startSession).toBe('function');
+    expect(typeof finatic.getPortalUrl).toBe('function');
+    expect(typeof finatic.accountsApi.listAccounts).toBe('function');
+    expect(typeof finatic.accountsApi.listBalances).toBe('function');
+    expect(typeof finatic.accountsApi.listPositions).toBe('function');
+    expect(typeof finatic.accountGrantsApi.listAccountGrants).toBe('function');
+    expect((finatic as unknown as Record<string, unknown>)['v1']).toBeUndefined();
   });
 
   it('does not expose legacy broker connection methods on the root client', () => {
     const finatic = new FinaticServer('fntc_test_key') as unknown as Record<string, unknown>;
     expect(finatic['getBrokerConnections']).toBeUndefined();
     expect(finatic['getAllOrders']).toBeUndefined();
-    expect(finatic['getSessionId']).toBeUndefined();
-    expect(finatic['isAuthed']).toBeUndefined();
+    expect(finatic['brokersApi']).toBeUndefined();
   });
 
   it('exports the stable exact-instrument contract without beta clients', () => {

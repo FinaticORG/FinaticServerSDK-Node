@@ -23,29 +23,26 @@ console.log(finatic.environment()); // 'live' or 'sandbox', as detected
 ## Quick start
 
 ```ts
-import { FinaticServer } from '@finatic/server-node';
+import { FinaticServer, successData } from '@finatic/server-node';
 
 const finatic = new FinaticServer(process.env['FINATIC_API_KEY']!, {
   apiEnvironment: 'sandbox',
 });
 
 // Client iframe: 90-second token. Never send the API key to the browser.
-const oneTimeToken = await finatic.v1.getToken();
+const oneTimeToken = await finatic.getToken();
 
 // Redirect flow: start a session first (getPortalUrl requires it).
-const redirectSession = await finatic.v1.startSession();
+const redirectSession = await finatic.startSession();
 if (!redirectSession.session_id) {
-  const message =
-    'error' in redirectSession && redirectSession.error
-      ? redirectSession.error
-      : 'Session start failed';
+  const message = redirectSession.error ? redirectSession.error : 'Session start failed';
   throw new Error(message);
 }
-const portalUrl = await finatic.v1.getPortalUrl({ mode: 'dark' });
+const portalUrl = await finatic.getPortalUrl({ mode: 'dark' });
 
 // After account.grant.created, start a session for that portal user, then read.
 const portalUserId = 'user-from-connect-onSuccess';
-const authenticatedSession = await finatic.v1.startSession({ userId: portalUserId });
+const authenticatedSession = await finatic.startSession({ userId: portalUserId });
 if (!authenticatedSession.authenticated) {
   const message = authenticatedSession.error
     ? authenticatedSession.error
@@ -53,21 +50,38 @@ if (!authenticatedSession.authenticated) {
   throw new Error(message);
 }
 
-interface AccountSummary {
-  accountId: string;
-}
-
-const accounts = await finatic.v1.listAccounts<AccountSummary[]>({
-  includeSyncStatus: true,
-});
-const accountId = accounts.data?.[0]?.accountId;
+const accounts = successData(await finatic.accountsApi.listAccounts()) ?? [];
+const accountId = accounts[0]?.['accountId'] as string | undefined;
 if (!accountId) {
-  throw new Error(accounts.errors[0]?.message ?? 'No granted accounts yet');
+  throw new Error('No granted accounts yet');
 }
-const orders = await finatic.v1.listOrders({ accountId });
+const orders = successData(await finatic.accountsApi.listOrders({ accountId }));
 ```
 
-Server `v1` data methods return `{ traceId, data, warnings, errors }`. Check `errors` before using `data`.
+Runnable, compile-checked versions: [`examples/quickstart.ts`](examples/quickstart.ts) and
+[`examples/webhook-handler.ts`](examples/webhook-handler.ts).
+
+### How the client is built
+
+Every API operation is the **generated client** (from `spec/curated/server.json`), exposed as one
+reader per API tag on `FinaticServer`: `accountsApi`, `accountGrantsApi`, `sessionApi`,
+`sessionsApi`, `webhooksApi`, `userLifecycleApi`, `integrationsApi`, `realtimeApi`. Method names and
+parameters are the generated ones (`accountsApi.listOrders({ accountId, limit, pageToken })`), so
+the full surface, analytics (`getBehaviorAnalytics`, `getRiskAdjustedAnalytics`,
+`getConcentrationAnalytics`), holdings (`listAccountHoldings`, `listAccountHoldingsChanges`) and
+everything the spec adds later, is available and typed the moment the spec is regenerated.
+
+All readers share one transport that sends the company API key, the session id once a session has
+started, `X-Finatic-SDK`, `X-Finatic-Environment` and a request id, retries as described below, and
+turns every non-2xx answer into a `FinaticApiError`. A call resolves to the axios response whose
+`data` is the response envelope (`{ success: { data, meta }, error, trace_id, warning }`);
+`successData(response)` unwraps `success.data` (and throws on an error envelope),
+`successMeta(response)` returns the paging metadata.
+
+The hand-written layer on top is deliberately thin: session start (`getToken`, `startSession`,
+`getSessionUser`), `getPortalUrl`, order commands (`createAccountOrder`, `modifyAccountOrder`,
+`cancelAccountOrder`), `getAccountRiskStatus`, pagination (`paginate`, `iterate*`), `realtime()`,
+and webhook verification. Upgrading from 1.x? See [MIGRATION.md](MIGRATION.md).
 
 ### SDK identification
 
@@ -92,22 +106,29 @@ then `live`. The resolved value is sent as `X-Finatic-Environment`.
 
 ## Errors and retries
 
-Failed calls come back in `errors` on the v1 response; helpers that throw (pagination, realtime)
-throw `FinaticApiError`. Both carry `status`, `code`, `message`, `field` (the request field the
-error points at, or `null`), `traceId` and `details`.
+Every failed call rejects with `FinaticApiError`, whether it comes from a generated reader, a
+helper, pagination or the realtime ticket route. It carries `status`, `code`, `category`,
+`message`, `field` (the request field the error points at, or `null`), `traceId`, `details` and
+`retryAfter` (seconds, from `Retry-After`, or `null`). Network failures after the retry budget
+reject with the underlying axios error.
 
 ```ts
 import { FinaticApiError } from '@finatic/server-node';
 
-const result = await finatic.v1.getAccount('acct_123');
-const failure = result.errors[0];
-if (failure) {
-  console.log(failure.status, failure.code, failure.field, failure.traceId);
-  const error = FinaticApiError.fromV1Error(failure, result.traceId); // when you prefer to throw
+try {
+  await finatic.accountsApi.getAccount({ accountId: 'acct_123' });
+} catch (error) {
+  if (error instanceof FinaticApiError) {
+    console.log(error.status, error.code, error.category, error.field, error.traceId);
+  }
+  throw error;
 }
 ```
 
-Each normalized v1 error exposes two identifiers:
+`getAccountRiskStatus` additionally throws `FeatureNotSupportedError` when the integration does not
+provide risk status (API answer `422 FEATURE_NOT_SUPPORTED`).
+
+Each error exposes two identifiers:
 
 - `category` is one of the stable generic categories, such as `CONFLICT`, `VALIDATION`, or
   `RATE_LIMITED`. Branch on this field for broad handling and retry policy.
@@ -125,7 +146,7 @@ When an API response has no usable `code`, the SDK falls back to the derived `ca
 Idempotent requests are retried on HTTP 429, 502, 503 and 504 and on network errors or timeouts:
 GET requests, and writes that carry an `Idempotency-Key` (the order commands require one). Writes
 without an idempotency key are never retried. Backoff is exponential with full jitter (0.5s base,
-8s cap); a `Retry-After` header is honored, and a `Retry-After` longer than 60s returns the error
+8s cap); a `Retry-After` header is honored, and a `Retry-After` longer than 60s rejects with the error
 instead of waiting. Set `maxRetries` (default 3, env `FINATIC_MAX_RETRIES`) in the SDK config; `0`
 turns retries off.
 
@@ -144,10 +165,10 @@ retry a command yourself; `newIdempotencyKey()` generates one.
 import { newIdempotencyKey } from '@finatic/server-node';
 
 const idempotencyKey = newIdempotencyKey();
-const placed = await finatic.v1.createAccountOrder({
+const placed = await finatic.createAccountOrder({
   accountId,
   idempotencyKey,
-  // Shape depends on the account: GET /api/v1/accounts/{id}/order-schema
+  // Shape depends on the account: GET /api/v1/accounts/{id}/order-schemas (accountsApi.getOrderSchemas)
   body: {
     order: {
       symbol: 'AAPL',
@@ -159,28 +180,29 @@ const placed = await finatic.v1.createAccountOrder({
     },
   },
 });
-await finatic.v1.cancelAccountOrder({ accountId, orderId, idempotencyKey: newIdempotencyKey() });
+await finatic.cancelAccountOrder({ accountId, orderId, idempotencyKey: newIdempotencyKey() });
 ```
 
 ## Paginate
 
-Account list endpoints page with `meta.has_more` and `meta.next_page_token` (pass it back as
+List endpoints page with `meta.has_more` and `meta.next_page_token` (pass it back as
 `pageToken`). The iterators follow pages for you and throw if a page returns an API error:
 
 ```ts
-for await (const order of finatic.v1.iterateOrders({ accountId, limit: 200 })) {
+for await (const order of finatic.iterateOrders({ accountId, limit: 200 })) {
   console.log(order.orderId);
 }
-// Also: iteratePositions, iterateBalances, iterateTransactions, iterateAccountResource(resource, ...)
+// Also: iteratePositions, iterateBalances, iterateTransactions, iterateAccountFills,
+// iterateAccountResource(resource, ...)
 // Order fills are offset-paged; iterateOrderFills follows meta.next_offset.
-for await (const fill of finatic.v1.iterateOrderFills({ accountId, orderId })) {
+for await (const fill of finatic.iterateOrderFills({ accountId, orderId })) {
   console.log(fill);
 }
 ```
 
 ### Generic `paginate`
 
-`paginate(fetchPage)` turns any paged list call into a lazy async iterator. `fetchPage` receives
+`paginate(fetchPage)` turns any generated paged list call (it accepts the axios response or the envelope) into a lazy async iterator. `fetchPage` receives
 `{ pageToken?, offset? }`; use `{ mode: 'offset' }` for offset-paged endpoints. An API error on any
 page throws `FinaticApiError`.
 
@@ -188,7 +210,7 @@ page throws `FinaticApiError`.
 import { paginate } from '@finatic/server-node';
 
 for await (const position of paginate((cursor) =>
-  finatic.v1.listPositions({ accountId, ...cursor })
+  finatic.accountsApi.listPositions({ accountId, ...cursor })
 )) {
   console.log(position);
 }
@@ -209,8 +231,8 @@ yet; keep webhooks for durable delivery and REST for the first load. It needs a 
 constructor from the `ws` package. A fresh one-time ticket is fetched on every (re)connect.
 
 ```ts
-await finatic.v1.startSession({ userId });
-const realtime = finatic.v1.realtime(); // or realtime({ WebSocket: (await import('ws')).WebSocket })
+await finatic.startSession({ userId });
+const realtime = finatic.realtime(); // or realtime({ WebSocket: (await import('ws')).WebSocket })
 realtime.onError((error) => console.error(error.code, error.message));
 realtime.onResumeGap(() => {
   // Missed events could not be replayed: reload accounts, positions and orders over REST.
@@ -235,14 +257,14 @@ remain distinct from product-root-only identities, and the SDK does not infer mi
 expiry, venue, provenance, or identity-quality fields.
 
 ```ts
-const orders = await finatic.v1.listOrders({ accountId: 'acct_123' });
-const instrument = orders.data?.[0]?.legs?.[0]?.instrument;
+const orders = successData(await finatic.accountsApi.listOrders({ accountId: 'acct_123' }));
+const instrument = (orders?.[0] as FDXBrokerOrder | undefined)?.legs?.[0]?.instrument;
 
 if (instrument?.future?.identityQuality === 'EXACT') {
   console.log(instrument.future.contractCode); // e.g. MGCZ6
 }
 
-await finatic.v1.createAccountOrder({
+await finatic.createAccountOrder({
   accountId: 'acct_123',
   idempotencyKey: crypto.randomUUID(),
   body: {
@@ -266,18 +288,18 @@ Exports: `OrderAssetType`, `ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `toO
 ## Event Contracts (prediction markets)
 
 The package root exports `FDXAssetType` (including `EVENT_CONTRACT`), `AccountOrderSchemaResponse`
-and `EventContractCapabilityResponse`. `getAccountOrderSchema()` returns the capability axes
+and `EventContractCapabilityResponse`. `accountsApi.getOrderSchemas()` returns the capability axes
 separately: provider offering, implementation evidence, public enablement, account entitlement and
 closing-only state. One does not imply another.
 
 ```ts
 import { FDXAssetType } from '@finatic/server-node';
 
-const schema = await finatic.v1.getAccountOrderSchema({ accountId, action: 'place' });
-const ec = schema.data?.eventContract;
+const schema = successData(await finatic.accountsApi.getOrderSchemas({ accountId, action: 'place' }));
+const ec = schema?.eventContract;
 
 if (ec?.publicEnabled && ec.accountEntitled === true && ec.closingOnly === false) {
-  await finatic.v1.createAccountOrder({
+  await finatic.createAccountOrder({
     accountId,
     idempotencyKey: crypto.randomUUID(),
     body: {
@@ -303,8 +325,8 @@ buy-to-open and sell-to-close plus cancel. Modify is not supported: cancel and p
 
 ## Embed Connect
 
-1. `v1.getToken()` → pass the token to `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).
-2. Or `v1.startSession()` then `v1.getPortalUrl(...)` → redirect. Treat the full URL as secret.
+1. `finatic.getToken()` → pass the token to `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).
+2. Or `finatic.startSession()` then `finatic.getPortalUrl(...)` → redirect. Treat the full URL as secret.
 
 Wait for webhook `account.grant.created` before treating access as durable.
 
@@ -492,7 +514,9 @@ const subscription: FDXWebhookSubscriptionCreate = {
   url: 'https://example.com/webhooks',
   eventTypes: [WebhookEvent.AccountOrdersUpdated, WebhookEvent.AccountTransactionsUpdated],
 };
-await finatic.v1.createWebhookSubscription(subscription);
+await finatic.webhooksApi.createWebhookSubscription({
+  fDXWebhookSubscriptionCreate: subscription,
+});
 
 // Verify the delivery with verifyWebhook (see "Verifying webhook deliveries"), then decode it.
 const verified = verifyWebhook(rawBody, headers, process.env.FINATIC_WEBHOOK_SECRET!);
@@ -512,7 +536,7 @@ fetch result URLs, or decode legacy per-resource events. Counts are non-negative
 still validated.
 OpenAPI defaults are applied when version fields are omitted. The raw `FDXWebhookPayload`,
 `FDXSyncSummaryData`, result/count types, and create/update subscription types are also exported.
-Existing FDX v1 methods and event names remain unchanged.
+Existing FDX v1 event names remain unchanged.
 
 ### Verifying webhook deliveries
 

@@ -6,7 +6,7 @@ Codebase-specific deep dives for Node server SDK behavior.
 
 - API-key based server initialization/session management.
 - One-time token generation for client-side handoffs.
-- Typed server-side methods for broker-domain resources.
+- The generated, typed client for every public API operation, plus a thin helper layer.
 
 ## Runtime entrypoints
 
@@ -21,3 +21,4 @@ Codebase-specific deep dives for Node server SDK behavior.
 ## Deep Dive
 
 - [Architecture and runtime](architecture-and-runtime.md)
+- [Migrating from 1.x](../MIGRATION.md)

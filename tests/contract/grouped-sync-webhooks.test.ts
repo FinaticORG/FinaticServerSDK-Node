@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { clientFor, ok } from '../helpers/fake-http';
 import {
   FinaticServer,
   decodeGroupedSyncWebhook,
@@ -60,35 +60,29 @@ describe('account-first grouped sync webhooks', () => {
     [CreateEvent.AccountOrdersUpdated, UpdateEvent.AccountOrdersUpdated],
     [CreateEvent.AccountTransactionsUpdated, UpdateEvent.AccountTransactionsUpdated],
   ])(
-    'subscribes and updates %s through the public v1 wrapper',
+    'subscribes and updates %s through the generated webhooks client',
     async (createEvent, updateEvent) => {
-      const request = jest.spyOn(axios.Axios.prototype, 'request').mockResolvedValue({
-        data: { trace_id: 'trace_123', success: { data: { id: 'sub_123' } } },
-      });
-      const sdk = new FinaticServer('fntc_test_key', { apiEnvironment: 'sandbox' });
+      const { finatic: sdk, requests } = clientFor([{ data: ok({ id: 'sub_123' }) }, { data: ok({ id: 'sub_123' }) }]);
       const create: FDXWebhookSubscriptionCreate = {
         url: 'https://example.com/webhooks',
         eventTypes: [createEvent],
       };
       const update: FDXWebhookSubscriptionUpdate = { eventTypes: [updateEvent] };
-      await sdk.v1.createWebhookSubscription(create);
-      await sdk.v1.updateWebhookSubscription('sub_123', update);
-      expect(request).toHaveBeenNthCalledWith(
-        1,
-        expect.objectContaining({
-          method: 'POST',
-          url: '/api/v1/webhooks/subscriptions',
-          data: create,
-        })
-      );
-      expect(request).toHaveBeenNthCalledWith(
-        2,
-        expect.objectContaining({
-          method: 'PATCH',
-          url: '/api/v1/webhooks/subscriptions/sub_123',
-          data: update,
-        })
-      );
+      await sdk.webhooksApi.createWebhookSubscription({ fDXWebhookSubscriptionCreate: create });
+      await sdk.webhooksApi.updateWebhookSubscription({
+        subscriptionId: 'sub_123',
+        fDXWebhookSubscriptionUpdate: update,
+      });
+      expect(requests[0]).toMatchObject({
+        method: 'POST',
+        path: '/api/v1/webhooks/subscriptions',
+        body: create,
+      });
+      expect(requests[1]).toMatchObject({
+        method: 'PATCH',
+        path: '/api/v1/webhooks/subscriptions/sub_123',
+        body: update,
+      });
     }
   );
 

@@ -1,29 +1,83 @@
 /**
  * Main SDK entry point.
  *
- * Hand-authored exports compose ``src/openapi/`` (OpenAPI Generator output) with wrappers and utilities.
+ * Hand-authored exports compose ``src/openapi/`` (OpenAPI Generator output) with the helper layer in ``src/helpers/``.
  *
  * Regenerate: ``make openapi-generate`` from the Finatic workspace root, then run ``npm run quality:check`` here.
  */
 
-// Re-export SDK wrappers and utilities
-export * from './wrappers';
-export * from './utils';
-export * from './config';
-export { FinaticApiError, extractErrorField } from './errors';
-export { paginate } from './pagination';
-export type { PageCursor, PaginateOptions } from './pagination';
-export { newIdempotencyKey } from './idempotency';
-export * from './realtime';
-
+// Hand-written entry point and helper layer (src/helpers/*), composed over the generated client.
 export { FinaticServer } from './FinaticServer';
 export type {
-  FinaticV1Response,
-  FinaticV1Error,
-  FinaticV1ErrorCategory,
-  FinaticV1ErrorCode,
-} from './wrappers/v1';
-export type { OrderAssetType } from './wrappers/v1';
+  AccountFillsIterateParams,
+  AccountIterateParams,
+  AccountOrderCommandParams,
+  AccountOrderFillsIterateParams,
+  CreateAccountOrderCommandParams,
+  FinaticServerInternals,
+} from './FinaticServer';
+export * from './utils';
+export * from './config';
+export {
+  FeatureNotSupportedError,
+  FinaticApiError,
+  extractErrorField,
+  errorFromResponse,
+  normalizeError,
+  normalizeErrors,
+} from './helpers/errors';
+export type { FinaticV1Error, FinaticV1ErrorCategory, FinaticV1ErrorCode } from './helpers/errors';
+export {
+  envelopeError,
+  envelopeTraceId,
+  envelopeWarnings,
+  readEnvelope,
+  successData,
+  successMeta,
+} from './helpers/envelope';
+export type {
+  ApiEnvelope,
+  EnvelopeData,
+  EnvelopeInput,
+  FinaticV1PageMeta,
+} from './helpers/envelope';
+export { paginate } from './helpers/pagination';
+export type { PageCursor, PaginateOptions } from './helpers/pagination';
+export { newIdempotencyKey } from './helpers/idempotency';
+export {
+  appendAssetTypesToURL,
+  appendBrokerFilterToURL,
+  appendCapabilitiesToURL,
+  appendKindToURL,
+  appendStageToURL,
+  appendThemeToURL,
+  buildPortalUrl,
+} from './helpers/portal';
+export type { PortalUrlParams } from './helpers/portal';
+export {
+  DEFAULT_MAX_RETRIES,
+  DEFAULT_RETRY_OPTIONS,
+  backoffDelay,
+  isRetryableRequest,
+  parseRetryAfter,
+  retryDelay,
+} from './helpers/retry';
+export type { RetryOptions } from './helpers/retry';
+export { createTransport } from './helpers/transport';
+export type { TransportOptions } from './helpers/transport';
+export type { SessionStartResult, SessionStartStatus } from './helpers/session';
+export type {
+  AccountOrderCommandBody,
+  AccountOrderCommandRequest,
+  AccountOrderPayload,
+  FDXBrokerOrder,
+  FDXBrokerOrderCommandResult,
+  FDXOrderLeg,
+  FDXOrderPositionIntent,
+  LegacyAccountOrderCommandBody,
+  OrderAssetType,
+} from './helpers/orders';
+export * from './realtime';
 
 // Event Contract public contract (Finatic main@9ebd10b3, artifact SHA-256 c788d749…; FinaticServerSDK-Node#225).
 export { AccountOrderSchemaResponseActionEnum } from './openapi/models/account-order-schema-response';
@@ -38,7 +92,7 @@ export {
   normalizeOrderAssetTypeBody,
   prepareEventContractOrderBody,
   toOrderAssetTypeWire,
-} from './wrappers/v1';
+} from './helpers/orders';
 
 export type { FDXBrokerOrderEvent } from './openapi/models/fdxbroker-order-event';
 export type { FDXBrokerOrderFill } from './openapi/models/fdxbroker-order-fill';
