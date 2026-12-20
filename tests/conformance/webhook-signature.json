@@ -1,0 +1,481 @@
+{
+  "_note": "Produced by FinaticBackground scripts/gen_webhook_signature_fixtures.py using the sender's own signing code (src/outbound/webhooks/outbound_service.py). Do not hand-edit: bodies and signatures must stay byte-exact. Identical in all 7 server SDKs.",
+  "generator": "FinaticBackground scripts/gen_webhook_signature_fixtures.py",
+  "schema": "webhook-signature-fixtures.v2",
+  "secret": "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7",
+  "secondarySecret": "a9e4d1c07b3f58e2c6d0f1a4b8e7c3d29f5a6b0c4e8d1f7a3b2c9e5d0f6a1b84",
+  "wrongSecret": "00000000000000000000000000000000000000000000000000000000000000ff",
+  "defaultToleranceSeconds": 300,
+  "fixtures": [
+    {
+      "name": "position_updated",
+      "body": "{\"accountId\": \"acct_7c1d2e3f\", \"companyAccountId\": \"9b2d1c4e-7f60-4a1b-8c3d-2e5f6a7b8c9d\", \"createdAt\": \"2026-12-12T15:04:05.123456Z\", \"data\": {\"note\": \"caf\\u00e9 \\u2013 \\u00fcber\", \"quantity\": \"10\", \"symbol\": \"AAPL\"}, \"environment\": \"live\", \"eventId\": \"evt_0f8e2b1c-4a5d-4c3b-9e7f-1a2b3c4d5e6f\", \"eventType\": \"account.position.updated\", \"grantId\": \"grant_4a5b6c7d\", \"resource\": {\"accountId\": \"acct_7c1d2e3f\", \"grantId\": \"grant_4a5b6c7d\", \"resourceId\": \"pos_123\", \"resourceType\": \"positions\"}, \"schemaVersion\": \"v1\"}",
+      "headers": {
+        "Content-Type": "application/json",
+        "User-Agent": "Finatic-Webhooks/3.0",
+        "Finatic-Event-Id": "evt_0f8e2b1c-4a5d-4c3b-9e7f-1a2b3c4d5e6f",
+        "Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Event": "account.position.updated",
+        "X-Finatic-Event-Id": "evt_0f8e2b1c-4a5d-4c3b-9e7f-1a2b3c4d5e6f",
+        "X-Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Delivery": "live",
+        "Finatic-Signature": "sha256=9f0eb5442d4a5e5889ab05a55d760191811a7af502057fa8d0c93a6f53c3b0da",
+        "X-Finatic-Signature": "sha256=9f0eb5442d4a5e5889ab05a55d760191811a7af502057fa8d0c93a6f53c3b0da",
+        "Finatic-Signature-Timestamp": "1797701400",
+        "X-Finatic-Signature-Timestamp": "1797701400",
+        "Finatic-Signature-V2": "v2=d791891baca1a112ce0531f9d696d54f61a01b51f680940ae2c15ddc1894ba81",
+        "X-Finatic-Signature-V2": "v2=d791891baca1a112ce0531f9d696d54f61a01b51f680940ae2c15ddc1894ba81"
+      },
+      "createdAt": "2026-12-12T15:04:05.123456Z",
+      "sentAt": 1797701400
+    },
+    {
+      "name": "order_created_sandbox",
+      "body": "{\"accountId\": \"acct_7c1d2e3f\", \"companyAccountId\": \"9b2d1c4e-7f60-4a1b-8c3d-2e5f6a7b8c9d\", \"createdAt\": \"2026-12-12T15:04:05.123456Z\", \"data\": {\"quantity\": \"3\", \"side\": \"buy\", \"status\": \"open\", \"symbol\": \"MSFT\"}, \"environment\": \"sandbox\", \"eventId\": \"evt_5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f\", \"eventType\": \"order.created\", \"grantId\": \"grant_4a5b6c7d\", \"resource\": {\"accountId\": \"acct_7c1d2e3f\", \"grantId\": \"grant_4a5b6c7d\", \"resourceId\": \"ord_9001\", \"resourceType\": \"orders\"}, \"schemaVersion\": \"v1\"}",
+      "headers": {
+        "Content-Type": "application/json",
+        "User-Agent": "Finatic-Webhooks/3.0",
+        "Finatic-Event-Id": "evt_5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+        "Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Event": "order.created",
+        "X-Finatic-Event-Id": "evt_5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+        "X-Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Delivery": "live",
+        "Finatic-Signature": "sha256=6a2f3d8148d2328463a2f69c802ac93f76bb810c295b64394191e46ce438bbe7",
+        "X-Finatic-Signature": "sha256=6a2f3d8148d2328463a2f69c802ac93f76bb810c295b64394191e46ce438bbe7",
+        "Finatic-Signature-Timestamp": "1797701400",
+        "X-Finatic-Signature-Timestamp": "1797701400",
+        "Finatic-Signature-V2": "v2=66061598c634e5fd49d5275d81780e96fe61f0589d4c69cacdc4ba94ea6a008b",
+        "X-Finatic-Signature-V2": "v2=66061598c634e5fd49d5275d81780e96fe61f0589d4c69cacdc4ba94ea6a008b"
+      },
+      "createdAt": "2026-12-12T15:04:05.123456Z",
+      "sentAt": 1797701400
+    },
+    {
+      "name": "sync_succeeded_rotation_overlap",
+      "body": "{\"accountId\": \"acct_7c1d2e3f\", \"companyAccountId\": \"9b2d1c4e-7f60-4a1b-8c3d-2e5f6a7b8c9d\", \"createdAt\": \"2026-12-12T15:04:05.123456Z\", \"data\": {\"counts\": {\"orders\": 2, \"positions\": 1}}, \"environment\": \"live\", \"eventId\": \"evt_7a8b9c0d-2e3f-4a5b-8c6d-7e8f9a0b1c2d\", \"eventType\": \"account.sync.succeeded\", \"grantId\": \"grant_4a5b6c7d\", \"resource\": {\"accountId\": \"acct_7c1d2e3f\", \"grantId\": \"grant_4a5b6c7d\", \"resourceId\": \"acct_7c1d2e3f\", \"resourceType\": \"account\"}, \"schemaVersion\": \"v1\"}",
+      "headers": {
+        "Content-Type": "application/json",
+        "User-Agent": "Finatic-Webhooks/3.0",
+        "Finatic-Event-Id": "evt_7a8b9c0d-2e3f-4a5b-8c6d-7e8f9a0b1c2d",
+        "Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Event": "account.sync.succeeded",
+        "X-Finatic-Event-Id": "evt_7a8b9c0d-2e3f-4a5b-8c6d-7e8f9a0b1c2d",
+        "X-Finatic-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Delivery": "live",
+        "Finatic-Signature": "sha256=391c213f37b2faabbc861c4f2d423a9a0a878196895174303eb3df6a9c2cc5ca,sha256=e6f8dd75af2292d3564023ffcedc3a3aa0381490b165db509a504f5b30eda9e5",
+        "X-Finatic-Signature": "sha256=391c213f37b2faabbc861c4f2d423a9a0a878196895174303eb3df6a9c2cc5ca,sha256=e6f8dd75af2292d3564023ffcedc3a3aa0381490b165db509a504f5b30eda9e5",
+        "Finatic-Signature-Timestamp": "1797701400",
+        "X-Finatic-Signature-Timestamp": "1797701400",
+        "Finatic-Signature-V2": "v2=e11d12d7e43e000803b2d409aca58ae595e6de5b902d4d13a3b68500e5f8500f,v2=60b350a42a26caeb64bfc52a8c6f8983e20a27fb33078e1c14ed1bb17c58dfde",
+        "X-Finatic-Signature-V2": "v2=e11d12d7e43e000803b2d409aca58ae595e6de5b902d4d13a3b68500e5f8500f,v2=60b350a42a26caeb64bfc52a8c6f8983e20a27fb33078e1c14ed1bb17c58dfde"
+      },
+      "createdAt": "2026-12-12T15:04:05.123456Z",
+      "sentAt": 1797701400
+    }
+  ],
+  "cases": [
+    {
+      "name": "v2_valid_at_send_time",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "v2_late_delivery_event_is_a_week_old",
+      "fixture": "order_created_sandbox",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701410,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "v2_exactly_at_tolerance_boundary",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701700,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "v2_exactly_at_negative_tolerance_boundary",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701100,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "v2_one_second_past_tolerance",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701701,
+      "tolerance": 300,
+      "expect": "timestamp_outside_tolerance"
+    },
+    {
+      "name": "v2_send_time_in_the_future",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701099,
+      "tolerance": 300,
+      "expect": "timestamp_outside_tolerance"
+    },
+    {
+      "name": "v2_tolerance_zero_skips_freshness",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797801400,
+      "tolerance": 0,
+      "expect": "ok"
+    },
+    {
+      "name": "v2_custom_tolerance_accepts",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797704400,
+      "tolerance": 3600,
+      "expect": "ok"
+    },
+    {
+      "name": "v2_wrong_secret",
+      "fixture": "position_updated",
+      "secrets": [
+        "00000000000000000000000000000000000000000000000000000000000000ff"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "signature_mismatch"
+    },
+    {
+      "name": "v2_body_tampered",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "bodySuffix": " ",
+      "expect": "signature_mismatch"
+    },
+    {
+      "name": "v2_timestamp_header_tampered_without_resigning",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701401,
+      "tolerance": 300,
+      "setHeaders": {
+        "Finatic-Signature-Timestamp": "1797701401",
+        "X-Finatic-Signature-Timestamp": "1797701401"
+      },
+      "expect": "signature_mismatch"
+    },
+    {
+      "name": "rotation_overlap_new_secret_only",
+      "fixture": "sync_succeeded_rotation_overlap",
+      "secrets": [
+        "a9e4d1c07b3f58e2c6d0f1a4b8e7c3d29f5a6b0c4e8d1f7a3b2c9e5d0f6a1b84"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "rotation_overlap_old_secret_only",
+      "fixture": "sync_succeeded_rotation_overlap",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "rotation_overlap_unknown_secret_first",
+      "fixture": "sync_succeeded_rotation_overlap",
+      "secrets": [
+        "00000000000000000000000000000000000000000000000000000000000000ff",
+        "a9e4d1c07b3f58e2c6d0f1a4b8e7c3d29f5a6b0c4e8d1f7a3b2c9e5d0f6a1b84"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "rotation_overlap_both_secrets_supplied",
+      "fixture": "sync_succeeded_rotation_overlap",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7",
+        "a9e4d1c07b3f58e2c6d0f1a4b8e7c3d29f5a6b0c4e8d1f7a3b2c9e5d0f6a1b84"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "rotation_overlap_no_matching_secret",
+      "fixture": "sync_succeeded_rotation_overlap",
+      "secrets": [
+        "00000000000000000000000000000000000000000000000000000000000000ff"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "signature_mismatch"
+    },
+    {
+      "name": "single_signed_delivery_verifies_with_new_secret_in_list",
+      "fixture": "position_updated",
+      "secrets": [
+        "a9e4d1c07b3f58e2c6d0f1a4b8e7c3d29f5a6b0c4e8d1f7a3b2c9e5d0f6a1b84",
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "expect": "ok"
+    },
+    {
+      "name": "v2_x_prefixed_headers_only",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature",
+        "Finatic-Signature-Timestamp",
+        "Finatic-Signature-V2"
+      ],
+      "expect": "ok"
+    },
+    {
+      "name": "v2_header_names_are_case_insensitive_lower",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "headerNameCase": "lower",
+      "expect": "ok"
+    },
+    {
+      "name": "v2_header_names_are_case_insensitive_upper",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "headerNameCase": "upper",
+      "expect": "ok"
+    },
+    {
+      "name": "v1_only_delivery_has_no_freshness_check",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797801400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature-Timestamp",
+        "X-Finatic-Signature-Timestamp",
+        "Finatic-Signature-V2",
+        "X-Finatic-Signature-V2"
+      ],
+      "expect": "ok"
+    },
+    {
+      "name": "v1_only_wrong_secret",
+      "fixture": "position_updated",
+      "secrets": [
+        "00000000000000000000000000000000000000000000000000000000000000ff"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature-Timestamp",
+        "X-Finatic-Signature-Timestamp",
+        "Finatic-Signature-V2",
+        "X-Finatic-Signature-V2"
+      ],
+      "expect": "signature_mismatch"
+    },
+    {
+      "name": "v1_only_body_tampered",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature-Timestamp",
+        "X-Finatic-Signature-Timestamp",
+        "Finatic-Signature-V2",
+        "X-Finatic-Signature-V2"
+      ],
+      "bodySuffix": " ",
+      "expect": "signature_mismatch"
+    },
+    {
+      "name": "v1_only_rotation_overlap_new_secret",
+      "fixture": "sync_succeeded_rotation_overlap",
+      "secrets": [
+        "a9e4d1c07b3f58e2c6d0f1a4b8e7c3d29f5a6b0c4e8d1f7a3b2c9e5d0f6a1b84"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature-Timestamp",
+        "X-Finatic-Signature-Timestamp",
+        "Finatic-Signature-V2",
+        "X-Finatic-Signature-V2"
+      ],
+      "expect": "ok"
+    },
+    {
+      "name": "partial_v2_timestamp_without_signature",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature-V2",
+        "X-Finatic-Signature-V2"
+      ],
+      "expect": "invalid_signature_format"
+    },
+    {
+      "name": "partial_v2_signature_without_timestamp",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature-Timestamp",
+        "X-Finatic-Signature-Timestamp"
+      ],
+      "expect": "invalid_signature_format"
+    },
+    {
+      "name": "v2_timestamp_not_an_integer",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "setHeaders": {
+        "Finatic-Signature-Timestamp": "abc",
+        "X-Finatic-Signature-Timestamp": "abc"
+      },
+      "expect": "invalid_signature_format"
+    },
+    {
+      "name": "v2_timestamp_is_the_event_time_string",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "setHeaders": {
+        "Finatic-Signature-Timestamp": "2026-12-12T15:04:05.123456+00:00",
+        "X-Finatic-Signature-Timestamp": "2026-12-12T15:04:05.123456+00:00"
+      },
+      "expect": "invalid_signature_format"
+    },
+    {
+      "name": "v2_signature_malformed",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "setHeaders": {
+        "Finatic-Signature-V2": "v2=zz",
+        "X-Finatic-Signature-V2": "v2=zz"
+      },
+      "expect": "invalid_signature_format"
+    },
+    {
+      "name": "v2_invalid_does_not_fall_back_to_valid_v1",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "setHeaders": {
+        "Finatic-Signature-V2": "v2=0000000000000000000000000000000000000000000000000000000000000000",
+        "X-Finatic-Signature-V2": "v2=0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": "signature_mismatch"
+    },
+    {
+      "name": "v1_malformed_signature",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature-Timestamp",
+        "X-Finatic-Signature-Timestamp",
+        "Finatic-Signature-V2",
+        "X-Finatic-Signature-V2"
+      ],
+      "setHeaders": {
+        "Finatic-Signature": "sha256=abc",
+        "X-Finatic-Signature": "sha256=abc"
+      },
+      "expect": "invalid_signature_format"
+    },
+    {
+      "name": "no_signature_headers",
+      "fixture": "position_updated",
+      "secrets": [
+        "3f1c9a7be04d2c68a5f0e9b1d7c34a2e8b6f05d1c9e7a3b2f4d6c8e0a1b3c5d7"
+      ],
+      "now": 1797701400,
+      "tolerance": 300,
+      "removeHeaders": [
+        "Finatic-Signature",
+        "X-Finatic-Signature",
+        "Finatic-Signature-Timestamp",
+        "X-Finatic-Signature-Timestamp",
+        "Finatic-Signature-V2",
+        "X-Finatic-Signature-V2"
+      ],
+      "expect": "missing_signature"
+    }
+  ]
+}

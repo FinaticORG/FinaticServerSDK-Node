@@ -47,6 +47,10 @@ function ticketFailureStatus(error: unknown): number | undefined {
   return typeof status === 'number' ? status : undefined;
 }
 
+/** A stream position: an integer >= 0. */
+const isSequence = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
 type ServerFrame = { type?: unknown } & Record<string, unknown>;
 
 /** See the file comment. Get one with `finatic.v1.realtime()`. */
@@ -321,10 +325,20 @@ export class RealtimeClient {
   }
 
   private handleEvent(frame: ServerFrame): void {
-    const sequence = frame['sequence'] as number;
-    const subscription = this.subscriptions.get(frame['subscriptionId'] as string);
-    this.lastSequence = Math.max(this.lastSequence ?? 0, sequence);
+    const sequence = frame['sequence'];
+    const subscriptionId = frame['subscriptionId'];
     const event = frame['event'] as RealtimeEvent;
+    // A malformed frame is ignored whole: it must not move the resume position.
+    if (
+      !isSequence(sequence) ||
+      typeof subscriptionId !== 'string' ||
+      typeof event !== 'object' ||
+      event === null
+    ) {
+      return;
+    }
+    const subscription = this.subscriptions.get(subscriptionId);
+    this.lastSequence = Math.max(this.lastSequence ?? 0, sequence);
     if (!subscription || this.isDuplicate(subscription.id, event.eventId)) {
       return;
     }
@@ -355,11 +369,20 @@ export class RealtimeClient {
   }
 
   private handleResumeGap(frame: ServerFrame): void {
+    const { fromSequence, earliestSequence, latestSequence } = frame;
+    if (
+      !isSequence(fromSequence) ||
+      !isSequence(latestSequence) ||
+      !(earliestSequence === null || isSequence(earliestSequence))
+    ) {
+      return;
+    }
     const gap: RealtimeResumeGap = {
       action: 'refresh_via_rest',
-      fromSequence: frame['fromSequence'] as number,
-      earliestSequence: frame['earliestSequence'] as number,
-      latestSequence: frame['latestSequence'] as number,
+      fromSequence,
+      // null when the server holds no events; the declared type is a number.
+      earliestSequence: earliestSequence as number,
+      latestSequence,
     };
     // The app reloads state now; later resumes start from the live position.
     this.lastSequence = Math.max(this.lastSequence ?? 0, gap.latestSequence);
