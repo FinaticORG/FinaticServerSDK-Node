@@ -1,9 +1,9 @@
 {
   "source_repo": "FinaticORG/FinaticAPI",
-  "source_ref": "18aca0457a39699bdc24354d618996bb71b2b2c3",
-  "source_sha": "18aca0457a39699bdc24354d618996bb71b2b2c3",
+  "source_ref": "develop",
+  "source_sha": "30800c530170a3027ecfe1e394f58aae9acdb7fd",
   "artifact_path": "artifacts/openapi/finaticapi-v1.json",
-  "sha256": "d40c4e93f324488d211c3173e6af4d6572f6720a6817295d72aa94fc0df29880",
+  "sha256": "e35eb04ba7d29a13f3b35f26fe24cda33a320c3bbcf894fb54511eb6c00c781b",
   "generator": "openapitools/openapi-generator-cli",
   "generator_version": "7.18.0"
 }

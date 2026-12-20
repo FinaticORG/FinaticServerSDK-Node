@@ -1,13 +1,20 @@
 /**
- * Generic auto-pagination over any v1 list call.
+ * Generic auto-pagination over any generated list call.
  *
- * `paginate` takes a closure that fetches ONE page (any generated or hand-written list call that
- * returns a `FinaticV1Response<Row[]>`) and lazily yields rows. Rows come from the envelope
- * `data`, paging metadata from `meta` (`has_more`, `next_page_token`, `next_offset`).
+ * `paginate` takes a closure that fetches ONE page (any generated list operation: its axios
+ * response or its envelope) and lazily yields rows. Rows come from the envelope's
+ * `success.data`, paging metadata from `success.meta` (`has_more`, `next_page_token`,
+ * `next_offset`).
  */
 
 import { FinaticApiError } from './errors';
-import type { FinaticV1PageMeta, FinaticV1Response } from './wrappers/v1';
+import {
+  envelopeError,
+  envelopeTraceId,
+  readEnvelope,
+  successMeta,
+  type EnvelopeInput,
+} from './envelope';
 
 /** Cursor handed to the page fetcher: `pageToken` in token mode, `offset` in offset mode. */
 export interface PageCursor {
@@ -23,15 +30,10 @@ export interface PaginateOptions {
   /** Start at this offset (offset mode). */
   offset?: number;
   /**
-   * Resource name for the error text: failures read `Listing <label> failed: <code>: <message>`,
-   * the wording the per-resource iterators have always used.
+   * Resource name for the error text: failures read `Listing <label> failed: <code>: <message>`.
    */
   label?: string;
 }
-
-type PageResponse<Row> = Pick<FinaticV1Response<Row[]>, 'data' | 'errors' | 'traceId'> & {
-  meta?: FinaticV1PageMeta | undefined;
-};
 
 /**
  * Yield every row of a paged list call. Stops when `has_more` is false, the next token is empty or
@@ -40,45 +42,49 @@ type PageResponse<Row> = Pick<FinaticV1Response<Row[]>, 'data' | 'errors' | 'tra
  *
  * @example
  * ```typescript-server
- * for await (const order of paginate((c) => finatic.v1.listOrders({ accountId, ...c }))) {
+ * for await (const order of paginate((c) => finatic.accountsApi.listOrders({ accountId, ...c }))) {
  *   console.log(order);
  * }
  * ```
  */
 export async function* paginate<Row = unknown>(
-  fetchPage: (cursor: PageCursor) => Promise<PageResponse<Row>>,
+  fetchPage: (cursor: PageCursor) => Promise<EnvelopeInput>,
   options: PaginateOptions = {}
 ): AsyncGenerator<Row, void, undefined> {
   const offsetMode = options.mode === 'offset';
   let pageToken = options.pageToken;
   let offset = options.offset;
   for (;;) {
-    const page = await fetchPage({
-      ...(pageToken !== undefined ? { pageToken } : {}),
-      ...(offset !== undefined ? { offset } : {}),
-    });
-    const failure = page.errors[0];
+    const page = readEnvelope(
+      await fetchPage({
+        ...(pageToken !== undefined ? { pageToken } : {}),
+        ...(offset !== undefined ? { offset } : {}),
+      })
+    );
+    const failure = envelopeError(page);
     if (failure) {
-      const error = FinaticApiError.fromV1Error(failure, page.traceId);
+      const error = FinaticApiError.fromV1Error(failure, envelopeTraceId(page));
       if (options.label) {
         error.message = `Listing ${options.label} failed: ${failure.code}: ${failure.message}`;
       }
       throw error;
     }
-    for (const row of page.data ?? []) {
-      yield row;
+    const rows = page?.success?.data;
+    for (const row of Array.isArray(rows) ? rows : []) {
+      yield row as Row;
     }
-    if (!page.meta?.has_more) {
+    const meta = successMeta(page);
+    if (!meta.has_more) {
       return;
     }
     if (offsetMode) {
-      const next = page.meta.next_offset;
+      const next = meta.next_offset;
       if (typeof next !== 'number' || next <= (offset ?? 0)) {
         return;
       }
       offset = next;
     } else {
-      const next = page.meta.next_page_token;
+      const next = meta.next_page_token;
       if (typeof next !== 'string' || next.length === 0 || next === pageToken) {
         return;
       }

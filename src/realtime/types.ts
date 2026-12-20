@@ -65,7 +65,7 @@ export class RealtimeError extends Error {
   }
 }
 
-/** A one-time WebSocket ticket from `finatic.v1.createRealtimeTicket()`. Valid for 30 seconds. */
+/** A one-time WebSocket ticket from ``finatic.realtimeApi.createRealtimeTicket()``. Valid for 30 seconds. */
 export interface RealtimeTicket {
   ticket: string;
   url: string;
@@ -83,7 +83,7 @@ export interface RealtimeSocket {
 
 export type RealtimeSocketConstructor = new (url: string) => RealtimeSocket;
 
-/** Options for constructing a `RealtimeClient`; `finatic.v1.realtime()` fills in `getTicket`. */
+/** Options for constructing a `RealtimeClient`; `finatic.realtime()` fills in `getTicket`. */
 export interface RealtimeClientOptions {
   /** Fetches a fresh one-time ticket; called on every connect. */
   getTicket: () => Promise<RealtimeTicket>;

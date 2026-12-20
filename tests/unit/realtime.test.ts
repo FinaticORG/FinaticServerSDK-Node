@@ -1,4 +1,4 @@
-import { FinaticApiError } from '../../src/errors';
+import { FinaticApiError } from '../../src';
 import { RealtimeClient, RealtimeError } from '../../src/realtime';
 import type {
   RealtimeResumeGap,
@@ -6,8 +6,7 @@ import type {
   RealtimeStatus,
   RealtimeTicket,
 } from '../../src/realtime';
-import { V1Wrapper } from '../../src/wrappers/v1';
-import type { SdkConfig } from '../../src/config';
+import { clientFor, fail, ok } from '../helpers/fake-http';
 
 class FakeSocket implements RealtimeSocket {
   static instances: FakeSocket[] = [];
@@ -259,44 +258,37 @@ describe('RealtimeClient', () => {
   });
 });
 
-describe('v1.realtime()', () => {
-  const config = {
-    apiEnvironment: 'sandbox',
-    baseUrl: 'https://api.test',
-    timeout: 1000,
-    headers: {},
-  } as unknown as SdkConfig;
+describe('FinaticServer.realtime()', () => {
+  // Fake timers are on: let the scripted HTTP round trip finish by draining microtasks.
+  const settle = async () => {
+    for (let i = 0; i < 200; i++) await Promise.resolve();
+  };
 
   it('requires a started session', () => {
-    expect(() => new V1Wrapper('k', config).realtime()).toThrow(/startSession/);
+    expect(() => clientFor([]).finatic.realtime()).toThrow(/startSession/);
   });
 
-  it('fetches a ticket through createRealtimeTicket on every connect', async () => {
-    const request = jest.fn(async () => ({
-      data: { data: { ticket: 'abc', url: 'wss://rt.test/ws', expires_at: 'soon' }, errors: [] },
-    }));
-    const wrapper = new V1Wrapper('k', config, { request } as never);
-    wrapper.setSessionContext('sess', 'co', 'csrf');
-    const client = wrapper.realtime({ WebSocket: FakeSocket as never });
-    expect(wrapper.realtime()).toBe(client);
+  it('fetches a ticket through realtimeApi.createRealtimeTicket on every connect', async () => {
+    const { finatic, requests } = clientFor({
+      data: ok({ ticket: 'abc', url: 'wss://rt.test/ws', expires_at: 'soon' }),
+    });
+    finatic.setSessionContext('sess', 'co');
+    const client = finatic.realtime({ WebSocket: FakeSocket as never });
+    expect(finatic.realtime()).toBe(client);
     client.subscribe({}, () => {});
-    await flush();
-    expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({ method: 'POST', url: '/api/v1/realtime/ticket' })
-    );
-    expect(FakeSocket.instances[0]?.url).toBe('wss://rt.test/ws?ticket=abc');
+    await settle();
+    expect(requests[0]).toMatchObject({ method: 'POST', path: '/api/v1/realtime/ticket' });
+    expect(requests[0]?.headers['x-session-id']).toBe('sess');
+    expect(FakeSocket.instances[FakeSocket.instances.length - 1]?.url).toBe('wss://rt.test/ws?ticket=abc');
     client.close();
   });
 
-  it('turns a ticket error envelope into a fatal realtime error', async () => {
-    const request = jest.fn(async () => ({
-      data: { errors: [{ code: 'FORBIDDEN', message: 'no', status: 403 }] },
-    }));
-    const wrapper = new V1Wrapper('k', config, { request } as never);
-    wrapper.setSessionContext('sess', 'co', 'csrf');
-    const client = wrapper.realtime({ WebSocket: FakeSocket as never });
+  it('turns a ticket error into a fatal realtime error', async () => {
+    const { finatic } = clientFor({ status: 403, data: fail('FORBIDDEN', 'no') });
+    finatic.setSessionContext('sess', 'co');
+    const client = finatic.realtime({ WebSocket: FakeSocket as never });
     client.subscribe({}, () => {});
-    await flush();
+    await settle();
     expect(client.status).toBe('error');
     expect(client.getError()).toMatchObject({ code: 403 });
   });

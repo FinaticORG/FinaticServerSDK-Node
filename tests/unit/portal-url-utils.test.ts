@@ -2,7 +2,7 @@ import {
   appendAssetTypesToURL,
   appendCapabilitiesToURL,
   appendAssetClassesToURL,
-} from '../../src/utils/url-utils';
+} from '../../src/helpers/portal';
 
 describe('portal asset/capability filter serialization', () => {
   const base = 'https://portal.example.test/connect?existing=1';

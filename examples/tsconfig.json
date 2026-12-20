@@ -1,0 +1,5 @@
+{
+  "extends": "../tests/contract/tsconfig.readme.json",
+  "compilerOptions": { "rootDir": ".." },
+  "include": ["../src/**/*.ts", "./*.ts"]
+}

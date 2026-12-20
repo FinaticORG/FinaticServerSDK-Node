@@ -1,5 +1,3 @@
-import type { AxiosInstance, AxiosRequestConfig } from 'axios';
-
 import {
   AccountOrderSchemaResponseActionEnum,
   EVENT_CONTRACT_ORDER_ASSET_TYPE,
@@ -9,33 +7,7 @@ import {
   prepareEventContractOrderBody,
 } from '../../src';
 import type { AccountOrderSchemaResponse, EventContractCapabilityResponse } from '../../src';
-import { V1Wrapper } from '../../src/wrappers/v1';
-import type { SdkConfig } from '../../src/config';
-
-function createConfig(): SdkConfig {
-  return {
-    apiEnvironment: 'sandbox',
-    baseUrl: 'https://api.test',
-    timeout: 30000,
-    headers: {},
-    logLevel: 'error',
-    structuredLogging: false,
-    logRequestBody: false,
-    logResponseBody: false,
-    logRequestId: true,
-  } as SdkConfig;
-}
-
-function createClient(responseData: unknown = { success: { data: {} } }) {
-  const requests: AxiosRequestConfig[] = [];
-  const client = {
-    request: jest.fn(async (config: AxiosRequestConfig) => {
-      requests.push(config);
-      return { status: 200, data: responseData, headers: {} };
-    }),
-  } as unknown as AxiosInstance;
-  return { client, requests };
-}
+import { clientFor } from '../helpers/fake-http';
 
 describe('Event Contract public contract (Node#225)', () => {
   it('exports the public asset enum with distinct EVENT_CONTRACT', () => {
@@ -71,8 +43,7 @@ describe('Event Contract public contract (Node#225)', () => {
   it.each([FDXAssetType.EventContract, 'event_contract', ' Event_Contract '])(
     'serializes %p as the canonical write value with explicit intent',
     async (assetType) => {
-      const { client, requests } = createClient();
-      const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+      const { finatic: wrapper, requests } = clientFor(Array.from({ length: 3 }, () => ({})));
 
       await wrapper.createAccountOrder({
         accountId: 'acct_123',
@@ -91,7 +62,7 @@ describe('Event Contract public contract (Node#225)', () => {
       });
 
       expect(requests).toHaveLength(1);
-      expect(requests[0]?.data).toEqual({
+      expect(requests[0]?.body).toEqual({
         order: {
           assetType: EVENT_CONTRACT_ORDER_ASSET_TYPE,
           orderType: 'limit',
@@ -108,8 +79,7 @@ describe('Event Contract public contract (Node#225)', () => {
   it.each([undefined, 'hold', ''])(
     'rejects Event Contract orders with positionEffect %p before any request',
     async (positionEffect) => {
-      const { client, requests } = createClient();
-      const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+      const { finatic: wrapper, requests } = clientFor(Array.from({ length: 3 }, () => ({})));
       const order: Record<string, unknown> = {
         assetType: FDXAssetType.EventContract,
         orderType: 'limit',
@@ -153,8 +123,7 @@ describe('Event Contract public contract (Node#225)', () => {
   ])(
     'sends %s as canonical %s on create and modify; canonical passes through',
     async (alias, wire) => {
-      const { client, requests } = createClient();
-      const wrapper = new V1Wrapper('fntc_test_key', createConfig(), client);
+      const { finatic: wrapper, requests } = clientFor(Array.from({ length: 3 }, () => ({})));
       const extra = wire === 'event_contract' ? { positionEffect: 'open' } : {};
 
       await wrapper.createAccountOrder({
@@ -176,7 +145,7 @@ describe('Event Contract public contract (Node#225)', () => {
 
       expect(requests).toHaveLength(3);
       for (const request of requests) {
-        expect((request.data as any).order.assetType).toBe(wire);
+        expect((request.body as any).order.assetType).toBe(wire);
       }
     }
   );

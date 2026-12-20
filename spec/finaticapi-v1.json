@@ -9565,58 +9565,6 @@
         "title": "FinaticResponse[MTConnectResponseData]",
         "type": "object"
       },
-      "FinaticResponse_MtIngestHostStatus_": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SuccessPayload_MtIngestHostStatus_"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[MtIngestHostStatus]",
-        "type": "object"
-      },
       "FinaticResponse_OAuthCompletionResponse_": {
         "properties": {
           "error": {
@@ -13357,328 +13305,6 @@
         ],
         "title": "ModifyStrategy",
         "type": "string"
-      },
-      "MtIngestDnsRecord": {
-        "properties": {
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "type": {
-            "enum": [
-              "CNAME",
-              "TXT"
-            ],
-            "title": "Type",
-            "type": "string"
-          },
-          "value": {
-            "title": "Value",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "name",
-          "value"
-        ],
-        "title": "MtIngestDnsRecord",
-        "type": "object"
-      },
-      "MtIngestHostActive": {
-        "description": "Safe active-host DNS records, including ACM records retained for renewal.",
-        "properties": {
-          "dns_records": {
-            "items": {
-              "$ref": "#/components/schemas/MtIngestDnsRecord"
-            },
-            "title": "Dns Records",
-            "type": "array"
-          },
-          "error_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Code"
-          },
-          "error_message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Message"
-          },
-          "hostname": {
-            "title": "Hostname",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "next_manual_check_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Check-now cooldown from the last manual request; independent of worker next_check_at",
-            "title": "Next Manual Check At"
-          },
-          "ownership_token": {
-            "title": "Ownership Token",
-            "type": "string"
-          },
-          "required_dns_records": {
-            "items": {
-              "$ref": "#/components/schemas/MtIngestDnsRecord"
-            },
-            "title": "Required Dns Records",
-            "type": "array"
-          },
-          "revision": {
-            "title": "Revision",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "hostname",
-          "ownership_token",
-          "revision"
-        ],
-        "title": "MtIngestHostActive",
-        "type": "object"
-      },
-      "MtIngestHostPending": {
-        "properties": {
-          "deadline_at": {
-            "format": "date-time",
-            "title": "Deadline At",
-            "type": "string"
-          },
-          "dns_records": {
-            "items": {
-              "$ref": "#/components/schemas/MtIngestDnsRecord"
-            },
-            "title": "Dns Records",
-            "type": "array"
-          },
-          "error_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Code"
-          },
-          "error_message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Message"
-          },
-          "hostname": {
-            "title": "Hostname",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "next_check_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Worker scheduling only; null for terminal cleanup",
-            "title": "Next Check At"
-          },
-          "next_manual_check_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Check-now cooldown from the last manual request; independent of worker next_check_at",
-            "title": "Next Manual Check At"
-          },
-          "ownership_token": {
-            "title": "Ownership Token",
-            "type": "string"
-          },
-          "required_dns_records": {
-            "items": {
-              "$ref": "#/components/schemas/MtIngestDnsRecord"
-            },
-            "title": "Required Dns Records",
-            "type": "array"
-          },
-          "revision": {
-            "title": "Revision",
-            "type": "integer"
-          },
-          "status": {
-            "enum": [
-              "waiting_dns",
-              "verifying",
-              "issuing_certificate",
-              "active",
-              "failed",
-              "removed"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "hostname",
-          "ownership_token",
-          "revision",
-          "status",
-          "deadline_at"
-        ],
-        "title": "MtIngestHostPending",
-        "type": "object"
-      },
-      "MtIngestHostStatus": {
-        "properties": {
-          "active": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MtIngestHostActive"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "active_hostname": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Active Hostname"
-          },
-          "dns_target_configured": {
-            "default": false,
-            "title": "Dns Target Configured",
-            "type": "boolean"
-          },
-          "enabled": {
-            "title": "Enabled",
-            "type": "boolean"
-          },
-          "ingest_cname_target": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ingest Cname Target"
-          },
-          "mt_ingest_host": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mt Ingest Host"
-          },
-          "notice": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notice"
-          },
-          "pending": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MtIngestHostPending"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "required_dns_records": {
-            "items": {
-              "$ref": "#/components/schemas/MtIngestDnsRecord"
-            },
-            "title": "Required Dns Records",
-            "type": "array"
-          }
-        },
-        "required": [
-          "enabled"
-        ],
-        "title": "MtIngestHostStatus",
-        "type": "object"
-      },
-      "MtIngestHostWrite": {
-        "additionalProperties": false,
-        "description": "Only a hostname may be supplied; activation is worker-owned.",
-        "properties": {
-          "hostname": {
-            "maxLength": 253,
-            "minLength": 1,
-            "title": "Hostname",
-            "type": "string"
-          }
-        },
-        "required": [
-          "hostname"
-        ],
-        "title": "MtIngestHostWrite",
-        "type": "object"
       },
       "MtTerminalServerEntry": {
         "description": "One MT terminal login server row for a provider alias.",
@@ -18836,36 +18462,6 @@
           }
         },
         "title": "SuccessPayload[MTConnectResponseData]",
-        "type": "object"
-      },
-      "SuccessPayload_MtIngestHostStatus_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MtIngestHostStatus"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[MtIngestHostStatus]",
         "type": "object"
       },
       "SuccessPayload_OAuthCompletionResponse_": {
@@ -28851,646 +28447,6 @@
         ]
       }
     },
-    "/api/v1/company/mt-ingest-host": {
-      "delete": {
-        "description": "Immediately fall back to shared ingress and queue teardown; keep entitlement.",
-        "operationId": "finaticV1DeleteCompanyMtIngestHost",
-        "parameters": [
-          {
-            "description": "Live company server API key",
-            "in": "header",
-            "name": "x-api-key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Live company server API key",
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticResponse_MtIngestHostStatus_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
-          },
-          "502": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
-          }
-        },
-        "security": [
-          {
-            "FinaticCompanyApiKey": []
-          }
-        ],
-        "summary": "Remove Mt Ingest Host",
-        "tags": [
-          "company"
-        ],
-        "x-finatic-environments": [
-          "live"
-        ],
-        "x-finatic-error-taxonomy": [
-          "AUTHENTICATION",
-          "AUTHORIZATION",
-          "VALIDATION",
-          "RATE_LIMITED",
-          "REAUTH_REQUIRED",
-          "PROVIDER_ERROR",
-          "CONFLICT",
-          "NOT_FOUND",
-          "INTERNAL"
-        ],
-        "x-finatic-response-envelope": {
-          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
-        },
-        "x-mcp-export": false,
-        "x-sdk-audiences": [
-          "sdk"
-        ]
-      },
-      "put": {
-        "description": "Request a hostname; only the Infra worker can activate it after DNS/TLS checks.",
-        "operationId": "finaticV1PutCompanyMtIngestHost",
-        "parameters": [
-          {
-            "description": "Live company server API key",
-            "in": "header",
-            "name": "x-api-key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Live company server API key",
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MtIngestHostWrite"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticResponse_MtIngestHostStatus_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
-          },
-          "502": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
-          }
-        },
-        "security": [
-          {
-            "FinaticCompanyApiKey": []
-          }
-        ],
-        "summary": "Set Mt Ingest Host",
-        "tags": [
-          "company"
-        ],
-        "x-finatic-environments": [
-          "live"
-        ],
-        "x-finatic-error-taxonomy": [
-          "AUTHENTICATION",
-          "AUTHORIZATION",
-          "VALIDATION",
-          "RATE_LIMITED",
-          "REAUTH_REQUIRED",
-          "PROVIDER_ERROR",
-          "CONFLICT",
-          "NOT_FOUND",
-          "INTERNAL"
-        ],
-        "x-finatic-response-envelope": {
-          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
-        },
-        "x-mcp-export": false,
-        "x-sdk-audiences": [
-          "sdk"
-        ]
-      }
-    },
-    "/api/v1/company/mt-ingest-host/status": {
-      "get": {
-        "description": "Return safe lifecycle status and exact server-configured DNS records.",
-        "operationId": "finaticV1GetCompanyMtIngestHostStatus",
-        "parameters": [
-          {
-            "description": "Live company server API key",
-            "in": "header",
-            "name": "x-api-key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Live company server API key",
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticResponse_MtIngestHostStatus_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
-          },
-          "502": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
-          }
-        },
-        "security": [
-          {
-            "FinaticCompanyApiKey": []
-          }
-        ],
-        "summary": "Get Mt Ingest Host Status",
-        "tags": [
-          "company"
-        ],
-        "x-finatic-environments": [
-          "live"
-        ],
-        "x-finatic-error-taxonomy": [
-          "AUTHENTICATION",
-          "AUTHORIZATION",
-          "VALIDATION",
-          "RATE_LIMITED",
-          "REAUTH_REQUIRED",
-          "PROVIDER_ERROR",
-          "CONFLICT",
-          "NOT_FOUND",
-          "INTERNAL"
-        ],
-        "x-finatic-response-envelope": {
-          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
-        },
-        "x-mcp-export": false,
-        "x-sdk-audiences": [
-          "sdk"
-        ]
-      }
-    },
-    "/api/v1/company/mt-ingest-host/verify": {
-      "post": {
-        "description": "Schedule check-now (SQL throttles it); never accepts verification evidence.",
-        "operationId": "finaticV1PostCompanyMtIngestHostVerify",
-        "parameters": [
-          {
-            "description": "Live company server API key",
-            "in": "header",
-            "name": "x-api-key",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Live company server API key",
-              "title": "X-Api-Key"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticResponse_MtIngestHostStatus_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
-          },
-          "502": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
-          }
-        },
-        "security": [
-          {
-            "FinaticCompanyApiKey": []
-          }
-        ],
-        "summary": "Verify Mt Ingest Host",
-        "tags": [
-          "company"
-        ],
-        "x-finatic-environments": [
-          "live"
-        ],
-        "x-finatic-error-taxonomy": [
-          "AUTHENTICATION",
-          "AUTHORIZATION",
-          "VALIDATION",
-          "RATE_LIMITED",
-          "REAUTH_REQUIRED",
-          "PROVIDER_ERROR",
-          "CONFLICT",
-          "NOT_FOUND",
-          "INTERNAL"
-        ],
-        "x-finatic-response-envelope": {
-          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
-        },
-        "x-mcp-export": false,
-        "x-sdk-audiences": [
-          "sdk"
-        ]
-      }
-    },
     "/api/v1/consents": {
       "get": {
         "description": "List FDX consent grants for the current company account.",
@@ -30858,8 +29814,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -30964,8 +29918,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31019,8 +29971,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31084,8 +30034,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31139,8 +30087,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31194,8 +30140,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31249,8 +30193,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31314,8 +30256,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31348,8 +30288,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31402,8 +30340,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31509,8 +30445,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31565,8 +30499,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31621,8 +30553,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31685,8 +30615,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31741,8 +30669,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31847,8 +30773,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -31963,8 +30887,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32089,8 +31011,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32145,8 +31065,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32541,8 +31459,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32605,8 +31521,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,
@@ -32671,8 +31585,6 @@
           "owner-portal"
         ],
         "x-sdk-audiences": [
-          "sdk",
-          "web",
           "portal"
         ],
         "x-sdk-session-headers": false,

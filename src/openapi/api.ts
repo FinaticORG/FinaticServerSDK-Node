@@ -14,7 +14,6 @@
 
 export * from './api/account-grants-api';
 export * from './api/accounts-api';
-export * from './api/company-api';
 export * from './api/integrations-api';
 export * from './api/realtime-api';
 export * from './api/session-api';

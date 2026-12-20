@@ -9,7 +9,7 @@ import { createHash, randomUUID } from 'crypto';
 import axios from 'axios';
 import { Client } from 'pg';
 
-import type { V1Wrapper } from '../../../src/wrappers/v1';
+import type { FinaticServer } from '../../../src';
 
 const SANDBOX_USER_ID_NAMESPACE = '2221c296-b144-5ebc-847b-08412e806b8c';
 
@@ -276,12 +276,12 @@ async function portalJsonRequest(
 }
 
 export async function createSandboxPortalSession(
-  v1: V1Wrapper,
+  finatic: FinaticServer,
   apiKey: string,
   linkEmail: string,
   baseUrl: string = DEFAULT_API_BASE_URL
 ): Promise<SandboxPortalSessionContext> {
-  const sessionResponse = await v1.startSession();
+  const sessionResponse = await finatic.startSession();
   const sessionId = sessionResponse.session_id;
   const companyId = sessionResponse.company_id;
   if (!sessionId || !companyId) {
@@ -289,7 +289,7 @@ export async function createSandboxPortalSession(
     throw new Error(error ?? 'Failed to start sandbox session');
   }
   const csrfToken = await primePortalCsrfToken(apiKey, sessionId, baseUrl);
-  v1.setSessionContext(sessionId, companyId, csrfToken);
+  finatic.setSessionContext(sessionId, companyId);
 
   const userId = sandboxUserIdFromEmail(linkEmail);
   const linkResponse = await linkPortalUserHttp(apiKey, sessionId, userId, linkEmail, baseUrl);

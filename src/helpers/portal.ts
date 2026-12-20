@@ -1,7 +1,8 @@
 /**
- * URL utility functions for portal URL manipulation.
+ * Portal (Finatic Connect) URL building: the query-parameter appenders and `buildPortalUrl`.
  *
- * Generated - do not edit directly.
+ * Pure functions, no network: `FinaticServer.getPortalUrl()` fetches the base URL with
+ * `sessionApi.getPortalUrl` and hands it to `buildPortalUrl`.
  */
 
 /**
@@ -160,4 +161,66 @@ export function appendStageToURL(baseUrl: string, stages?: PortalStage[]): strin
   } catch {
     return baseUrl;
   }
+}
+
+/** Options for {@link buildPortalUrl} / `FinaticServer.getPortalUrl()`. */
+export interface PortalUrlParams {
+  theme?: string | { preset?: string; custom?: Record<string, unknown> };
+  brokers?: string[];
+  kind?: 'broker' | 'exchange';
+  /** @deprecated Alias of `asset_classes`. */
+  asset_types?: string[];
+  asset_classes?: string[];
+  /** Functional capabilities (e.g. orders, read_only); distinct from asset classes. */
+  capabilities?: string[];
+  stage?: ('production' | 'beta' | 'alpha')[];
+  email?: string;
+  mode?: 'light' | 'dark';
+}
+
+/**
+ * Apply the Connect options to the `portal_url` the API returned. Throws when the base URL is
+ * missing or not an absolute URL.
+ */
+export function buildPortalUrl(
+  baseUrl: string | null | undefined,
+  params: PortalUrlParams = {}
+): string {
+  let portalUrl = baseUrl ?? '';
+  if (!portalUrl) {
+    throw new Error('Invalid portal URL response: missing portal_url');
+  }
+  try {
+    new URL(portalUrl);
+  } catch {
+    throw new Error(`Invalid portal URL received from API: ${portalUrl}`);
+  }
+
+  const { theme, brokers, kind, asset_types, asset_classes, capabilities, stage, email, mode } =
+    params;
+  if (theme) {
+    portalUrl = appendThemeToURL(portalUrl, theme);
+  }
+  if (brokers) {
+    portalUrl = appendBrokerFilterToURL(portalUrl, brokers);
+  }
+  if (kind) {
+    portalUrl = appendKindToURL(portalUrl, kind);
+  }
+  portalUrl = appendAssetTypesToURL(portalUrl, [...(asset_types ?? []), ...(asset_classes ?? [])]);
+  portalUrl = appendCapabilitiesToURL(portalUrl, capabilities);
+  if (stage && stage.length > 0) {
+    portalUrl = appendStageToURL(portalUrl, stage);
+  }
+  if (email) {
+    const url = new URL(portalUrl);
+    url.searchParams.set('email', email);
+    portalUrl = url.toString();
+  }
+  if (mode) {
+    const url = new URL(portalUrl);
+    url.searchParams.set('mode', mode);
+    portalUrl = url.toString();
+  }
+  return portalUrl;
 }
