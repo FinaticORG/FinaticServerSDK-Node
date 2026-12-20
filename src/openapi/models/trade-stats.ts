@@ -17,9 +17,9 @@
  */
 export interface TradeStats {
   averageHoldingHours: number | null;
-  averageLoss: number | null;
-  averageWin: number | null;
-  fees: number;
+  averageLoss: string | null;
+  averageWin: string | null;
+  fees: string;
   feesComplete: boolean;
   losses: number;
   profitFactor: number | null;
@@ -27,7 +27,7 @@ export interface TradeStats {
   /**
    * Notional of all computed fills (buys and sells) in the period.
    */
-  turnover: number;
+  turnover: string;
   winRate: number | null;
   wins: number;
 }

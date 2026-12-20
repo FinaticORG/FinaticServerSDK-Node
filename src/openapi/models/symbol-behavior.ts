@@ -15,10 +15,10 @@
 export interface SymbolBehavior {
   assetClass: string;
   averageHoldingHours: number | null;
-  fees: number;
-  grossPnl: number;
+  fees: string;
+  grossPnl: string;
   losses: number;
-  netPnl: number;
+  netPnl: string;
   symbol: string;
   trades: number;
   winRate: number | null;

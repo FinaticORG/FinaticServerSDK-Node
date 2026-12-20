@@ -36,39 +36,39 @@ import type { Side2 } from './side2';
  */
 export interface FDXOrderLeg {
   assetType: Assettype;
-  averageFillPrice?: number | null;
+  averageFillPrice?: string | null;
   brokerProvidedSymbol?: string | null;
   contractCode?: string | null;
-  contractMultiplier?: number | null;
+  contractMultiplier?: string | null;
   cryptoBaseSymbol?: string | null;
   cryptoQuoteSymbol?: string | null;
   expirationDate?: string | null;
-  filledQuantity?: number | null;
+  filledQuantity?: string | null;
   futureUnderlyingAssetType?: Futureunderlyingassettype | null;
   instrument?: FDXInstrumentDescriptor | null;
   /**
    * Leg index (0 for single-leg)
    */
   legIndex: number;
-  limitPrice?: number | null;
-  notional?: number | null;
+  limitPrice?: string | null;
+  notional?: string | null;
   optionType?: string | null;
   positionIntent?: Positionintent | null;
   /**
    * Requested quantity
    */
-  quantity: number;
+  quantity: string;
   quoteCurrency?: string | null;
-  remainingQuantity?: number | null;
+  remainingQuantity?: string | null;
   /**
    * Symbol or instrument identifier
    */
   securityId: string;
   securityIdType: Securityidtype;
   side: Side2;
-  stopPrice?: number | null;
-  strikePrice?: number | null;
-  tickSize?: number | null;
-  tickValue?: number | null;
+  stopPrice?: string | null;
+  strikePrice?: string | null;
+  tickSize?: string | null;
+  tickValue?: string | null;
   underlyingSymbol?: string | null;
 }

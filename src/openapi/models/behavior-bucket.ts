@@ -16,14 +16,14 @@
  * Trades closed in one hour of day or on one weekday (New York).
  */
 export interface BehaviorBucket {
-  averagePnl: number | null;
+  averagePnl: string | null;
   breakeven: number;
   /**
    * Hour \'00\'..\'23\', or the weekday name.
    */
   key: string;
   losses: number;
-  netPnl: number | null;
+  netPnl: string | null;
   trades: number;
   winRate: number | null;
   wins: number;

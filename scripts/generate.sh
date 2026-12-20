@@ -13,7 +13,9 @@ IMAGE="openapitools/openapi-generator-cli:v7.18.0"
 scripts/tooling.sh curate_spec --profile "$PROFILE" >/dev/null
 SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
 TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
-docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
+SPEC="$(mktemp -d "$SCRATCH/sdk-spec.XXXXXX")"; trap 'rm -rf -- "$TMP" "$SPEC"' EXIT
+python3 scripts/decimal_spec.py "spec/curated/$PROFILE.json" "$SPEC/$PROFILE.json"  # COV15-04: decimal fields are strings
+docker run --rm -u "$(id -u):$(id -g)" -v "$SPEC:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
   -g typescript-axios -i "/spec/$PROFILE.json" -o /out \
   --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=models,supportsES6=true,useSingleRequestParameter=false \
   --inline-schema-name-mappings Notional=Notional2,Timeinforce=Timeinforce1 \

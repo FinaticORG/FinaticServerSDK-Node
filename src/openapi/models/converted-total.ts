@@ -33,7 +33,7 @@ export interface ConvertedTotal {
   rateDate: string | null;
   rateType?: ConvertedTotalRateTypeEnum;
   source?: string;
-  total: number | null;
+  total: string | null;
 }
 
 export const ConvertedTotalRateTypeEnum = {

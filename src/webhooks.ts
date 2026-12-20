@@ -1,4 +1,5 @@
 /** Account-first webhook signature verification and grouped-sync decoding. */
+import { parseJsonLossless } from './core/decimal';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type { FDXWebhookPayload } from './openapi/models/fdxwebhook-payload';
@@ -131,7 +132,7 @@ const groupedSummary = z.discriminatedUnion('eventType', [
  */
 export function decodeGroupedSyncWebhook(payload: unknown): FDXGroupedSyncWebhookPayload {
   return groupedSummary.parse(
-    typeof payload === 'string' ? JSON.parse(payload) : payload
+    typeof payload === 'string' ? parseJsonLossless(payload) : payload
   ) as FDXGroupedSyncWebhookPayload;
 }
 
@@ -268,7 +269,7 @@ export function verifyWebhook(
 
   let event: unknown;
   try {
-    event = JSON.parse(body.toString('utf8'));
+    event = parseJsonLossless(body.toString('utf8'));
   } catch {
     throw new WebhookVerificationError('invalid_payload', 'Webhook body is not valid JSON');
   }

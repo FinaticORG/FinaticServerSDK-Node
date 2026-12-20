@@ -38,7 +38,7 @@ export interface FDXBrokerOrder {
   accountId: string;
   brokerOrderId?: string | null;
   clientOrderId?: string | null;
-  commission?: number | null;
+  commission?: string | null;
   connectionId?: string | null;
   internalAccountId?: string | null;
   /**

@@ -18,18 +18,18 @@
 export interface UnreconciledInstrument {
   accountId: string;
   assetClass: string;
-  brokerCostBasis: number | null;
+  brokerCostBasis: string | null;
   currency: string | null;
   /**
    * Stored fills of the instrument.
    */
   fills: number;
-  fillsCostBasis: number | null;
-  fillsQuantity: number | null;
+  fillsCostBasis: string | null;
+  fillsQuantity: string | null;
   firstFillDate: string | null;
-  heldQuantity: number | null;
+  heldQuantity: string | null;
   lastFillDate: string | null;
-  partialRealizedPnl: number | null;
+  partialRealizedPnl: string | null;
   /**
    * quantity_mismatch: the quantity our fills leave open differs from the broker\'s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&L is computed and this is NOT a mismatch with the broker\'s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&L is not in any total and this is NOT a mismatch with the broker\'s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker\'s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
    */

@@ -13,15 +13,15 @@
  */
 
 export interface PnlSummary {
-  averageLoss: number | null;
-  averageWin: number | null;
+  averageLoss: string | null;
+  averageWin: string | null;
   breakeven: number;
-  expectancy: number | null;
-  grossPnl: number | null;
-  largestLoss: number | null;
-  largestWin: number | null;
+  expectancy: string | null;
+  grossPnl: string | null;
+  largestLoss: string | null;
+  largestWin: string | null;
   losses: number;
-  netPnl: number | null;
+  netPnl: string | null;
   payoffRatio: number | null;
   profitFactor: number | null;
   trades: number;
