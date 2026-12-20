@@ -20,3 +20,4 @@ jobs:
     with:
       tooling_ref: 932428bb70fd7b99c52920ede9640ca9d455d971
       conformance_dir: tests/conformance
+      core_ts_dir: src/core

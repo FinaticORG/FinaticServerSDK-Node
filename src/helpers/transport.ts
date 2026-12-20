@@ -9,7 +9,7 @@
 
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { SDK_IDENTIFIER } from '../version';
-import { generateRequestId } from '../utils/request-id';
+import { generateRequestId } from '../core/request-id';
 import type { FinaticApiEnvironment } from '../config';
 import { errorFromResponse } from './errors';
 import { retryDelay, type RetryOptions } from './retry';
