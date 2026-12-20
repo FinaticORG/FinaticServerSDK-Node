@@ -86,7 +86,11 @@ function parseSignatureList(header: string, pattern: RegExp): Buffer[] | undefin
 }
 
 /** True when any secret's MAC over `signed` equals any received signature (all compared). */
-function anyMatch(secrets: readonly string[], signed: Buffer, received: readonly Buffer[]): boolean {
+function anyMatch(
+  secrets: readonly string[],
+  signed: Buffer,
+  received: readonly Buffer[]
+): boolean {
   let matched = false;
   for (const secret of secrets) {
     const expected = createHmac('sha256', Buffer.from(secret, 'utf8')).update(signed).digest();
@@ -172,7 +176,10 @@ export function verifyWebhook(
 ): FDXVerifiedWebhookEvent {
   const body = rawBodyBytes(payload);
   const secrets = typeof secret === 'string' ? [secret] : [...(secret ?? [])];
-  if (secrets.length === 0 || secrets.some((entry) => typeof entry !== 'string' || entry.length === 0)) {
+  if (
+    secrets.length === 0 ||
+    secrets.some((entry) => typeof entry !== 'string' || entry.length === 0)
+  ) {
     throw new TypeError('verifyWebhook needs the webhook endpoint secret');
   }
 
