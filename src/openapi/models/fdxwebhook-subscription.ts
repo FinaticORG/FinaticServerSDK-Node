@@ -21,6 +21,10 @@ export interface FDXWebhookSubscription {
   environment?: FDXWebhookSubscriptionEnvironmentEnum;
   eventTypes?: Array<string>;
   id: string;
+  pausedAt?: string | null;
+  pausedReason?: string | null;
+  secret?: string | null;
+  secretRotatedAt?: string | null;
   status?: FDXWebhookSubscriptionStatusEnum;
   updatedAt?: string | null;
   url: string;

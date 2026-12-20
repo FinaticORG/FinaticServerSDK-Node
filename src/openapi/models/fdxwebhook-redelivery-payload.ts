@@ -12,7 +12,11 @@
  * Do not edit the class manually.
  */
 
-export interface ObjectListPayload {
-  data?: Array<{ [key: string]: any }> | null;
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXWebhookRedelivery } from './fdxwebhook-redelivery';
+
+export interface FDXWebhookRedeliveryPayload {
+  data?: FDXWebhookRedelivery | null;
   meta?: { [key: string]: any } | null;
 }

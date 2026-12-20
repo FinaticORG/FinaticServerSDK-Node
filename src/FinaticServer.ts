@@ -422,11 +422,17 @@ export class FinaticServer {
     if (!ACCOUNT_RESOURCES.has(resource)) {
       throw new Error(`Unsupported account resource: ${resource}`);
     }
+    // One typed list operation per resource (the generic account-resource route was removed from the API).
+    const list = {
+      balances: this.accountsApi.listBalances,
+      positions: this.accountsApi.listPositions,
+      transactions: this.accountsApi.listTransactions,
+      orders: this.accountsApi.listOrders,
+    }[resource as 'balances' | 'positions' | 'transactions' | 'orders'].bind(this.accountsApi);
     return paginate<Row>(
       (cursor) =>
-        this.accountsApi.getAccountResource({
+        list({
           accountId: params.accountId,
-          resource,
           ...(params.limit !== undefined ? { limit: params.limit } : {}),
           ...(cursor.pageToken !== undefined ? { pageToken: cursor.pageToken } : {}),
         }),

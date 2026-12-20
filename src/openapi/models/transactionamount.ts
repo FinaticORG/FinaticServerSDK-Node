@@ -13,6 +13,6 @@
  */
 
 /**
- * Signed amount: negative for money leaving the account.
+ * Signed amount: negative for money leaving the account. Null when the broker reported no amount.
  */
 export interface Transactionamount {}

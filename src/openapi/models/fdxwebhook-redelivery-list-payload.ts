@@ -14,14 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { ObjectListPayload } from './object-list-payload';
+import type { FDXWebhookRedelivery } from './fdxwebhook-redelivery';
 
-export interface ObjectListEnvelope {
-  error?: { [key: string]: any } | null;
-  success?: ObjectListPayload | null;
-  /**
-   * Request trace identifier for tracking and debugging. Auto-generated if not provided.
-   */
-  trace_id?: string;
-  warning?: Array<{ [key: string]: any }> | null;
+export interface FDXWebhookRedeliveryListPayload {
+  data?: Array<FDXWebhookRedelivery> | null;
+  meta?: { [key: string]: any } | null;
 }

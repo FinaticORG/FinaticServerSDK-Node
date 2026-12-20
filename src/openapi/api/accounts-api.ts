@@ -77,8 +77,6 @@ import type { HoldingChangesEnvelope } from '../models';
 // @ts-ignore
 import type { HoldingsAsOfEnvelope } from '../models';
 // @ts-ignore
-import type { ObjectListEnvelope } from '../models';
-// @ts-ignore
 import type { PositionConcentrationEnvelope } from '../models';
 // @ts-ignore
 import type { RiskAdjustedReturnsEnvelope } from '../models';
@@ -483,82 +481,6 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
 
       if (baseCurrency !== undefined) {
         localVarQueryParameter['baseCurrency'] = baseCurrency;
-      }
-
-      localVarHeaderParameter['Accept'] = 'application/json';
-
-      if (xFinaticEnvironment != null) {
-        localVarHeaderParameter['X-Finatic-Environment'] = String(xFinaticEnvironment);
-      }
-      setSearchParams(localVarUrlObj, localVarQueryParameter);
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-      localVarRequestOptions.headers = {
-        ...localVarHeaderParameter,
-        ...headersFromBaseOptions,
-        ...options.headers,
-      };
-
-      return {
-        url: toPathString(localVarUrlObj),
-        options: localVarRequestOptions,
-      };
-    },
-    /**
-     * List account-scoped balances, positions, transactions, or orders.
-     * @summary List Account Resource
-     * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-     * @param {string} resource
-     * @param {number} [limit]
-     * @param {number} [offset]
-     * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
-     * @param {string | null} [xFinaticEnvironment]
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    getAccountResource: async (
-      accountId: string,
-      resource: string,
-      limit?: number,
-      offset?: number,
-      pageToken?: string | null,
-      xFinaticEnvironment?: string | null,
-      options: RawAxiosRequestConfig = {}
-    ): Promise<RequestArgs> => {
-      // verify required parameter 'accountId' is not null or undefined
-      assertParamExists('getAccountResource', 'accountId', accountId);
-      // verify required parameter 'resource' is not null or undefined
-      assertParamExists('getAccountResource', 'resource', resource);
-      const localVarPath = `/api/v1/accounts/{accountId}/{resource}`
-        .replace(`{${'accountId'}}`, encodeURIComponent(String(accountId)))
-        .replace(`{${'resource'}}`, encodeURIComponent(String(resource)));
-      // use dummy base URL string because the URL constructor only accepts absolute URLs.
-      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-      let baseOptions;
-      if (configuration) {
-        baseOptions = configuration.baseOptions;
-      }
-
-      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options };
-      const localVarHeaderParameter = {} as any;
-      const localVarQueryParameter = {} as any;
-
-      // authentication FinaticSession required
-      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
-
-      // authentication FinaticSessionBearer required
-      // http bearer authentication required
-      await setBearerAuthToObject(localVarHeaderParameter, configuration);
-
-      if (limit !== undefined) {
-        localVarQueryParameter['limit'] = limit;
-      }
-
-      if (offset !== undefined) {
-        localVarQueryParameter['offset'] = offset;
-      }
-
-      if (pageToken !== undefined) {
-        localVarQueryParameter['pageToken'] = pageToken;
       }
 
       localVarHeaderParameter['Accept'] = 'application/json';
@@ -1550,7 +1472,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @summary List Account Balances
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -1763,7 +1685,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} orderId
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1832,9 +1754,9 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @summary List Account Orders
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [syncBatchId]
-     * @param {string | null} [cursor]
+     * @param {string | null} [cursor] Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [clientOrderId] Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account\&#39;s most recent orders; cannot be combined with paging or sync-batch parameters.
      * @param {string | null} [xFinaticEnvironment]
@@ -1923,7 +1845,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @summary List Account Positions
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -1996,9 +1918,9 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @summary List Account Transactions
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [syncBatchId]
-     * @param {string | null} [cursor]
+     * @param {string | null} [cursor] Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -2452,47 +2374,6 @@ export const AccountsApiFp = function (configuration?: Configuration) {
       const localVarOperationServerBasePath =
         operationServerMap['AccountsApi.getAccountRealizedPnl']?.[localVarOperationServerIndex]
           ?.url;
-      return (axios, basePath) =>
-        createRequestFunction(
-          localVarAxiosArgs,
-          globalAxios,
-          BASE_PATH,
-          configuration
-        )(axios, localVarOperationServerBasePath || basePath);
-    },
-    /**
-     * List account-scoped balances, positions, transactions, or orders.
-     * @summary List Account Resource
-     * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-     * @param {string} resource
-     * @param {number} [limit]
-     * @param {number} [offset]
-     * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
-     * @param {string | null} [xFinaticEnvironment]
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    async getAccountResource(
-      accountId: string,
-      resource: string,
-      limit?: number,
-      offset?: number,
-      pageToken?: string | null,
-      xFinaticEnvironment?: string | null,
-      options?: RawAxiosRequestConfig
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ObjectListEnvelope>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getAccountResource(
-        accountId,
-        resource,
-        limit,
-        offset,
-        pageToken,
-        xFinaticEnvironment,
-        options
-      );
-      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-      const localVarOperationServerBasePath =
-        operationServerMap['AccountsApi.getAccountResource']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -3021,7 +2902,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @summary List Account Balances
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -3139,7 +3020,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} orderId
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -3178,9 +3059,9 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @summary List Account Orders
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [syncBatchId]
-     * @param {string | null} [cursor]
+     * @param {string | null} [cursor] Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [clientOrderId] Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account\&#39;s most recent orders; cannot be combined with paging or sync-batch parameters.
      * @param {string | null} [xFinaticEnvironment]
@@ -3227,7 +3108,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @summary List Account Positions
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -3267,9 +3148,9 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @summary List Account Transactions
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {number} [limit]
-     * @param {number} [offset]
+     * @param {number} [offset] Deprecated: use pageToken (meta.next_page_token). Still accepted.
      * @param {string | null} [syncBatchId]
-     * @param {string | null} [cursor]
+     * @param {string | null} [cursor] Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
      * @param {string | null} [pageToken] Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -3521,29 +3402,6 @@ export const AccountsApiFactory = function (
           requestParameters.startDate,
           requestParameters.endDate,
           requestParameters.baseCurrency,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
-        .then((request) => request(axios, basePath));
-    },
-    /**
-     * List account-scoped balances, positions, transactions, or orders.
-     * @summary List Account Resource
-     * @param {AccountsApiGetAccountResourceRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    getAccountResource(
-      requestParameters: AccountsApiGetAccountResourceRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<ObjectListEnvelope> {
-      return localVarFp
-        .getAccountResource(
-          requestParameters.accountId,
-          requestParameters.resource,
-          requestParameters.limit,
-          requestParameters.offset,
-          requestParameters.pageToken,
           requestParameters.xFinaticEnvironment,
           options
         )
@@ -4166,29 +4024,6 @@ export interface AccountsApiGetAccountRealizedPnlRequest {
 }
 
 /**
- * Request parameters for getAccountResource operation in AccountsApi.
- */
-export interface AccountsApiGetAccountResourceRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  readonly resource: string;
-
-  readonly limit?: number;
-
-  readonly offset?: number;
-
-  /**
-   * Opaque keyset pagination token: pass the previous response\&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
-   */
-  readonly pageToken?: string | null;
-
-  readonly xFinaticEnvironment?: string | null;
-}
-
-/**
  * Request parameters for getAccountRiskAdjustedAnalytics operation in AccountsApi.
  */
 export interface AccountsApiGetAccountRiskAdjustedAnalyticsRequest {
@@ -4499,6 +4334,9 @@ export interface AccountsApiListBalancesRequest {
 
   readonly limit?: number;
 
+  /**
+   * Deprecated: use pageToken (meta.next_page_token). Still accepted.
+   */
   readonly offset?: number;
 
   /**
@@ -4565,6 +4403,9 @@ export interface AccountsApiListOrderFillsRequest {
 
   readonly limit?: number;
 
+  /**
+   * Deprecated: use pageToken (meta.next_page_token). Still accepted.
+   */
   readonly offset?: number;
 
   readonly xFinaticEnvironment?: string | null;
@@ -4581,10 +4422,16 @@ export interface AccountsApiListOrdersRequest {
 
   readonly limit?: number;
 
+  /**
+   * Deprecated: use pageToken (meta.next_page_token). Still accepted.
+   */
   readonly offset?: number;
 
   readonly syncBatchId?: string | null;
 
+  /**
+   * Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
+   */
   readonly cursor?: string | null;
 
   /**
@@ -4611,6 +4458,9 @@ export interface AccountsApiListPositionsRequest {
 
   readonly limit?: number;
 
+  /**
+   * Deprecated: use pageToken (meta.next_page_token). Still accepted.
+   */
   readonly offset?: number;
 
   /**
@@ -4632,10 +4482,16 @@ export interface AccountsApiListTransactionsRequest {
 
   readonly limit?: number;
 
+  /**
+   * Deprecated: use pageToken (meta.next_page_token). Still accepted.
+   */
   readonly offset?: number;
 
   readonly syncBatchId?: string | null;
 
+  /**
+   * Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
+   */
   readonly cursor?: string | null;
 
   /**
@@ -4806,30 +4662,6 @@ export class AccountsApi extends BaseAPI {
         requestParameters.startDate,
         requestParameters.endDate,
         requestParameters.baseCurrency,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
-      .then((request) => request(this.axios, this.basePath));
-  }
-
-  /**
-   * List account-scoped balances, positions, transactions, or orders.
-   * @summary List Account Resource
-   * @param {AccountsApiGetAccountResourceRequest} requestParameters Request parameters.
-   * @param {*} [options] Override http request option.
-   * @throws {RequiredError}
-   */
-  public getAccountResource(
-    requestParameters: AccountsApiGetAccountResourceRequest,
-    options?: RawAxiosRequestConfig
-  ) {
-    return AccountsApiFp(this.configuration)
-      .getAccountResource(
-        requestParameters.accountId,
-        requestParameters.resource,
-        requestParameters.limit,
-        requestParameters.offset,
-        requestParameters.pageToken,
         requestParameters.xFinaticEnvironment,
         options
       )
