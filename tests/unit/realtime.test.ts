@@ -1,3 +1,5 @@
+import WebSocket from 'ws';
+
 import { FinaticApiError } from '../../src';
 import { RealtimeClient, RealtimeError } from '../../src/realtime';
 import type {
@@ -12,6 +14,7 @@ class FakeSocket implements RealtimeSocket {
   static instances: FakeSocket[] = [];
   onmessage: ((event: { data: string }) => void) | null = null;
   onclose: ((event: { code: number }) => void) | null = null;
+  onerror: ((event: unknown) => void) | null = null;
   sent: Array<Record<string, unknown>> = [];
   closed: number | undefined;
   constructor(readonly url: string) {
@@ -121,6 +124,87 @@ describe('RealtimeClient', () => {
     const second = FakeSocket.instances[1]!;
     second.receive({ type: 'ready', latestSequence: 99 });
     expect(second.sent).toContainEqual({ type: 'resume', fromSequence: 7 });
+  });
+
+  it('uses the default heartbeat for 0 and never pings in a tight loop', async () => {
+    const { client } = make();
+    client.subscribe({}, () => {});
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    socket.receive({ type: 'ready', latestSequence: 0, heartbeatSeconds: 0 });
+    jest.advanceTimersByTime(29_999);
+    expect(socket.sent.filter((m) => m['type'] === 'ping')).toHaveLength(0);
+    jest.advanceTimersByTime(1);
+    expect(socket.sent.filter((m) => m['type'] === 'ping')).toHaveLength(1);
+  });
+
+  it('delivers events without a string eventId instead of dropping them as duplicates', async () => {
+    const { client } = make();
+    const received: number[] = [];
+    client.subscribe({}, (e) => received.push(e.sequence));
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    socket.receive({ type: 'ready', latestSequence: 0 });
+    for (const sequence of [1, 2]) {
+      socket.receive({
+        type: 'event',
+        sequence,
+        subscriptionId: 's1',
+        event: { eventType: 'order.updated' },
+      });
+    }
+    expect(received).toEqual([1, 2]);
+  });
+
+  it('sets a socket error handler so an erroring ws-like socket cannot crash the process', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const { client } = make();
+    client.subscribe({}, () => {});
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    // A real `ws` socket is an EventEmitter that throws an 'error' event when no listener exists.
+    expect(typeof socket.onerror).toBe('function');
+    expect(() => socket.onerror?.({ message: 'ECONNREFUSED' })).not.toThrow();
+    socket.drop(1006);
+    expect(client.status).toBe('reconnecting');
+  });
+
+  it('keeps the error handler on a dropped socket', async () => {
+    const { client } = make();
+    const handle = client.subscribe({}, () => {});
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    handle.unsubscribe();
+    expect(() => socket.onerror?.({})).not.toThrow();
+  });
+
+  it('refuses a ws:// ticket URL except for localhost', async () => {
+    const { client } = make(async () => ({ ...ticket, url: 'ws://evil.test/ws' }));
+    client.subscribe({}, () => {});
+    await flush();
+    expect(FakeSocket.instances).toHaveLength(0);
+    expect(client.status).toBe('error');
+    const local = make(async () => ({ ...ticket, url: 'ws://localhost:8080/ws' }));
+    local.client.subscribe({}, () => {});
+    await flush();
+    expect(FakeSocket.instances).toHaveLength(1);
+  });
+
+  it('redacts the ticket from a socket constructor error', async () => {
+    class Throwing {
+      constructor(url: string) {
+        throw new SyntaxError(`Invalid URL: ${url}`);
+      }
+    }
+    const client = new RealtimeClient({
+      getTicket: async () => ticket,
+      WebSocket: Throwing as never,
+    });
+    client.subscribe({}, () => {});
+    await flush();
+    expect(client.status).toBe('error');
+    expect(client.getError()?.message).not.toContain('tk');
+    expect(client.getError()?.message).toContain('ticket=[redacted]');
   });
 
   it('emits resume gaps and moves the sequence forward', async () => {
@@ -279,8 +363,25 @@ describe('FinaticServer.realtime()', () => {
     await settle();
     expect(requests[0]).toMatchObject({ method: 'POST', path: '/api/v1/realtime/ticket' });
     expect(requests[0]?.headers['x-session-id']).toBe('sess');
-    expect(FakeSocket.instances[FakeSocket.instances.length - 1]?.url).toBe('wss://rt.test/ws?ticket=abc');
+    expect(FakeSocket.instances[FakeSocket.instances.length - 1]?.url).toBe(
+      'wss://rt.test/ws?ticket=abc'
+    );
     client.close();
+  });
+
+  it('close() closes the realtime socket and the next realtime() opens a new client', async () => {
+    const { finatic } = clientFor({
+      data: ok({ ticket: 'abc', url: 'wss://rt.test/ws', expires_at: 'soon' }),
+    });
+    finatic.setSessionContext('sess', 'co');
+    const client = finatic.realtime({ WebSocket: FakeSocket as never });
+    client.subscribe({}, () => {});
+    await settle();
+    const socket = FakeSocket.instances[FakeSocket.instances.length - 1]!;
+    await finatic.close();
+    expect(socket.closed).toBe(1000);
+    expect(client.status).toBe('closed');
+    expect(finatic.realtime({ WebSocket: FakeSocket as never })).not.toBe(client);
   });
 
   it('turns a ticket error into a fatal realtime error', async () => {
@@ -291,5 +392,21 @@ describe('FinaticServer.realtime()', () => {
     await settle();
     expect(client.status).toBe('error');
     expect(client.getError()).toMatchObject({ code: 403 });
+  });
+});
+
+describe('realtime with a real ws socket', () => {
+  it('survives a refused connection and reconnects instead of crashing the process', async () => {
+    jest.useRealTimers();
+    const client = new RealtimeClient({
+      getTicket: async () => ({ ticket: 'tk', url: 'ws://127.0.0.1:1/ws', expiresAt: '' }),
+      WebSocket: WebSocket as never,
+    });
+    const statuses: RealtimeStatus[] = [];
+    client.onStatusChange((s) => statuses.push(s));
+    client.subscribe({}, () => {});
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    client.close();
+    expect(statuses).toContain('reconnecting');
   });
 });

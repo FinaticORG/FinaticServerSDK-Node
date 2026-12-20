@@ -183,7 +183,9 @@ export class FinaticServer {
     return instance;
   }
 
+  /** Close the realtime socket (if opened) and release it. */
   async close(): Promise<void> {
+    this.realtimeClient?.close();
     delete this.realtimeClient;
   }
 

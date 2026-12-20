@@ -32,6 +32,8 @@ const DEDUPE_CAPACITY = 1_000;
 /** The server drops frames past `ready.limits.maxMessagesPerSecond` (10): sends are queued to stay under it. */
 const DEFAULT_MESSAGES_PER_SECOND = 10;
 const PACING_MARGIN_MS = 50;
+/** Smallest heartbeat honoured (the shared conformance scenario uses 0.1 s); 0 or less uses the default. */
+const MIN_HEARTBEAT_MS = 100;
 const FATAL_TICKET_STATUSES = new Set([400, 401, 403, 404, 422]);
 
 type StatusListener = (status: RealtimeStatus, error?: RealtimeError) => void;
@@ -57,6 +59,34 @@ const isSequence = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
 type ServerFrame = { type?: unknown } & Record<string, unknown>;
+
+/** `wss:` always; `ws:` only for localhost. */
+function isSecureSocketUrl(value: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(value);
+    return (
+      protocol === 'wss:' ||
+      (protocol === 'ws:' && ['localhost', '127.0.0.1', '[::1]'].includes(hostname))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Remove the one-time ticket (raw or URL-encoded) and any `ticket=` query value from error text. */
+function redactTicket(message: string, secrets: string[]): string {
+  let out = message;
+  for (const secret of secrets) {
+    if (secret) {
+      out = out
+        .split(secret)
+        .join('[redacted]')
+        .split(encodeURIComponent(secret))
+        .join('[redacted]');
+    }
+  }
+  return out.replace(/ticket=[^&\s"']*/g, 'ticket=[redacted]');
+}
 
 /** See the file comment. */
 export class RealtimeClientCore<
@@ -185,6 +215,8 @@ export class RealtimeClientCore<
       return;
     }
     socket.onmessage = socket.onclose = null;
+    // Keep a no-op: a late 'error' on a dropped `ws` socket must not crash the process.
+    socket.onerror = () => {};
     try {
       socket.close(1000);
     } catch {
@@ -205,9 +237,13 @@ export class RealtimeClientCore<
     const generation = ++this.generation;
     this.setStatus(this.attempt === 0 ? 'connecting' : 'reconnecting');
     let url: string;
+    let ticketValue: string;
+    let base: string;
     try {
-      const { ticket, url: base } = await this.options.getTicket();
-      url = `${base}${base.includes('?') ? '&' : '?'}ticket=${encodeURIComponent(ticket)}`;
+      const issued = await this.options.getTicket();
+      ticketValue = issued.ticket;
+      base = issued.url;
+      url = `${base}${base.includes('?') ? '&' : '?'}ticket=${encodeURIComponent(ticketValue)}`;
     } catch (error) {
       if (generation === this.generation) {
         this.handleTicketFailure(error);
@@ -215,6 +251,12 @@ export class RealtimeClientCore<
       return;
     }
     if (generation !== this.generation) {
+      return;
+    }
+    if (!isSecureSocketUrl(base)) {
+      this.fail(
+        new RealtimeError('Realtime URL must use wss:// (ws:// is only allowed for localhost)')
+      );
       return;
     }
     const SocketConstructor =
@@ -228,11 +270,19 @@ export class RealtimeClientCore<
       socket = new SocketConstructor(url);
     } catch (error) {
       this.fail(
-        new RealtimeError(error instanceof Error ? error.message : 'WebSocket open failed')
+        new RealtimeError(
+          redactTicket(error instanceof Error ? error.message : 'WebSocket open failed', [
+            ticketValue,
+            url,
+          ])
+        )
       );
       return;
     }
     this.socket = socket;
+    // `ws` is an EventEmitter and throws an unhandled 'error' (ECONNREFUSED, a rejected upgrade) as an
+    // uncaught exception; the 'close' that follows drives the reconnect.
+    socket.onerror = () => {};
     socket.onmessage = (event) => this.handleMessage(event.data);
     socket.onclose = (event) => {
       this.socket = null;
@@ -335,9 +385,10 @@ export class RealtimeClientCore<
     } else {
       this.send({ type: 'resume', fromSequence: this.lastSequence });
     }
+    const heartbeat = frame['heartbeatSeconds'];
     this.startPing(
-      typeof frame['heartbeatSeconds'] === 'number'
-        ? frame['heartbeatSeconds'] * 1000
+      typeof heartbeat === 'number' && Number.isFinite(heartbeat) && heartbeat > 0
+        ? Math.max(heartbeat * 1000, MIN_HEARTBEAT_MS)
         : PING_INTERVAL_MS
     );
     this.setStatus('open');
@@ -358,7 +409,7 @@ export class RealtimeClientCore<
     }
     const subscription = this.subscriptions.get(subscriptionId);
     this.lastSequence = Math.max(this.lastSequence ?? 0, sequence);
-    if (!subscription || this.isDuplicate(subscription.id, event.eventId)) {
+    if (!subscription || this.isDuplicate(subscription.id, event.eventId as unknown)) {
       return;
     }
     try {
@@ -379,7 +430,11 @@ export class RealtimeClientCore<
   }
 
   /** At-least-once delivery: skip an event already handled for this subscription. */
-  private isDuplicate(subscriptionId: string, eventId: string): boolean {
+  private isDuplicate(subscriptionId: string, eventId: unknown): boolean {
+    // Without a string `eventId` there is nothing to dedupe on: deliver instead of dropping every later event.
+    if (typeof eventId !== 'string') {
+      return false;
+    }
     const key = `${subscriptionId}:${eventId}`;
     if (this.seen.has(key)) {
       return true;
