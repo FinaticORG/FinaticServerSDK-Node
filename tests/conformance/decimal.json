@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "description": "The decimal-preserving JSON rule (COV15-04; spec: decimal-rule.md). Money, price, quantity, balance, fee and rate values never pass through a binary float. parse: the raw JSON text is decoded by the SDK's own decoder (REST model, webhook, or realtime event, whichever carries the field) and the named field is read in the SDK's decimal type; expect is that value as a canonical decimal string. Compare as decimal values (1.50 equals 1.5; scale is not part of the contract; Swift Decimal and others do not keep trailing zeros) but never through a double. serialize: a decimal built from `value` (a decimal string) is written into a request body; `expect_wire_number` is the exact JSON number text (or, when the SDK writes decimals as strings, `value` itself) and re-parsing the body with the decimal decoder must give back `value`. Both number and string JSON inputs must be accepted wherever a decimal field is typed.",
+  "fields": ["quantity", "price", "limitPrice", "stopPrice", "balance", "commission"],
+  "parse": [
+    { "name": "quantity beyond double precision", "json": "{\"quantity\":0.1000000000000000055511}", "field": "quantity", "expect": "0.1000000000000000055511" },
+    { "name": "price with 19 significant digits", "json": "{\"price\":12345678901234567.89}", "field": "price", "expect": "12345678901234567.89" },
+    { "name": "both fields in one object", "json": "{\"quantity\":0.1000000000000000055511,\"price\":12345678901234567.89}", "fields": { "quantity": "0.1000000000000000055511", "price": "12345678901234567.89" } },
+    { "name": "18-decimal crypto balance", "json": "{\"balance\":0.000000000000000001}", "field": "balance", "expect": "0.000000000000000001" },
+    { "name": "large integer-valued money", "json": "{\"balance\":99999999999999999999.99}", "field": "balance", "expect": "99999999999999999999.99" },
+    { "name": "9007199254740993 (2^53 + 1) as integer", "json": "{\"quantity\":9007199254740993}", "field": "quantity", "expect": "9007199254740993" },
+    { "name": "negative commission", "json": "{\"commission\":-0.0000000000000000123}", "field": "commission", "expect": "-0.0000000000000000123" },
+    { "name": "exponent form is exact", "json": "{\"price\":1.5e-7}", "field": "price", "expect": "0.00000015" },
+    { "name": "string-typed decimal", "json": "{\"quantity\":\"0.1000000000000000055511\"}", "field": "quantity", "expect": "0.1000000000000000055511" },
+    { "name": "trailing zeros are not significant", "json": "{\"limitPrice\":187.2500}", "field": "limitPrice", "expect": "187.25" },
+    { "name": "zero", "json": "{\"stopPrice\":0}", "field": "stopPrice", "expect": "0" },
+    { "name": "nested in an array", "json": "{\"legs\":[{\"quantity\":0.1000000000000000055511}]}", "path": ["legs", 0, "quantity"], "expect": "0.1000000000000000055511" }
+  ],
+  "serialize": [
+    { "name": "a price that is not a double", "value": "12345678901234567.89", "expect_wire_number": "12345678901234567.89" },
+    { "name": "0.1 + 0.2 built as a decimal", "value": "0.3", "expect_wire_number": "0.3" },
+    { "name": "18-decimal quantity", "value": "0.000000000000000001", "expect_wire_number": "0.000000000000000001" },
+    { "name": "limit price", "value": "187.25", "expect_wire_number": "187.25" }
+  ]
+}

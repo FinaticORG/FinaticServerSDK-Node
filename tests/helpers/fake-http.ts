@@ -30,6 +30,8 @@ export interface Recorded {
   query: URLSearchParams;
   headers: Record<string, string>;
   body: unknown;
+  /** The request body exactly as sent (text), before any parsing. */
+  rawBody: unknown;
 }
 
 export type Script = Reply | ((request: Recorded) => Reply);
@@ -56,6 +58,7 @@ function record(config: InternalAxiosRequestConfig): Recorded {
   for (const [key, value] of Object.entries((config.params ?? {}) as Record<string, unknown>)) {
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
+  const rawBody: unknown = config.data;
   let body: unknown = config.data;
   if (typeof body === 'string') {
     try {
@@ -71,6 +74,7 @@ function record(config: InternalAxiosRequestConfig): Recorded {
     query: url.searchParams,
     headers,
     body,
+    rawBody,
   };
 }
 

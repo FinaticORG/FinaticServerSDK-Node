@@ -42,7 +42,7 @@ export interface AccountAllocation {
   outOfDateAccounts?: Array<OutOfDateAccount>;
   scope: AccountAllocationScopeEnum;
   totalCurrency?: string | null;
-  totalValue?: number | null;
+  totalValue?: string | null;
   /**
    * Total value per currency (key \'unknown\' when the broker gave none); null for a partial currency. Never converted or added across currencies.
    */

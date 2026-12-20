@@ -116,3 +116,12 @@ export * from './openapi/models/fdxwebhook-subscription-update';
 export * from './openapi/models/fdxwebhook-subscription';
 export * from './openapi/models/fdxwebhook-event-definition';
 export * from './webhooks';
+
+// Lossless decimals (COV15-04)
+export {
+  parseJsonLossless,
+  stringifyJsonLossless,
+  canonicalDecimal,
+  isDecimalField,
+  type DecimalString,
+} from './core/decimal';

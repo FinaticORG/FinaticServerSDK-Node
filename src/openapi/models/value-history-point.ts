@@ -20,12 +20,12 @@ export interface ValueHistoryPoint {
    * Accounts observed that day.
    */
   accounts: number;
-  buyingPower: number | null;
+  buyingPower: string | null;
   /**
    * Accounts not observed that day whose last value (at most 7 days old) is included in the totals, so a missed sync does not read as a drop. Days with no observed account stay gaps.
    */
   carriedAccounts?: number;
-  cash: number | null;
+  cash: string | null;
   /**
    * Day (America/New_York).
    */
@@ -38,8 +38,8 @@ export interface ValueHistoryPoint {
    * Expected accounts without a value that day.
    */
   missingAccounts?: number;
-  netExternalFlows: number | null;
-  observedTotalValue?: number | null;
+  netExternalFlows: string | null;
+  observedTotalValue?: string | null;
   /**
    * True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop.
    */
@@ -52,10 +52,10 @@ export interface ValueHistoryPoint {
    * Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set.
    */
   removedAccounts?: number;
-  removedValue?: number | null;
+  removedValue?: string | null;
   source: ValueHistoryPointSourceEnum | null;
   sourceSyncedAt: string | null;
-  totalValue: number | null;
+  totalValue: string | null;
 }
 
 export const ValueHistoryPointSourceEnum = {

@@ -16,7 +16,7 @@ export interface Streak {
   end: string;
   kind: StreakKindEnum;
   length: number;
-  netPnl: number;
+  netPnl: string;
   start: string;
 }
 

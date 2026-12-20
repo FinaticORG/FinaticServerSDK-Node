@@ -27,9 +27,9 @@ concurrency:
 
 jobs:
   sync:
-    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@a9ed132dc9bff477c54c29597740ad313880aa19
+    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@d94ed661a6fe600468874413a0a2ac2ddc52a786
     with:
-      tooling_ref: a9ed132dc9bff477c54c29597740ad313880aa19
+      tooling_ref: d94ed661a6fe600468874413a0a2ac2ddc52a786
       toolchain: node
       toolchain_version: "20.x"
       install_cmd: |

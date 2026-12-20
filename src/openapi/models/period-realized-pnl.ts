@@ -17,6 +17,6 @@ export interface PeriodRealizedPnl {
    * Month (YYYY-MM, New York).
    */
   period: string;
-  realizedPnl: number;
+  realizedPnl: string;
   trades: number;
 }

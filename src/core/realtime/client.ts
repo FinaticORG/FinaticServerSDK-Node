@@ -23,6 +23,7 @@ import {
   type RealtimeSubscribeOptionsOf,
   type RealtimeSubscription,
 } from './types';
+import { parseJsonLossless } from '../decimal';
 
 export const PING_INTERVAL_MS = 30_000;
 export const MAX_MISSED_PONGS = 2;
@@ -345,7 +346,7 @@ export class RealtimeClientCore<
   private handleMessage(data: unknown): void {
     let frame: ServerFrame;
     try {
-      frame = JSON.parse(String(data));
+      frame = parseJsonLossless<ServerFrame>(String(data));
     } catch {
       return;
     }

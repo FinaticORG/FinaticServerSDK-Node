@@ -18,10 +18,10 @@ export interface SymbolRealizedPnl {
    * Options priced with the standard 100 multiplier.
    */
   assumedMultiplier: boolean;
-  closedQuantity: number;
-  fees: number;
+  closedQuantity: string;
+  fees: string;
   instrumentId: string | null;
-  realizedPnl: number;
+  realizedPnl: string;
   /**
    * False when, in some account, the quantity the fills leave open differs from the quantity held now: history is incomplete.
    */
