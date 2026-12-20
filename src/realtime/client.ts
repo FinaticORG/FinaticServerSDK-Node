@@ -162,7 +162,7 @@ export class RealtimeClient {
     if (!socket) {
       return;
     }
-    socket.onmessage = socket.onclose = null;
+    socket.onopen = socket.onmessage = socket.onclose = null;
     try {
       socket.close(1000);
     } catch {
@@ -183,9 +183,13 @@ export class RealtimeClient {
     const generation = ++this.generation;
     this.setStatus(this.attempt === 0 ? 'connecting' : 'reconnecting');
     let url: string;
+    let authMessage: string;
     try {
       const { ticket, url: base } = await this.options.getTicket();
-      url = `${base}${base.includes('?') ? '&' : '?'}ticket=${encodeURIComponent(ticket)}`;
+      // The ticket is sent as the first message, never in the URL: URLs end up
+      // in proxy and access logs.
+      url = base;
+      authMessage = JSON.stringify({ type: 'auth', ticket });
     } catch (error) {
       if (generation === this.generation) {
         this.handleTicketFailure(error);
@@ -216,6 +220,7 @@ export class RealtimeClient {
       return;
     }
     this.socket = socket;
+    socket.onopen = () => socket.send(authMessage);
     socket.onmessage = (event) => this.handleMessage(event.data);
     socket.onclose = (event) => {
       this.socket = null;

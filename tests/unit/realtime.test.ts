@@ -10,20 +10,26 @@ import { clientFor, fail, ok } from '../helpers/fake-http';
 
 class FakeSocket implements RealtimeSocket {
   static instances: FakeSocket[] = [];
+  onopen: ((event: unknown) => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
   onclose: ((event: { code: number }) => void) | null = null;
   sent: Array<Record<string, unknown>> = [];
+  /** The ticket auth message (first message after open), kept apart from protocol frames. */
+  auth: Array<Record<string, unknown>> = [];
   closed: number | undefined;
   constructor(readonly url: string) {
     FakeSocket.instances.push(this);
   }
   send(data: string): void {
-    this.sent.push(JSON.parse(data) as Record<string, unknown>);
+    const message = JSON.parse(data) as Record<string, unknown>;
+    (message['type'] === 'auth' ? this.auth : this.sent).push(message);
   }
   close(code?: number): void {
     this.closed = code;
   }
   receive(frame: Record<string, unknown>): void {
+    // A real server answers only after the socket opened.
+    if (this.auth.length === 0) this.onopen?.({});
     this.onmessage?.({ data: JSON.stringify(frame) });
   }
   drop(code: number): void {
@@ -83,8 +89,11 @@ describe('RealtimeClient', () => {
     expect(client.status).toBe('connecting');
     await flush();
     const socket = FakeSocket.instances[0]!;
-    expect(socket.url).toBe('wss://rt.test/ws?ticket=tk%201');
+    // The ticket is never in the URL; it is the first message once open.
+    expect(socket.url).toBe('wss://rt.test/ws');
+    expect(socket.auth).toHaveLength(0);
     socket.receive({ type: 'ready', latestSequence: 10, heartbeatSeconds: 30 });
+    expect(socket.auth).toEqual([{ type: 'auth', ticket: 'tk 1' }]);
     expect(socket.sent[0]).toEqual({
       type: 'subscribe',
       requestId: 's1',
@@ -279,7 +288,7 @@ describe('FinaticServer.realtime()', () => {
     await settle();
     expect(requests[0]).toMatchObject({ method: 'POST', path: '/api/v1/realtime/ticket' });
     expect(requests[0]?.headers['x-session-id']).toBe('sess');
-    expect(FakeSocket.instances[FakeSocket.instances.length - 1]?.url).toBe('wss://rt.test/ws?ticket=abc');
+    expect(FakeSocket.instances[FakeSocket.instances.length - 1]?.url).toBe('wss://rt.test/ws');
     client.close();
   });
 
