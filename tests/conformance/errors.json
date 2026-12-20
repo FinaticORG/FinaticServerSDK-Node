@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "description": "Error normalization. Each SDK turns (status, headers, body) of a failed call into its typed API error and the fields listed in expect must match; fields not listed are not checked for that case. message: the SDK's message must CONTAIN this text (SDKs may prefix the code). category is one of AUTHENTICATION|AUTHORIZATION|VALIDATION|RATE_LIMITED|REAUTH_REQUIRED|PROVIDER_ERROR|CONFLICT|NOT_FOUND|INTERNAL: the category the API sent when it is one of these, else the code when it is one of these, else the legacy codes AUTH_ERROR->AUTHENTICATION, ACCESS_DENIED->AUTHORIZATION, VALIDATION_ERROR->VALIDATION, SESSION_NOT_FOUND/ACCOUNT_NOT_FOUND->NOT_FOUND, else REAUTH_REQUIRED when the message mentions reauth/re-authoriz, else PROVIDER_ERROR when it mentions provider/broker, else by status 401/403/404/409/422/429, else INTERNAL. code: the API code, or the category when there is none. retryable is true exactly for HTTP 429, 502, 503, 504 (the retry-policy statuses). field: error.field, else error.details.field, else first non-empty error.fields[].path, else error.details.errors[0].loc, else the first detail[].loc of the envelope; loc joined with '.'. trace_id: envelope trace_id, else error.trace_id, else the X-Trace-Id / X-Request-Id response header (header names are case-insensitive). null means none.",
+  "cases": [
+    {
+      "name": "api error with every field",
+      "status": 422,
+      "body": {
+        "error": {
+          "category": "VALIDATION",
+          "code": "INVALID_QUANTITY",
+          "message": "Quantity must be positive",
+          "details": {
+            "field": "quantity"
+          }
+        },
+        "trace_id": "tr-1"
+      },
+      "expect": {
+        "category": "VALIDATION",
+        "code": "INVALID_QUANTITY",
+        "message": "Quantity must be positive",
+        "status": 422,
+        "field": "quantity",
+        "trace_id": "tr-1",
+        "retryable": false
+      }
+    },
+    {
+      "name": "field: error.field wins",
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "X",
+          "message": "m",
+          "field": "a",
+          "details": {
+            "field": "b"
+          },
+          "fields": [
+            {
+              "path": "c"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "field": "a"
+      }
+    },
+    {
+      "name": "field: details.field",
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "X",
+          "message": "m",
+          "details": {
+            "field": "b",
+            "errors": [
+              {
+                "loc": [
+                  "body",
+                  "z"
+                ]
+              }
+            ]
+          },
+          "fields": [
+            {
+              "path": "c"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "field": "b"
+      }
+    },
+    {
+      "name": "field: first fields[].path with a value",
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "X",
+          "message": "m",
+          "fields": [
+            {
+              "path": ""
+            },
+            {
+              "path": "c"
+            },
+            {
+              "path": "d"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "field": "c"
+      }
+    },
+    {
+      "name": "field: details.errors[0].loc joined with dots",
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "X",
+          "message": "m",
+          "details": {
+            "errors": [
+              {
+                "loc": [
+                  "body",
+                  "legs",
+                  0,
+                  "qty"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "field": "body.legs.0.qty"
+      }
+    },
+    {
+      "name": "field: 422 detail[].loc on the envelope",
+      "status": 422,
+      "body": {
+        "detail": [
+          {
+            "loc": [
+              "query",
+              "limit"
+            ],
+            "msg": "bad",
+            "type": "x"
+          }
+        ]
+      },
+      "expect": {
+        "field": "query.limit"
+      }
+    },
+    {
+      "name": "field: none",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "X",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "field": null
+      }
+    },
+    {
+      "name": "supplied valid category is kept",
+      "status": 503,
+      "body": {
+        "error": {
+          "category": "PROVIDER_ERROR",
+          "code": "UPSTREAM_MAINTENANCE_WINDOW",
+          "message": "down"
+        }
+      },
+      "expect": {
+        "category": "PROVIDER_ERROR",
+        "code": "UPSTREAM_MAINTENANCE_WINDOW",
+        "retryable": true
+      }
+    },
+    {
+      "name": "category from status: 401",
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "TOKEN_EXPIRED",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "category": "AUTHENTICATION",
+        "code": "TOKEN_EXPIRED",
+        "retryable": false
+      }
+    },
+    {
+      "name": "category from status: 403",
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "NOPE",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "category": "AUTHORIZATION"
+      }
+    },
+    {
+      "name": "category from status: 404",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOPE",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "category": "NOT_FOUND"
+      }
+    },
+    {
+      "name": "category from status: 409",
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "IDEMPOTENCY_KEY_REUSED",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "category": "CONFLICT",
+        "code": "IDEMPOTENCY_KEY_REUSED"
+      }
+    },
+    {
+      "name": "category from status: 422 and missing code",
+      "status": 422,
+      "body": {
+        "error": {
+          "message": "The synthetic request is invalid"
+        }
+      },
+      "expect": {
+        "category": "VALIDATION",
+        "code": "VALIDATION",
+        "message": "The synthetic request is invalid"
+      }
+    },
+    {
+      "name": "category from status: 429",
+      "status": 429,
+      "body": {
+        "error": {
+          "code": "BROKER_BURST_LIMIT_REACHED",
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "category": "RATE_LIMITED",
+        "code": "BROKER_BURST_LIMIT_REACHED",
+        "retryable": true
+      },
+      "headers": {
+        "Retry-After": "7"
+      }
+    },
+    {
+      "name": "unmapped 500 is INTERNAL",
+      "status": 500,
+      "body": {
+        "error": {
+          "code": "BOOM",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "category": "INTERNAL",
+        "code": "BOOM",
+        "retryable": false
+      }
+    },
+    {
+      "name": "502/503/504 are retryable",
+      "status": 503,
+      "body": {
+        "error": {
+          "code": "BOOM",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "retryable": true
+      }
+    },
+    {
+      "name": "body without an error object uses message and status",
+      "status": 500,
+      "body": {
+        "message": "Server exploded"
+      },
+      "expect": {
+        "message": "Server exploded",
+        "category": "INTERNAL",
+        "code": "INTERNAL",
+        "status": 500
+      }
+    },
+    {
+      "name": "trace id from the X-Trace-Id header",
+      "status": 500,
+      "body": {
+        "error": {
+          "code": "BOOM",
+          "message": "m"
+        }
+      },
+      "expect": {
+        "trace_id": "hdr-9"
+      },
+      "headers": {
+        "X-Trace-Id": "hdr-9"
+      }
+    }
+  ]
+}

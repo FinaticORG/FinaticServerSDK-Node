@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "description": "Retry and idempotency. retryable_requests: method + request headers -> may the SDK resend it. retryable_statuses: statuses the transport retries. retry_after: Retry-After header value -> wait in milliseconds (null = absent/malformed), evaluated at now_utc; a past HTTP-date is 0. backoff: retry number (0-based) and a fixed random draw r in [0,1) -> floor(r * min(8000, 500 * 2^attempt)) ms (full jitter). retry_after_max_ms: a longer Retry-After stops retrying. max_retries_default: retries after the first attempt. Header names are case-insensitive.",
+  "constants": {
+    "max_retries_default": 3,
+    "base_delay_ms": 500,
+    "max_backoff_ms": 8000,
+    "retry_after_max_ms": 60000,
+    "idempotency_header": "Idempotency-Key",
+    "retryable_statuses": [
+      429,
+      502,
+      503,
+      504
+    ]
+  },
+  "now_utc": "2015-10-21T07:27:50Z",
+  "retryable_requests": [
+    {
+      "method": "GET",
+      "headers": {},
+      "expect": true
+    },
+    {
+      "method": "get",
+      "headers": {},
+      "expect": true
+    },
+    {
+      "method": "HEAD",
+      "headers": {},
+      "expect": true
+    },
+    {
+      "method": "OPTIONS",
+      "headers": {},
+      "expect": true
+    },
+    {
+      "method": "POST",
+      "headers": {},
+      "expect": false
+    },
+    {
+      "method": "POST",
+      "headers": {
+        "Idempotency-Key": "k-1"
+      },
+      "expect": true
+    },
+    {
+      "method": "POST",
+      "headers": {
+        "idempotency-key": "k-1"
+      },
+      "expect": true
+    },
+    {
+      "method": "POST",
+      "headers": {
+        "Idempotency-Key": "   "
+      },
+      "expect": false
+    },
+    {
+      "method": "PUT",
+      "headers": {},
+      "expect": false
+    },
+    {
+      "method": "PATCH",
+      "headers": {
+        "Idempotency-Key": "k-1"
+      },
+      "expect": true
+    },
+    {
+      "method": "DELETE",
+      "headers": {},
+      "expect": false
+    },
+    {
+      "method": "DELETE",
+      "headers": {
+        "Idempotency-Key": "k-1"
+      },
+      "expect": true
+    }
+  ],
+  "retryable_statuses": [
+    {
+      "status": 200,
+      "expect": false
+    },
+    {
+      "status": 301,
+      "expect": false
+    },
+    {
+      "status": 400,
+      "expect": false
+    },
+    {
+      "status": 401,
+      "expect": false
+    },
+    {
+      "status": 404,
+      "expect": false
+    },
+    {
+      "status": 408,
+      "expect": false
+    },
+    {
+      "status": 409,
+      "expect": false
+    },
+    {
+      "status": 422,
+      "expect": false
+    },
+    {
+      "status": 429,
+      "expect": true
+    },
+    {
+      "status": 500,
+      "expect": false
+    },
+    {
+      "status": 501,
+      "expect": false
+    },
+    {
+      "status": 502,
+      "expect": true
+    },
+    {
+      "status": 503,
+      "expect": true
+    },
+    {
+      "status": 504,
+      "expect": true
+    }
+  ],
+  "retry_after": [
+    {
+      "value": "3",
+      "expect_ms": 3000
+    },
+    {
+      "value": "0",
+      "expect_ms": 0
+    },
+    {
+      "value": "1.5",
+      "expect_ms": 1500
+    },
+    {
+      "value": " 7 ",
+      "expect_ms": 7000
+    },
+    {
+      "value": "Wed, 21 Oct 2015 07:28:00 GMT",
+      "expect_ms": 10000
+    },
+    {
+      "value": "Wed, 21 Oct 2015 07:27:00 GMT",
+      "expect_ms": 0
+    },
+    {
+      "value": "soon",
+      "expect_ms": null
+    },
+    {
+      "value": "",
+      "expect_ms": null
+    },
+    {
+      "value": null,
+      "expect_ms": null
+    }
+  ],
+  "backoff": [
+    {
+      "attempt": 0,
+      "random": 0.5,
+      "expect_ms": 250
+    },
+    {
+      "attempt": 0,
+      "random": 0.0,
+      "expect_ms": 0
+    },
+    {
+      "attempt": 1,
+      "random": 0.5,
+      "expect_ms": 500
+    },
+    {
+      "attempt": 2,
+      "random": 0.25,
+      "expect_ms": 500
+    },
+    {
+      "attempt": 3,
+      "random": 0.5,
+      "expect_ms": 2000
+    },
+    {
+      "attempt": 4,
+      "random": 0.5,
+      "expect_ms": 4000
+    },
+    {
+      "attempt": 5,
+      "random": 0.5,
+      "expect_ms": 4000
+    },
+    {
+      "attempt": 12,
+      "random": 0.75,
+      "expect_ms": 6000
+    }
+  ],
+  "idempotency": {
+    "required_for": [
+      "place_order",
+      "modify_order",
+      "cancel_order"
+    ],
+    "blank_key_rejected": true,
+    "generated_key_pattern": "^[A-Za-z0-9_-]{16,128}$",
+    "generated_keys_unique": true
+  }
+}

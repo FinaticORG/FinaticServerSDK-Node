@@ -14,9 +14,9 @@ describe('portal asset/capability filter serialization', () => {
     expect(url.searchParams.get('existing')).toBe('1');
   });
 
-  it('merges and de-duplicates aliases', () => {
+  it('merges and de-duplicates aliases (trimmed, case kept)', () => {
     const url = new URL(appendAssetTypesToURL(base, ['Equity', 'equity', ' crypto ']));
-    expect(url.searchParams.get('asset_classes')).toBe('equity,crypto');
+    expect(url.searchParams.get('asset_classes')).toBe('Equity,equity,crypto');
     expect(appendAssetClassesToURL).toBe(appendAssetTypesToURL);
   });
 

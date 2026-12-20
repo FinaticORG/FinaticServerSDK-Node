@@ -57,6 +57,7 @@ export type { PortalUrlParams } from './helpers/portal';
 export {
   DEFAULT_MAX_RETRIES,
   DEFAULT_RETRY_OPTIONS,
+  RETRYABLE_STATUS_CODES,
   backoffDelay,
   isRetryableRequest,
   parseRetryAfter,
