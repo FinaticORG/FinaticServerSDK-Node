@@ -29,6 +29,9 @@ export const FDXOrderStatus = {
   Replaced: 'REPLACED',
   Rejected: 'REJECTED',
   Expired: 'EXPIRED',
+  Assigned: 'ASSIGNED',
+  Exercised: 'EXERCISED',
+  Corrected: 'CORRECTED',
 } as const;
 
 export type FDXOrderStatus = (typeof FDXOrderStatus)[keyof typeof FDXOrderStatus];

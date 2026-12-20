@@ -73,6 +73,8 @@ export interface RealtimeSocket {
   // Event params are `any` so the DOM `WebSocket` type is assignable.
   onmessage: ((event: any) => void) | null;
   onclose: ((event: any) => void) | null;
+  /** Optional: the client sets a no-op so an `ws` 'error' event cannot crash the process; `onclose` drives the retry. */
+  onerror?: ((event: any) => void) | null;
   send(data: string): void;
   close(code?: number, reason?: string): void;
 }

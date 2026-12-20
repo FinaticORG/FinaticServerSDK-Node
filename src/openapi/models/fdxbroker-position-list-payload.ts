@@ -15,8 +15,11 @@
 // May contain unused imports in some cases
 // @ts-ignore
 import type { FDXBrokerPosition } from './fdxbroker-position';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { PageMeta } from './page-meta';
 
 export interface FDXBrokerPositionListPayload {
   data?: Array<FDXBrokerPosition> | null;
-  meta?: { [key: string]: any } | null;
+  meta?: PageMeta | null;
 }

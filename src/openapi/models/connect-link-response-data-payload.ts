@@ -14,15 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { FDXOrdersSyncSummaryChangeCounts } from './fdxorders-sync-summary-change-counts';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { FDXSyncSummaryChangeCounts } from './fdxsync-summary-change-counts';
+import type { ConnectLinkResponseData } from './connect-link-response-data';
 
-export interface Changecounts {
-  created: number;
-  deleted: number;
-  fillsCreated: number;
-  unchanged: number;
-  updated: number;
+export interface ConnectLinkResponseDataPayload {
+  data?: ConnectLinkResponseData | null;
+  meta?: { [key: string]: any } | null;
 }

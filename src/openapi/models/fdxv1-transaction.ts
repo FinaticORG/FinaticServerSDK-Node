@@ -35,7 +35,7 @@ export interface FDXV1Transaction {
    * POSTED, PENDING, CANCELLED, REVERSED or FAILED.
    */
   status: string;
-  transactionAmount: Transactionamount;
+  transactionAmount?: Transactionamount | null;
   transactionDate: string;
   transactionId?: string | null;
   /**
