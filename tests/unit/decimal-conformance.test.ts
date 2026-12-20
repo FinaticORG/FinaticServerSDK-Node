@@ -135,6 +135,23 @@ describe('decimal vectors: serialize', () => {
     expectDecimal((parseJsonLossless(raw) as { order: { price: unknown } }).order.price, c.value);
   });
 
+  it.each(vectors.serialize_float)('float $name', async (c) => {
+    const { finatic, requests } = clientFor({ data: ok({ order: {} }) as unknown as object });
+    await finatic.createAccountOrder({
+      accountId: 'a1',
+      idempotencyKey: 'k1',
+      body: { order: { symbol: 'X', quantity: Number(c.double), price: Number(c.double), orderQty: Number(c.double) } },
+    });
+    const raw = String(requests[0]!.rawBody);
+    expect(raw).toContain(`"price":${c.expect_wire_number},`);
+    expect(raw).toContain(`"quantity":${c.expect_wire_number},`);
+    expect(raw).toContain(`"orderQty":${c.expect_wire_number}`);
+  });
+
+  it.each(vectors.serialize_float_reject)('rejects %s', (text) => {
+    expect(() => stringifyJsonLossless({ price: Number(text) })).toThrow(TypeError);
+  });
+
   it('legacy flat snake_case bodies and non-decimal strings', () => {
     const text = stringifyJsonLossless({ limit_price: '187.25', clientOrderId: '187.25', n: [1] });
     expect(text).toBe('{"limit_price":187.25,"clientOrderId":"187.25","n":[1]}');

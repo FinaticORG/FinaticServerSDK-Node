@@ -329,7 +329,9 @@ Money, price, quantity, balance, fee and rate fields are decimal **strings** (`"
 never `number`: a double rounds anything past about 15 significant digits. Responses and webhook /
 realtime events keep the exact digits (`verifyWebhook` and `RealtimeClient` do this for you); if you
 parse a webhook yourself, use `parseJsonLossless` from the package, not `JSON.parse`. Order bodies take
-decimal strings (`price: '187.25'`) and send their exact digits as a JSON number. Do arithmetic with a
+decimal strings (`price: '187.25'`) and send their exact digits as a JSON number. A native `number` is still accepted
+for compatibility and is sent as its shortest round-trip digits (`0.1` is sent as `0.1`); `NaN`/`Infinity` throw.
+Do arithmetic with a
 decimal library (`decimal.js`, `big.js`), not `Number`.
 
 ## Embed Connect

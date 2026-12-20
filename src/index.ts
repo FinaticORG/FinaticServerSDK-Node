@@ -123,5 +123,7 @@ export {
   stringifyJsonLossless,
   canonicalDecimal,
   isDecimalField,
+  decimalFromNumber,
+  decimalInput,
   type DecimalString,
 } from './core/decimal';

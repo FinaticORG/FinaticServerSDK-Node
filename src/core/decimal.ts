@@ -12,7 +12,7 @@
 /** A decimal amount: the exact digits as text (`"0.1000000000000000055511"`), never a `number`. */
 export type DecimalString = string;
 
-// DECIMAL_FIELDS:begin (one name per entry; scripts/decimal_spec.py in each SDK reads this block)
+// DECIMAL_FIELDS:begin (GENERATED from sdk-conformance/decimal.json `fields` by sdk-tooling/decimal_fields.py; do not edit by hand. scripts/decimal_spec.py in each SDK reads this block)
 const DECIMAL_FIELD_LIST = [
   'accountValue',
   'amount',
@@ -31,8 +31,8 @@ const DECIMAL_FIELD_LIST = [
   'buyingPower',
   'cash',
   'cashBalance',
-  'closePriceAvg',
   'closedQuantity',
+  'closePriceAvg',
   'commission',
   'computedRealizedPnl',
   'contractMultiplier',
@@ -44,11 +44,11 @@ const DECIMAL_FIELD_LIST = [
   'difference',
   'expectancy',
   'fees',
+  'filledQuantity',
   'fillPrice',
   'fillQuantity',
   'fillsCostBasis',
   'fillsQuantity',
-  'filledQuantity',
   'grossPnl',
   'grossPositionValue',
   'grossRealizedPnl',
@@ -67,11 +67,13 @@ const DECIMAL_FIELD_LIST = [
   'observedTotalValue',
   'openPrice',
   'openQuantity',
+  'orderQty',
   'partialRealizedPnl',
   'pendingBalance',
   'perTrade',
   'positionsValue',
   'price',
+  'qty',
   'quantity',
   'rate',
   'realizedPnl',
@@ -87,13 +89,11 @@ const DECIMAL_FIELD_LIST = [
   'totalCashValue',
   'totalRealizedPnl',
   'totalValue',
+  'trailAmount',
   'transactionAmount',
   'turnover',
   'unattributedValue',
   'units',
-  'orderQty',
-  'qty',
-  'trailAmount',
   'unrealizedPl',
   'unrealizedProfitLoss',
   'value',
@@ -304,6 +304,25 @@ export function decimalWireText(value: string): string {
   return value.trim();
 }
 
+/**
+ * A native float as an exact decimal string (decimal-rule.md, "Floats"): the shortest round-trip digits
+ * (`0.1` -> `"0.1"`, never the binary expansion), in plain positional notation (`1e-7` -> `"0.0000001"`,
+ * `5` -> `"5"`). Throws `TypeError` on `NaN` and `Infinity`.
+ */
+export function decimalFromNumber(value: number): DecimalString {
+  if (!Number.isFinite(value)) {
+    throw new TypeError(`not a finite decimal amount: ${String(value)}`);
+  }
+  return canonicalDecimal(String(value));
+}
+
+/** An order-input amount (decimal string, native float, or bigint) as the exact decimal string for the wire. */
+export function decimalInput(value: string | number | bigint): DecimalString {
+  if (typeof value === 'number') return decimalFromNumber(value);
+  if (typeof value === 'bigint') return value.toString();
+  return decimalWireText(value);
+}
+
 function write(value: unknown, key: string | undefined): string | undefined {
   if (
     value !== null &&
@@ -318,7 +337,10 @@ function write(value: unknown, key: string | undefined): string | undefined {
         ? value.trim()
         : JSON.stringify(value);
     case 'number':
-      return JSON.stringify(value);
+      // a float under a decimal field is its shortest round-trip digits in positional notation (0.1 -> 0.1)
+      return key !== undefined && isDecimalField(key)
+        ? decimalFromNumber(value as number)
+        : JSON.stringify(value);
     case 'boolean':
       return value ? 'true' : 'false';
     case 'bigint':
