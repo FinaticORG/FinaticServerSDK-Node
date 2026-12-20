@@ -36,9 +36,10 @@ export interface PaginateOptions {
 }
 
 /**
- * Yield every row of a paged list call. Stops when `has_more` is false, the next token is empty or
- * repeated, or the next offset does not advance. An API error on any page throws
- * {@link FinaticApiError}.
+ * Yield every row of a paged list call. Stops when `has_more` is false. An API error on any page throws
+ * {@link FinaticApiError}, and so does a page the iterator cannot trust: `has_more` with a missing,
+ * empty or repeated (seen on any earlier page) token, a next offset that does not advance, or `data`
+ * that is present but not a list. A truncated listing never looks complete.
  *
  * @example
  * ```typescript-server
@@ -47,6 +48,11 @@ export interface PaginateOptions {
  * }
  * ```
  */
+function brokenPage(options: PaginateOptions, reason: string): FinaticApiError {
+  const prefix = options.label ? `Listing ${options.label} failed` : 'Pagination failed';
+  return new FinaticApiError(`${prefix}: ${reason}`, { code: 'INVALID_PAGE' });
+}
+
 export async function* paginate<Row = unknown>(
   fetchPage: (cursor: PageCursor) => Promise<EnvelopeInput>,
   options: PaginateOptions = {}
@@ -54,6 +60,7 @@ export async function* paginate<Row = unknown>(
   const offsetMode = options.mode === 'offset';
   let pageToken = options.pageToken;
   let offset = options.offset;
+  const seenTokens = new Set<string>(pageToken === undefined ? [] : [pageToken]);
   for (;;) {
     const page = readEnvelope(
       await fetchPage({
@@ -70,7 +77,10 @@ export async function* paginate<Row = unknown>(
       throw error;
     }
     const rows = page?.success?.data;
-    for (const row of Array.isArray(rows) ? rows : []) {
+    if (rows !== undefined && rows !== null && !Array.isArray(rows)) {
+      throw brokenPage(options, 'page data is not a list');
+    }
+    for (const row of rows ?? []) {
       yield row as Row;
     }
     const meta = successMeta(page);
@@ -80,14 +90,18 @@ export async function* paginate<Row = unknown>(
     if (offsetMode) {
       const next = meta.next_offset;
       if (typeof next !== 'number' || next <= (offset ?? 0)) {
-        return;
+        throw brokenPage(options, 'has_more is true but next_offset does not advance');
       }
       offset = next;
     } else {
       const next = meta.next_page_token;
-      if (typeof next !== 'string' || next.length === 0 || next === pageToken) {
-        return;
+      if (typeof next !== 'string' || next.length === 0) {
+        throw brokenPage(options, 'has_more is true but next_page_token is missing');
       }
+      if (seenTokens.has(next)) {
+        throw brokenPage(options, 'next_page_token repeats an earlier page');
+      }
+      seenTokens.add(next);
       pageToken = next;
     }
   }

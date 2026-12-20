@@ -19,11 +19,11 @@ describe('paginate', () => {
     expect(seen).toEqual([{}, { pageToken: 't1' }]);
   });
 
-  it('walks offset pages and stops when the offset does not advance', async () => {
+  it('walks offset pages', async () => {
     const seen: unknown[] = [];
     const pages = [
       page(['a'], { has_more: true, next_offset: 1 }),
-      page(['b'], { has_more: true, next_offset: 1 }),
+      page(['b'], { has_more: false }),
     ];
     const rows = await collect(
       paginate<string>(
@@ -38,19 +38,52 @@ describe('paginate', () => {
     expect(seen).toEqual([{}, { offset: 1 }]);
   });
 
-  it('stops on a repeated or empty token', async () => {
-    let calls = 0;
-    const repeated = await collect(
-      paginate<number>(async () => {
-        calls += 1;
-        return page([calls], { has_more: true, next_page_token: 'same' });
-      })
-    );
-    expect(repeated).toEqual([1, 2]);
-    const empty = await collect(
-      paginate<number>(async () => page([9], { has_more: true, next_page_token: '' }))
-    );
-    expect(empty).toEqual([9]);
+  it('throws when has_more but the offset does not advance, after yielding the page rows', async () => {
+    const pages = [
+      page(['a'], { has_more: true, next_offset: 1 }),
+      page(['b'], { has_more: true, next_offset: 1 }),
+    ];
+    const rows: string[] = [];
+    await expect(
+      (async () => {
+        for await (const r of paginate<string>(async () => pages.shift()!, { mode: 'offset' }))
+          rows.push(r);
+      })()
+    ).rejects.toMatchObject({ name: 'FinaticApiError', code: 'INVALID_PAGE' });
+    expect(rows).toEqual(['a', 'b']);
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+    ['not a string', 7],
+  ])('throws when has_more but the token is %s', async (_n, token) => {
+    await expect(
+      collect(paginate<number>(async () => page([9], { has_more: true, next_page_token: token })))
+    ).rejects.toMatchObject({ code: 'INVALID_PAGE', message: expect.stringContaining('missing') });
+  });
+
+  it('throws on a token repeated on any earlier page (A, B, A) and on the start token', async () => {
+    const tokens = ['A', 'B', 'A'];
+    await expect(
+      collect(
+        paginate<number>(async () => page([1], { has_more: true, next_page_token: tokens.shift() }))
+      )
+    ).rejects.toMatchObject({ code: 'INVALID_PAGE', message: expect.stringContaining('repeats') });
+    await expect(
+      collect(
+        paginate<number>(async () => page([1], { has_more: true, next_page_token: 'S' }), {
+          pageToken: 'S',
+          label: 'orders',
+        })
+      )
+    ).rejects.toThrow('Listing orders failed');
+  });
+
+  it('throws when page data is present but not a list', async () => {
+    await expect(
+      collect(paginate<number>(async () => page({ rows: [] } as never, { has_more: false })))
+    ).rejects.toMatchObject({ code: 'INVALID_PAGE' });
   });
 
   it('throws FinaticApiError when a later page fails', async () => {
@@ -118,23 +151,22 @@ describe('pagination iterators', () => {
     expect(requests[1]?.query.get('offset')).toBe('2');
   });
 
-  it('iterateOrderFills stops on a non-advancing offset', async () => {
+  it('iterateOrderFills throws on a non-advancing offset', async () => {
     const { finatic, requests } = clientFor([
       { data: page(['a'], { has_more: true, next_offset: 5 }) },
       { data: page(['b'], { has_more: true, next_offset: 5 }) },
     ]);
-    expect(await collect(finatic.iterateOrderFills({ accountId: 'a', orderId: 'o' }))).toEqual([
-      'a',
-      'b',
-    ]);
+    await expect(
+      collect(finatic.iterateOrderFills({ accountId: 'a', orderId: 'o' }))
+    ).rejects.toThrow(/Listing order fills failed: .*does not advance/);
     expect(requests).toHaveLength(2);
   });
 
   it('iterateOrderFills throws on an API error', async () => {
     const { finatic } = clientFor({ status: 404, data: fail('NOT_FOUND', 'missing') });
-    await expect(collect(finatic.iterateOrderFills({ accountId: 'a', orderId: 'o' }))).rejects.toThrow(
-      FinaticApiError
-    );
+    await expect(
+      collect(finatic.iterateOrderFills({ accountId: 'a', orderId: 'o' }))
+    ).rejects.toThrow(FinaticApiError);
   });
 
   it('labels a failure on a 2xx error envelope', async () => {
