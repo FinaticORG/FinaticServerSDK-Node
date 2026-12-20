@@ -28,6 +28,9 @@ export const MAX_MISSED_PONGS = 2;
 export const BACKOFF_BASE_MS = 500;
 export const BACKOFF_MAX_MS = 30_000;
 const DEDUPE_CAPACITY = 1_000;
+/** The server drops frames past `ready.limits.maxMessagesPerSecond` (10): sends are queued to stay under it. */
+const DEFAULT_MESSAGES_PER_SECOND = 10;
+const PACING_MARGIN_MS = 50;
 const FATAL_TICKET_STATUSES = new Set([400, 401, 403, 404, 422]);
 
 type StatusListener = (status: RealtimeStatus, error?: RealtimeError) => void;
@@ -73,6 +76,10 @@ export class RealtimeClient {
   private pendingPings = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private outbox: Array<Record<string, unknown>> = [];
+  private sentAt: number[] = [];
+  private rateLimit = DEFAULT_MESSAGES_PER_SECOND;
+  private drainTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private readonly options: RealtimeClientOptions) {}
 
@@ -157,6 +164,7 @@ export class RealtimeClient {
       this.reconnectTimer = null;
     }
     this.stopPing();
+    this.clearOutbox();
     this.dropSocket();
   }
 
@@ -310,6 +318,12 @@ export class RealtimeClient {
   private handleReady(frame: ServerFrame): void {
     this.ready = true;
     this.attempt = 0;
+    const limits = frame['limits'] as { maxMessagesPerSecond?: unknown } | undefined;
+    const perSecond = limits?.maxMessagesPerSecond;
+    this.rateLimit =
+      typeof perSecond === 'number' && Number.isInteger(perSecond) && perSecond > 0
+        ? perSecond
+        : DEFAULT_MESSAGES_PER_SECOND;
     this.subscriptions.forEach((subscription) => this.sendSubscribe(subscription));
     if (this.lastSequence === undefined) {
       this.lastSequence = typeof frame['latestSequence'] === 'number' ? frame['latestSequence'] : 0;
@@ -380,8 +394,7 @@ export class RealtimeClient {
     const gap: RealtimeResumeGap = {
       action: 'refresh_via_rest',
       fromSequence,
-      // null when the server holds no events; the declared type is a number.
-      earliestSequence: earliestSequence as number,
+      earliestSequence,
       latestSequence,
     };
     // The app reloads state now; later resumes start from the live position.
@@ -414,8 +427,54 @@ export class RealtimeClient {
     });
   }
 
+  /** Send now if the one-second window has room, else queue (in order) behind it. */
   private send(message: Record<string, unknown>): void {
+    if (!this.socket) {
+      return;
+    }
+    if (this.outbox.length === 0 && this.windowWait() === 0) {
+      this.write(message);
+      return;
+    }
+    this.outbox.push(message);
+    this.scheduleDrain();
+  }
+
+  /** Milliseconds until a frame may be sent without exceeding the per-second limit. */
+  private windowWait(): number {
+    if (this.sentAt.length < this.rateLimit) {
+      return 0;
+    }
+    const oldest = this.sentAt[this.sentAt.length - this.rateLimit]!;
+    return Math.max(oldest + 1000 + PACING_MARGIN_MS - Date.now(), 0);
+  }
+
+  private write(message: Record<string, unknown>): void {
+    this.sentAt.push(Date.now());
+    this.sentAt.splice(0, Math.max(this.sentAt.length - this.rateLimit, 0));
     this.socket?.send(JSON.stringify(message));
+  }
+
+  private scheduleDrain(): void {
+    if (this.drainTimer || this.outbox.length === 0) {
+      return;
+    }
+    this.drainTimer = setTimeout(() => {
+      this.drainTimer = null;
+      while (this.outbox.length > 0 && this.windowWait() === 0) {
+        this.write(this.outbox.shift()!);
+      }
+      this.scheduleDrain();
+    }, this.windowWait());
+  }
+
+  private clearOutbox(): void {
+    this.outbox = [];
+    this.sentAt = [];
+    if (this.drainTimer) {
+      clearTimeout(this.drainTimer);
+      this.drainTimer = null;
+    }
   }
 
   private startPing(intervalMs: number): void {

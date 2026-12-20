@@ -95,14 +95,16 @@ describe('realtime protocol simulator', () => {
       for (const step of scenario.client.steps) {
         const [kind, arg] = Object.entries(step)[0] as [string, any];
         if (kind === 'subscribe') {
-          const sub = client.subscribe(
-            {
-              ...(arg.events && { events: arg.events }),
-              ...(arg.accounts && { accounts: arg.accounts }),
-            },
-            (m) => delivered.push(`${m.subscriptionId}:${m.event.eventId}`)
-          );
-          subs.set(sub.id, sub);
+          for (let i = 0; i < (arg.count ?? 1); i++) {
+            const sub = client.subscribe(
+              {
+                ...(arg.events && { events: arg.events }),
+                ...(arg.accounts && { accounts: arg.accounts }),
+              },
+              (m) => delivered.push(`${m.subscriptionId}:${m.event.eventId}`)
+            );
+            subs.set(sub.id, sub);
+          }
         } else if (kind === 'unsubscribe') {
           subs.get(arg)!.unsubscribe();
         } else if (kind === 'sleep_ms') {
@@ -151,6 +153,11 @@ describe('realtime protocol simulator', () => {
       if (expected['statuses_in_order']) {
         expect(subsequence(expected['statuses_in_order'], statuses)).toBe(true);
       }
+      const ceilings: Array<number | null> = expected['max_reconnect_delay_ms'] ?? [];
+      ceilings.forEach((ceiling, i) => {
+        const delay = simReport['reconnect_delays_ms'][i];
+        if (ceiling !== null && delay !== undefined) expect(delay).toBeLessThanOrEqual(ceiling);
+      });
       for (const [key, value] of Object.entries(expected['sim'] ?? {})) {
         expect(simReport[key]).toEqual(value);
       }

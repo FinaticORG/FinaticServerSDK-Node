@@ -49,7 +49,8 @@ export interface RealtimeSubscription {
 export interface RealtimeResumeGap {
   action: 'refresh_via_rest';
   fromSequence: number;
-  earliestSequence: number;
+  /** Oldest sequence the server still holds; `null` when it holds none. */
+  earliestSequence: number | null;
   latestSequence: number;
 }
 

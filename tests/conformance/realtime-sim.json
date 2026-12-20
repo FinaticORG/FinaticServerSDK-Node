@@ -1,6 +1,6 @@
 {
  "version": 1,
- "description": "Scenarios for realtime_sim.py (see realtime-protocol.md). sockets[i].script is what the simulator does on the i-th WebSocket the client opens: send/send_raw/send_events (server to client), expect/expect_exact (the next client frame; partial or exact match), expect_no_frame_ms, expect_pings, expect_client_close (the code the client closes with), sleep_ms, close (server close frame with a code), drop (no close frame: the client sees 1006). sockets[i].pongs limits how many pings are answered (default: all). tickets[n].status scripts the n-th ticket request (default 200). The client key tells a client test harness what to do: steps (subscribe {events,accounts} -> ids s1, s2, ...; unsubscribe; sleep_ms; await status|delivered|gaps|errors|sockets_opened (a minimum count)|sim_done) and expect (delivered: 'subId:eventId' in order; delivered_count; delivered_last; final_status; error {code}; errors; gaps; statuses_in_order = a subsequence of the statuses the client reported; sim = fields of the simulator report). The simulator report must also be ok (no violation, every socket script finished). The id is the URL-safe scenario key; name and why are documentation.",
+ "description": "Scenarios for realtime_sim.py (see realtime-protocol.md). sockets[i].script is what the simulator does on the i-th WebSocket the client opens: send/send_raw/send_events (server to client), expect/expect_exact (the next client frame; partial or exact match), expect_no_frame_ms, expect_pings, expect_client_close (the code the client closes with), sleep_ms, close (server close frame with a code), drop (no close frame: the client sees 1006). sockets[i].pongs limits how many pings are answered (default: all). tickets[n].status scripts the n-th ticket request (default 200); ticket_value is the ticket issued ({n} = request number, default a plain string). The client key tells a client test harness what to do: steps (subscribe {events,accounts,count?} -> ids s1, s2, ... (count = that many identical subscriptions); unsubscribe; sleep_ms; await status|delivered|gaps|errors|sockets_opened (a minimum count)|sim_done) and expect (delivered: 'subId:eventId' in order; delivered_count; delivered_last; final_status; error {code}; errors; gaps; statuses_in_order = a subsequence of the statuses the client reported; sim = fields of the simulator report; max_reconnect_delay_ms = per reconnect an upper bound on report.reconnect_delays_ms, null = unchecked). The simulator report must also be ok (no violation, every socket script finished). The id is the URL-safe scenario key; name and why are documentation.",
  "scenarios": [
   {
    "id": "delivery-dedupe-and-first-connect",
@@ -2336,6 +2336,643 @@
      "s1:e1"
     ],
     "gaps": [],
+    "errors": [],
+    "sim": {
+     "sockets_opened": 2
+    }
+   }
+  },
+  {
+   "id": "close-4401-reconnects-at-once-every-time",
+   "name": "close 4401 reconnects at once every time",
+   "why": "4401 gets a new ticket immediately (no jitter); the attempt counter resets on ready, so a second 4401 on the next socket is immediate too.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 3
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4401
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 10
+       }
+      },
+      {
+       "close": 4401
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect": {
+        "type": "resume"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 3,
+     "tickets_requested": 3
+    },
+    "max_reconnect_delay_ms": [
+     250,
+     250
+    ]
+   }
+  },
+  {
+   "id": "backoff-delay-stays-under-the-ceiling",
+   "name": "backoff delay stays under the ceiling",
+   "why": "After 4429 the first wait is random * 500 ms at most (ceiling for attempt 0); a client that waits longer, or never jitters below it, is wrong. (The lower bound is random and cannot be asserted.)",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4429
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect": {
+        "type": "resume"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 2
+    },
+    "max_reconnect_delay_ms": [
+     800
+    ]
+   }
+  },
+  {
+   "id": "ticket-is-percent-encoded",
+   "name": "ticket is percent-encoded",
+   "why": "The ticket goes in the query string percent-encoded; space, +, /, =, &, ?, # and non-ASCII must round-trip to the exact ticket issued.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed"
+   },
+   "ticket_value": "a b+c/d=e&f?g#h \u00e9\u4e2d {n}"
+  },
+  {
+   "id": "long-ticket",
+   "name": "long ticket",
+   "why": "A 3000-character ticket (real tickets are signed JWTs of ~1 KB) survives the URL untruncated.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed"
+   },
+   "ticket_value": "eyJA1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_.{n}"
+  },
+  {
+   "id": "resubscribe-burst-is-paced-to-maxmessagespersecond",
+   "name": "resubscribe burst is paced to maxMessagesPerSecond",
+   "why": "With 12 subscriptions, the subscribes (and the resume after a reconnect) exceed 10 frames in a second if sent at once; the server drops the excess with rate_limited. A client queues its sends so that no one-second window holds more than ready.limits.maxMessagesPerSecond (10 if absent), in order. The simulator counts frames the way the server does and reports a violation.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {
+       "count": 12
+      }
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "closed"
+      }
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s2",
+        "subscriptionId": "s2"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s3",
+        "subscriptionId": "s3"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s4",
+        "subscriptionId": "s4"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s5",
+        "subscriptionId": "s5"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s6",
+        "subscriptionId": "s6"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s7",
+        "subscriptionId": "s7"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s8",
+        "subscriptionId": "s8"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s9",
+        "subscriptionId": "s9"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s10",
+        "subscriptionId": "s10"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s11",
+        "subscriptionId": "s11"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s12",
+        "subscriptionId": "s12"
+       }
+      },
+      {
+       "drop": true
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s2",
+        "subscriptionId": "s2"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s3",
+        "subscriptionId": "s3"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s4",
+        "subscriptionId": "s4"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s5",
+        "subscriptionId": "s5"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s6",
+        "subscriptionId": "s6"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s7",
+        "subscriptionId": "s7"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s8",
+        "subscriptionId": "s8"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s9",
+        "subscriptionId": "s9"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s10",
+        "subscriptionId": "s10"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s11",
+        "subscriptionId": "s11"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s12",
+        "subscriptionId": "s12"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 3
+       }
+      },
+      {
+       "close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed",
     "errors": [],
     "sim": {
      "sockets_opened": 2

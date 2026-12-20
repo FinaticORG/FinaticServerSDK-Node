@@ -31,6 +31,7 @@ from urllib.parse import parse_qs, urlsplit
 
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 MAX_MESSAGE_BYTES = 4096
+MAX_MESSAGES_PER_SECOND = 10
 CLIENT_FRAME_TYPES = {"subscribe", "unsubscribe", "ping", "resume"}
 STEP_TIMEOUT = 5.0
 
@@ -92,6 +93,8 @@ class Socket:
         self.close_code = None  # set when the client closed
         self.closed = asyncio.Event()
         self.pongs_left = spec.get("pongs", None)  # None = always
+        self.window_start = 0.0
+        self.window_count = 0
 
     async def send_json(self, obj):
         self.writer.write(frame_bytes(0x1, json.dumps(obj).encode()))
@@ -127,6 +130,14 @@ class Socket:
                     continue
                 if opcode != 0x1:
                     scenario.violate(f"client sent a non-text frame (opcode {opcode})")
+                    continue
+                now = time.monotonic()
+                if now - self.window_start >= 1.0:  # the server's fixed one-second window
+                    self.window_start, self.window_count = now, 0
+                self.window_count += 1
+                if self.window_count > MAX_MESSAGES_PER_SECOND:
+                    scenario.violate(f"client sent more than {MAX_MESSAGES_PER_SECOND} frames in one second")
+                    await self.send_json({"type": "error", "code": "rate_limited", "message": "Too many messages"})
                     continue
                 if len(data) > MAX_MESSAGE_BYTES:
                     scenario.violate("client frame over 4096 bytes")
@@ -166,7 +177,9 @@ class Scenario:
         self.completed = 0
         self.close_codes = []  # per socket: the code the client closed with (None = the server closed first)
         self.used_tickets = set()
-        self.log = []
+        self.issued = set()
+        self.opened_at = []  # monotonic time each socket was accepted
+        self.ended_at = []  # monotonic time each socket's script finished (server close/drop, or client close)
 
     def violate(self, text):
         self.violations.append(text)
@@ -180,6 +193,9 @@ class Scenario:
             "tickets_requested": self.tickets_requested,
             "sockets_opened": self.sockets_opened,
             "client_close_codes": self.close_codes,
+            # wait between the end of socket i and the acceptance of socket i+1, in ms
+            "reconnect_delays_ms": [round((self.opened_at[i + 1] - self.ended_at[i]) * 1000)
+                                    for i in range(min(len(self.ended_at), len(self.opened_at) - 1))],
         }
 
     async def run_socket(self, sock, index):
@@ -194,6 +210,7 @@ class Scenario:
             self.violate(f"socket {index}: {error}")
         finally:
             self.close_codes.append(sock.close_code)
+            self.ended_at.append(time.monotonic())
             if sock.close_code is None and not sock.writer.is_closing():
                 await sock.close(1000)
             reader_task.cancel()
@@ -306,8 +323,10 @@ class Simulator:
         if status != 200:
             return await self.json(writer, status, {"errors": [{"code": "scripted_failure", "message": f"scripted {status}"}]})
         host = headers.get("host", "127.0.0.1")
+        ticket = scenario.spec["ticket_value"].replace("{n}", str(n + 1)) if scenario.spec.get("ticket_value") else f"{scenario.name}-ticket-{n + 1}"
+        scenario.issued.add(ticket)
         await self.json(writer, 200, {
-            "ticket": f"{scenario.name}-ticket-{n + 1}",
+            "ticket": ticket,
             "url": f"ws://{host}/scenarios/{scenario.name}/v1/stream" + (f"?{scenario.spec['ticket_url_query']}" if scenario.spec.get("ticket_url_query") else ""),
             "expiresAt": "2099-01-01T00:00:30Z",
         })
@@ -328,9 +347,12 @@ class Simulator:
             scenario.violate(f"unscripted socket {index} (the client reconnected more often than the scenario allows)")
             await Socket(reader, writer, {}).close(1011)
             return
+        scenario.opened_at.append(time.monotonic())
         sock = Socket(reader, writer, spec)
         if not ticket:
             scenario.violate("socket opened without a ticket query parameter")
+        elif ticket not in scenario.issued:
+            scenario.violate("the ticket in the URL is not the ticket that was issued (encoding?)")
         elif ticket in scenario.used_tickets:
             scenario.violate(f"ticket reused: {ticket}")
             await sock.close(4401)
