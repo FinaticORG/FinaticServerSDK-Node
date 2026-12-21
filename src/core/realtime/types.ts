@@ -71,6 +71,7 @@ export interface RealtimeTicket {
 /** The subset of the WebSocket API the client uses (the global `WebSocket`, `ws`). */
 export interface RealtimeSocket {
   // Event params are `any` so the DOM `WebSocket` type is assignable.
+  onopen: ((event: any) => void) | null;
   onmessage: ((event: any) => void) | null;
   onclose: ((event: any) => void) | null;
   /** Optional: the client sets a no-op so an `ws` 'error' event cannot crash the process; `onclose` drives the retry. */
