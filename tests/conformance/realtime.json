@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "description": "Realtime protocol constants and decision tables every client must share. close_codes: what a client does when the socket closes with that code on its attempt-th reconnect (attempt 0 = first). fail = status error, no reconnect; closed = status closed; reconnect_now = new ticket at once; reconnect_backoff = full-jitter backoff. ticket_failures: HTTP status of a failed ticket request. backoff_ceiling_ms: reconnect attempt n waits random * min(backoff_max_ms, backoff_base_ms * 2^n). Frames are JSON objects with a type (ready, event, pong, resume_gap, error). dedupe is per subscription and eventId.",
+  "constants": {
+    "ping_interval_ms": 30000,
+    "max_missed_pongs": 2,
+    "backoff_base_ms": 500,
+    "backoff_max_ms": 30000,
+    "dedupe_capacity": 1000,
+    "ticket_query_parameter": "ticket"
+  },
+  "fatal_ticket_statuses": [
+    400,
+    401,
+    403,
+    404,
+    422
+  ],
+  "ticket_failures": [
+    {
+      "status": 400,
+      "expect": "fail"
+    },
+    {
+      "status": 401,
+      "expect": "fail"
+    },
+    {
+      "status": 403,
+      "expect": "fail"
+    },
+    {
+      "status": 404,
+      "expect": "fail"
+    },
+    {
+      "status": 422,
+      "expect": "fail"
+    },
+    {
+      "status": 429,
+      "expect": "reconnect_backoff"
+    },
+    {
+      "status": 500,
+      "expect": "reconnect_backoff"
+    },
+    {
+      "status": 502,
+      "expect": "reconnect_backoff"
+    },
+    {
+      "status": 503,
+      "expect": "reconnect_backoff"
+    }
+  ],
+  "close_codes": [
+    {
+      "code": 1000,
+      "attempt": 0,
+      "expect": "closed"
+    },
+    {
+      "code": 4400,
+      "attempt": 0,
+      "expect": "fail"
+    },
+    {
+      "code": 4403,
+      "attempt": 0,
+      "expect": "fail"
+    },
+    {
+      "code": 4401,
+      "attempt": 0,
+      "expect": "reconnect_now"
+    },
+    {
+      "code": 4410,
+      "attempt": 0,
+      "expect": "reconnect_now"
+    },
+    {
+      "code": 4401,
+      "attempt": 1,
+      "expect": "reconnect_backoff"
+    },
+    {
+      "code": 4429,
+      "attempt": 0,
+      "expect": "reconnect_backoff"
+    },
+    {
+      "code": 1006,
+      "attempt": 0,
+      "expect": "reconnect_backoff"
+    },
+    {
+      "code": 1011,
+      "attempt": 3,
+      "expect": "reconnect_backoff"
+    }
+  ],
+  "backoff_ceiling_ms": [
+    {
+      "attempt": 0,
+      "expect": 500
+    },
+    {
+      "attempt": 1,
+      "expect": 1000
+    },
+    {
+      "attempt": 3,
+      "expect": 4000
+    },
+    {
+      "attempt": 6,
+      "expect": 30000
+    },
+    {
+      "attempt": 20,
+      "expect": 30000
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "ready then event is delivered once per event id",
+      "frames": [
+        {
+          "type": "ready",
+          "latestSequence": 10,
+          "heartbeatSeconds": 30
+        },
+        {
+          "type": "event",
+          "sequence": 11,
+          "subscriptionId": "s1",
+          "event": {
+            "eventId": "e1",
+            "type": "account.updated"
+          }
+        },
+        {
+          "type": "event",
+          "sequence": 12,
+          "subscriptionId": "s1",
+          "event": {
+            "eventId": "e1",
+            "type": "account.updated"
+          }
+        },
+        {
+          "type": "event",
+          "sequence": 13,
+          "subscriptionId": "s1",
+          "event": {
+            "eventId": "e2",
+            "type": "account.updated"
+          }
+        }
+      ],
+      "expect": {
+        "delivered_event_ids": [
+          "e1",
+          "e2"
+        ],
+        "last_sequence": 13,
+        "first_sent": [
+          {
+            "type": "subscribe",
+            "requestId": "s1",
+            "subscriptionId": "s1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reconnect resumes from the last sequence",
+      "frames_first_socket": [
+        {
+          "type": "ready",
+          "latestSequence": 5
+        },
+        {
+          "type": "event",
+          "sequence": 6,
+          "subscriptionId": "s1",
+          "event": {
+            "eventId": "e1",
+            "type": "x"
+          }
+        }
+      ],
+      "close_code": 1006,
+      "frames_second_socket": [
+        {
+          "type": "ready",
+          "latestSequence": 9
+        }
+      ],
+      "expect": {
+        "second_socket_sent": [
+          {
+            "type": "subscribe",
+            "requestId": "s1",
+            "subscriptionId": "s1"
+          },
+          {
+            "type": "resume",
+            "fromSequence": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "resume gap tells the app to reload and moves the position to the live sequence",
+      "frames": [
+        {
+          "type": "ready",
+          "latestSequence": 1
+        },
+        {
+          "type": "resume_gap",
+          "fromSequence": 2,
+          "earliestSequence": 50,
+          "latestSequence": 90
+        }
+      ],
+      "expect": {
+        "gap": {
+          "action": "refresh_via_rest",
+          "fromSequence": 2,
+          "earliestSequence": 50,
+          "latestSequence": 90
+        },
+        "last_sequence": 90
+      }
+    }
+  ]
+}

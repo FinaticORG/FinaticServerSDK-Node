@@ -51,7 +51,7 @@ describeIntegration('FDX v1 sandbox portal (Node SDK)', () => {
 
     try {
       const portalContext = await createSandboxPortalSession(
-        finatic.v1,
+        finatic,
         bootstrap.sandboxApiKey,
         linkEmail
       );
@@ -85,7 +85,7 @@ describeIntegration('FDX v1 sandbox portal (Node SDK)', () => {
 
     try {
       const portalContext = await createSandboxPortalSession(
-        finatic.v1,
+        finatic,
         bootstrap.sandboxApiKey,
         linkEmail
       );
@@ -122,7 +122,7 @@ describeIntegration('FDX v1 sandbox portal (Node SDK)', () => {
 
     try {
       const portalContext = await createSandboxPortalSession(
-        finatic.v1,
+        finatic,
         bootstrap.sandboxApiKey,
         linkEmail
       );

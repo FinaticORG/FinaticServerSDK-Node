@@ -20,16 +20,16 @@ export interface RealizedTrade {
   assetClass: string;
   closedAt: string;
   direction: RealizedTradeDirectionEnum;
-  fees: number;
+  fees: string;
   /**
    * Quantity-weighted time the closed lots were held.
    */
   holdingHours: number;
-  quantity: number;
+  quantity: string;
   /**
    * Gross P&L minus fees.
    */
-  realizedPnl: number;
+  realizedPnl: string;
   reconciled: boolean;
   symbol: string;
 }

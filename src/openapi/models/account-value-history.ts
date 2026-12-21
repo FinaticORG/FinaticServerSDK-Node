@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { ConvertedTotal } from './converted-total';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { CurrencyValueHistory } from './currency-value-history';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -23,6 +26,7 @@ import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
  * Account value over time, per currency.
  */
 export interface AccountValueHistory {
+  converted?: ConvertedTotal | null;
   coverageStart: string | null;
   /**
    * One entry per currency; totals are never converted.
@@ -30,7 +34,7 @@ export interface AccountValueHistory {
   currencies: Array<CurrencyValueHistory>;
   endDate: string | null;
   groupBy?: AccountValueHistoryGroupByEnum | null;
-  latestValue?: number | null;
+  latestValue?: string | null;
   /**
    * Total value on the last day of each currency\'s series (key \'unknown\' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
    */

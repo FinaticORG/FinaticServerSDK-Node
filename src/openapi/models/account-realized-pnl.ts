@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { ConvertedTotal } from './converted-total';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { CurrencyRealizedPnl } from './currency-realized-pnl';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -38,13 +41,14 @@ export interface AccountRealizedPnl {
    * True when every computed instrument reconciled.
    */
   complete: boolean;
+  converted?: ConvertedTotal | null;
   coverage?: RealizedPnlCoverage | null;
   currencies: Array<CurrencyRealizedPnl>;
   endDate: string | null;
   fillsCoverageStart: string | null;
   method?: AccountRealizedPnlMethodEnum;
   notComputed: Array<NotComputed>;
-  realizedPnl?: number | null;
+  realizedPnl?: string | null;
   /**
    * Estimated net realized P&L per currency (the key \'unknown\' for no currency). Amounts are never converted or added across currencies.
    */

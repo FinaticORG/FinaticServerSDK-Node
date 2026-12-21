@@ -12,10 +12,6 @@
  * Do not edit the class manually.
  */
 
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Strikeprice } from './strikeprice';
-
 /**
  * Persisted option identity that intentionally omits underlying linkage.
  */
@@ -23,7 +19,7 @@ export interface FDXPartialOptionInstrumentDetails {
   contractMultiplier: number;
   expirationDate: string;
   optionType: FDXPartialOptionInstrumentDetailsOptionTypeEnum;
-  strikePrice: Strikeprice;
+  strikePrice: string;
 }
 
 export const FDXPartialOptionInstrumentDetailsOptionTypeEnum = {

@@ -19,5 +19,5 @@ export interface FinaticV1ResponseEnvelope {
    * Request id for this call. Always equals the X-Request-Id response header; quote it to support.
    */
   trace_id: string;
-  warning?: Array<{ [key: string]: any } | null> | null;
+  warning?: Array<{ [key: string]: any }> | null;
 }

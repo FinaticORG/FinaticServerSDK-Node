@@ -27,12 +27,8 @@ describe('API environment inference from the key prefix', () => {
 
   it('applies the inferred environment to the client config', () => {
     const sandbox = new FinaticServer('fntc_sandbox_abc');
-    expect(
-      (sandbox.v1 as unknown as { sdkConfig: { apiEnvironment: string } }).sdkConfig.apiEnvironment
-    ).toBe('sandbox');
+    expect(sandbox.environment()).toBe('sandbox');
     const forced = new FinaticServer('fntc_sandbox_abc', { apiEnvironment: 'live' });
-    expect(
-      (forced.v1 as unknown as { sdkConfig: { apiEnvironment: string } }).sdkConfig.apiEnvironment
-    ).toBe('live');
+    expect(forced.environment()).toBe('live');
   });
 });

@@ -12,6 +12,7 @@
  * Do not edit the class manually.
  */
 
+import { stringifyJsonLossless } from '../core/decimal';
 import type { Configuration } from './configuration';
 import type { RequestArgs } from './base';
 import type { AxiosInstance, AxiosResponse } from 'axios';
@@ -129,7 +130,7 @@ export const serializeDataIfNeeded = function (
     nonString && configuration && configuration.isJsonMime
       ? configuration.isJsonMime(requestOptions.headers['Content-Type'])
       : nonString;
-  return needsSerialization ? JSON.stringify(value !== undefined ? value : {}) : value || '';
+  return needsSerialization ? stringifyJsonLossless(value !== undefined ? value : {}) : value || '';
 };
 
 export const toPathString = function (url: URL) {

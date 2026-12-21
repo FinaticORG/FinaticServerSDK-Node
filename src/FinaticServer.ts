@@ -1,9 +1,505 @@
 /**
- * Hand-authored FinaticServer extension.
+ * Finatic Server SDK entry point.
+ *
+ * Hand-written and thin. Every API operation is the *generated* client, exposed as one reader
+ * per API tag (`finatic.accountsApi.listOrders({ accountId })`). All readers share one transport
+ * (`helpers/transport`): company API key, session id, SDK header, environment, retries and typed
+ * errors. This class adds only the session / portal / order / pagination / realtime helpers the
+ * generated layer cannot express.
  */
 
-import { FinaticServer as GeneratedFinaticServer } from './FinaticServerCore';
+import type { AxiosInstance } from 'axios';
+import {
+  AccountGrantsApi,
+  AccountsApi,
+  IntegrationsApi,
+  RealtimeApi,
+  SessionApi,
+  SessionsApi,
+  UserLifecycleApi,
+  WebhooksApi,
+} from './openapi/api';
+import { Configuration } from './openapi/configuration';
+import {
+  defaultConfig,
+  resolveApiEnvironment,
+  type FinaticApiEnvironment,
+  type SdkConfig,
+} from './config';
+import { getLogger, type Logger } from './utils/logger';
+import { FeatureNotSupportedError, FinaticApiError } from './helpers/errors';
+import { successData } from './helpers/envelope';
+import { paginate, type PaginateOptions } from './helpers/pagination';
+import { buildPortalUrl, type PortalUrlParams } from './helpers/portal';
+import {
+  normalizeOrderAssetTypeBody,
+  prepareEventContractOrderBody,
+  requireIdempotencyKey,
+  type AccountOrderCommandBody,
+  type FDXBrokerOrder,
+} from './helpers/orders';
+import { DEFAULT_RETRY_OPTIONS, type RetryOptions } from './helpers/retry';
+import { failedSessionStart, sessionStartResult, type SessionStartResult } from './helpers/session';
+import { createTransport } from './helpers/transport';
+import { RealtimeClient } from './realtime/client';
+import type { RealtimeSocketConstructor, RealtimeTicket } from './realtime/types';
+import type { FDXBrokerOrderFill } from './openapi/models/fdxbroker-order-fill';
+import type { FDXBrokerPosition } from './openapi/models/fdxbroker-position';
+import type { AccountOrderCommandRequest } from './openapi/models/account-order-command-request';
 
-export class FinaticServer extends GeneratedFinaticServer {
-  static readonly __CUSTOM_CLASS__ = true;
+/** Keyset iteration parameters for account list resources. */
+export interface AccountIterateParams {
+  accountId: string;
+  limit?: number;
+  /** Start after this token (the previous response's `meta.next_page_token`). */
+  pageToken?: string;
+}
+
+/** Order fills are offset-paged (`meta.has_more` / `meta.next_offset`); limit <= 1000. */
+export interface AccountOrderFillsIterateParams {
+  accountId: string;
+  orderId: string;
+  limit?: number;
+  offset?: number;
+}
+
+/** Account fills: keyset-paged; `startDate` inclusive, `endDate` exclusive (ISO-8601). */
+export interface AccountFillsIterateParams extends AccountIterateParams {
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface CreateAccountOrderCommandParams {
+  accountId: string;
+  body?: AccountOrderCommandBody;
+  /** Required: also what makes the call safe to retry. */
+  idempotencyKey: string;
+}
+
+export interface AccountOrderCommandParams {
+  accountId: string;
+  orderId: string;
+  body?: AccountOrderCommandBody;
+  idempotencyKey: string;
+  /** Cancel only: broker hint for the cancel route. */
+  broker?: string;
+}
+
+/** Test / advanced seams; the defaults are right for applications. */
+export interface FinaticServerInternals {
+  /** Axios instance to build the transport on (adapters, proxies, tests). */
+  axios?: AxiosInstance;
+  /** Override retry timing (`sleep`, `random`, `baseDelayMs`, ...). */
+  retry?: Partial<RetryOptions>;
+}
+
+const ACCOUNT_RESOURCES = new Set(['balances', 'positions', 'transactions', 'orders']);
+
+export class FinaticServer {
+  private readonly logger: Logger;
+  private readonly sdkConfig: SdkConfig;
+  private sessionId?: string | undefined;
+  private companyId?: string | undefined;
+  private userId?: string;
+  private realtimeClient?: RealtimeClient;
+
+  /** The shared transport behind every generated reader. */
+  readonly http: AxiosInstance;
+
+  // Generated operations, one reader per API tag.
+  readonly accountsApi: AccountsApi;
+  readonly accountGrantsApi: AccountGrantsApi;
+  readonly sessionApi: SessionApi;
+  readonly sessionsApi: SessionsApi;
+  readonly webhooksApi: WebhooksApi;
+  readonly userLifecycleApi: UserLifecycleApi;
+  readonly integrationsApi: IntegrationsApi;
+  readonly realtimeApi: RealtimeApi;
+
+  constructor(
+    apiKey: string,
+    sdkConfig?: Partial<SdkConfig>,
+    internals: FinaticServerInternals = {}
+  ) {
+    const merged: SdkConfig = {
+      ...defaultConfig,
+      ...sdkConfig,
+      apiEnvironment: resolveApiEnvironment(apiKey, sdkConfig?.apiEnvironment),
+    };
+    this.sdkConfig = merged;
+    this.logger = getLogger(merged);
+    const maxRetries = merged.maxRetries;
+    const retry: RetryOptions = {
+      ...DEFAULT_RETRY_OPTIONS,
+      ...(typeof maxRetries === 'number' && Number.isFinite(maxRetries)
+        ? { maxRetries: Math.max(0, Math.floor(maxRetries)) }
+        : {}),
+      ...(internals.retry ?? {}),
+    };
+    this.http = createTransport(
+      {
+        baseUrl: merged.baseUrl,
+        timeout: merged.timeout,
+        headers: merged.headers,
+        apiKey,
+        environment: merged.apiEnvironment,
+        retry,
+        getSessionId: () => this.sessionId,
+      },
+      internals.axios
+    );
+    const configuration = new Configuration({ basePath: merged.baseUrl });
+    const args = [configuration, merged.baseUrl, this.http] as const;
+    this.accountsApi = new AccountsApi(...args);
+    this.accountGrantsApi = new AccountGrantsApi(...args);
+    this.sessionApi = new SessionApi(...args);
+    this.sessionsApi = new SessionsApi(...args);
+    this.webhooksApi = new WebhooksApi(...args);
+    this.userLifecycleApi = new UserLifecycleApi(...args);
+    this.integrationsApi = new IntegrationsApi(...args);
+    this.realtimeApi = new RealtimeApi(...args);
+  }
+
+  /** Create a client and start a session (authenticated when `userId` is given). */
+  static async init(
+    apiKey: string,
+    userId?: string,
+    sdkConfig?: Partial<SdkConfig>
+  ): Promise<FinaticServer> {
+    const instance = new FinaticServer(apiKey, sdkConfig);
+    const sessionResult = await instance.startSession(
+      userId !== undefined ? { userId } : undefined
+    );
+
+    if (!sessionResult.success) {
+      throw new Error(
+        sessionResult.error ||
+          'Session initialization failed. Check the API key and /api/v1/session/init + /start responses.'
+      );
+    }
+    if (!instance.getSessionId()) {
+      throw new Error('Session initialization failed: missing session_id.');
+    }
+    return instance;
+  }
+
+  /** Close the realtime socket (if opened) and release it. */
+  async close(): Promise<void> {
+    this.realtimeClient?.close();
+    delete this.realtimeClient;
+  }
+
+  /** Environment (`live` or `sandbox`) this client sends as `X-Finatic-Environment`. */
+  environment(): FinaticApiEnvironment {
+    return this.sdkConfig.apiEnvironment;
+  }
+
+  // -- session / portal -------------------------------------------------------------
+
+  getSessionId(): string | undefined {
+    return this.sessionId;
+  }
+
+  getCompanyId(): string | undefined {
+    return this.companyId;
+  }
+
+  getUserId(): string | undefined {
+    return this.userId;
+  }
+
+  isAuthed(): boolean {
+    return !!this.userId;
+  }
+
+  /** Reuse a session started elsewhere. */
+  setSessionContext(sessionId: string | undefined, companyId?: string): void {
+    this.sessionId = sessionId;
+    this.companyId = companyId;
+  }
+
+  private requireSessionId(): string {
+    if (!this.sessionId) {
+      throw new Error('Session not initialized. Call startSession() first.');
+    }
+    return this.sessionId;
+  }
+
+  /**
+   * Mint a 90-second one-time token for `FinaticConnect.init` in the browser.
+   * Does not start a session. Never send the API key to a device.
+   *
+   * @example
+   * ```typescript-server
+   * const token = await finatic.getToken();
+   * ```
+   */
+  async getToken(): Promise<string> {
+    const data = successData(await this.sessionApi.initSession());
+    const token = data?.one_time_token;
+    if (!token) {
+      throw new Error('Failed to get one-time token from /api/v1/session/init');
+    }
+    return token;
+  }
+
+  /**
+   * Start a session (mints a token first unless `oneTimeToken` is given). Pass the portal user id
+   * (Connect `onSuccess` / `account.grant.created`) for an authenticated session. Never rejects on
+   * API failures: check `result.success` and `result.authenticated`.
+   */
+  async startSession(params?: {
+    oneTimeToken?: string;
+    userId?: string;
+  }): Promise<SessionStartResult> {
+    let result: SessionStartResult;
+    try {
+      const oneTimeToken = params?.oneTimeToken ?? (await this.getToken());
+      const data = successData(
+        await this.sessionApi.startSession({
+          oneTimeToken,
+          ...(params?.userId !== undefined
+            ? { sessionStartRequest: { user_id: params.userId } }
+            : {}),
+        })
+      );
+      result = sessionStartResult(data);
+    } catch (error) {
+      return failedSessionStart(error instanceof Error ? error.message : String(error));
+    }
+    if (result.session_id && result.company_id) {
+      this.setSessionContext(result.session_id, result.company_id);
+    }
+    if (result.authenticated && result.user_id) {
+      this.userId = result.user_id;
+    } else {
+      delete this.userId;
+    }
+    return result;
+  }
+
+  /**
+   * Redirect URL for Finatic Connect. Treat the full URL as secret. Does not open an iframe
+   * (Client `openPortal` does). Options: see {@link PortalUrlParams}.
+   *
+   * @example
+   * ```typescript-server
+   * await finatic.startSession();
+   * const portalUrl = await finatic.getPortalUrl({ mode: 'dark' });
+   * ```
+   */
+  async getPortalUrl(params?: PortalUrlParams): Promise<string> {
+    const sessionId = this.requireSessionId();
+    const data = successData(await this.sessionApi.getPortalUrl({ sessionId }));
+    return buildPortalUrl(data?.portal_url, params);
+  }
+
+  /** User of the current session; remembers the user id. */
+  async getSessionUser(): Promise<{ user_id: string; company_id: string }> {
+    const sessionId = this.requireSessionId();
+    const data = successData(await this.sessionApi.getSessionUser({ sessionId }));
+    const resolvedUserId = typeof data?.user_id === 'string' ? data.user_id : '';
+    if (resolvedUserId) {
+      this.userId = resolvedUserId;
+    }
+    return { user_id: resolvedUserId, company_id: this.companyId || '' };
+  }
+
+  // -- realtime ---------------------------------------------------------------------
+
+  /**
+   * Realtime events over WebSocket (beta). Needs a started session: the one-time ticket route is
+   * session-scoped. One shared client per instance; uses the global `WebSocket` (Node 22+) or the
+   * `WebSocket` constructor you pass (for example from the `ws` package).
+   */
+  realtime(options: { WebSocket?: RealtimeSocketConstructor } = {}): RealtimeClient {
+    this.requireSessionId();
+    this.realtimeClient ??= new RealtimeClient({
+      ...(options.WebSocket ? { WebSocket: options.WebSocket } : {}),
+      getTicket: () => this.fetchRealtimeTicket(),
+    });
+    return this.realtimeClient;
+  }
+
+  private async fetchRealtimeTicket(): Promise<RealtimeTicket> {
+    const response = await this.realtimeApi.createRealtimeTicket();
+    const data = successData(response);
+    const ticket = data?.ticket;
+    const url = data?.url;
+    if (!ticket || !url) {
+      throw new FinaticApiError('Realtime ticket response is missing ticket or url', {
+        traceId: response.data.trace_id ?? null,
+      });
+    }
+    return { ticket, url, expiresAt: data?.expires_at ?? '' };
+  }
+
+  // -- orders -----------------------------------------------------------------------
+
+  /** Place an order (`POST /accounts/{id}/orders`). Event Contract and asset-type rules apply locally first. */
+  createAccountOrder(params: CreateAccountOrderCommandParams) {
+    const body = prepareEventContractOrderBody(normalizeOrderAssetTypeBody(params.body ?? {}));
+    return this.accountsApi.placeOrder({
+      accountId: params.accountId,
+      idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
+      accountOrderCommandRequest: body as AccountOrderCommandRequest,
+    });
+  }
+
+  /** Modify an order (same body rules as {@link createAccountOrder}). */
+  modifyAccountOrder(params: AccountOrderCommandParams) {
+    return this.accountsApi.modifyOrder({
+      accountId: params.accountId,
+      orderId: params.orderId,
+      idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
+      accountOrderCommandRequest: normalizeOrderAssetTypeBody(
+        params.body ?? {}
+      ) as AccountOrderCommandRequest,
+    });
+  }
+
+  /** Cancel an order. */
+  cancelAccountOrder(params: AccountOrderCommandParams) {
+    return this.accountsApi.cancelOrder({
+      accountId: params.accountId,
+      orderId: params.orderId,
+      idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
+      ...(params.broker !== undefined ? { broker: params.broker } : {}),
+    });
+  }
+
+  /**
+   * Broker-reported risk state. Throws {@link FeatureNotSupportedError} when the integration does
+   * not provide it (never an empty or "normal" result); other failures reject with
+   * {@link FinaticApiError}.
+   */
+  async getAccountRiskStatus(params: { accountId: string }) {
+    try {
+      return await this.accountsApi.getRiskStatus({ accountId: params.accountId });
+    } catch (error) {
+      if (error instanceof FinaticApiError && error.code === 'FEATURE_NOT_SUPPORTED') {
+        const details = error.details ?? {};
+        const text = (key: string): string | undefined =>
+          typeof details[key] === 'string' ? (details[key] as string) : undefined;
+        throw new FeatureNotSupportedError(error.message || 'Feature not supported', {
+          feature: text('feature'),
+          supportLevel: text('support_level'),
+          notes: text('notes'),
+          accountId: text('account_id') ?? params.accountId,
+          traceId: error.traceId,
+          error: {
+            category: error.category ?? 'VALIDATION',
+            code: error.code,
+            message: error.message,
+            ...(error.status !== undefined ? { status: error.status } : {}),
+            details: error.details,
+            traceId: error.traceId,
+          },
+        });
+      }
+      throw error;
+    }
+  }
+
+  // -- pagination -------------------------------------------------------------------
+
+  /** Lazy rows of ANY generated list call (see {@link paginate}). */
+  paginate<Row = unknown>(
+    fetchPage: Parameters<typeof paginate>[0],
+    options?: PaginateOptions
+  ): AsyncGenerator<Row, void, undefined> {
+    return paginate<Row>(fetchPage, options);
+  }
+
+  /**
+   * Iterate every row of `balances` / `positions` / `transactions` / `orders` (keyset
+   * pagination). Throws if any page returns an API error.
+   */
+  iterateAccountResource<Row = unknown>(
+    resource: string,
+    params: AccountIterateParams
+  ): AsyncGenerator<Row, void, undefined> {
+    if (!ACCOUNT_RESOURCES.has(resource)) {
+      throw new Error(`Unsupported account resource: ${resource}`);
+    }
+    // One typed list operation per resource (the generic account-resource route was removed from the API).
+    const list = {
+      balances: this.accountsApi.listBalances,
+      positions: this.accountsApi.listPositions,
+      transactions: this.accountsApi.listTransactions,
+      orders: this.accountsApi.listOrders,
+    }[resource as 'balances' | 'positions' | 'transactions' | 'orders'].bind(this.accountsApi);
+    return paginate<Row>(
+      (cursor) =>
+        list({
+          accountId: params.accountId,
+          ...(params.limit !== undefined ? { limit: params.limit } : {}),
+          ...(cursor.pageToken !== undefined ? { pageToken: cursor.pageToken } : {}),
+        }),
+      {
+        label: resource,
+        ...(params.pageToken !== undefined ? { pageToken: params.pageToken } : {}),
+      }
+    );
+  }
+
+  /** Every order of an account (keyset pagination). */
+  iterateOrders<Row = FDXBrokerOrder>(params: AccountIterateParams) {
+    return this.iterateAccountResource<Row>('orders', params);
+  }
+
+  /** Every position of an account (keyset pagination). */
+  iteratePositions<Row = FDXBrokerPosition>(params: AccountIterateParams) {
+    return this.iterateAccountResource<Row>('positions', params);
+  }
+
+  /** Every balance row of an account (keyset pagination). */
+  iterateBalances<Row = unknown>(params: AccountIterateParams) {
+    return this.iterateAccountResource<Row>('balances', params);
+  }
+
+  /** Every transaction of an account (keyset pagination). */
+  iterateTransactions<Row = unknown>(params: AccountIterateParams) {
+    return this.iterateAccountResource<Row>('transactions', params);
+  }
+
+  /** Every fill of one order (offset pagination, `limit` <= 1000). */
+  iterateOrderFills<Row = FDXBrokerOrderFill>(
+    params: AccountOrderFillsIterateParams
+  ): AsyncGenerator<Row, void, undefined> {
+    return paginate<Row>(
+      (cursor) =>
+        this.accountsApi.listOrderFills({
+          accountId: params.accountId,
+          orderId: params.orderId,
+          ...(params.limit !== undefined ? { limit: params.limit } : {}),
+          ...(cursor.offset !== undefined ? { offset: cursor.offset } : {}),
+        }),
+      {
+        mode: 'offset',
+        label: 'order fills',
+        ...(params.offset !== undefined ? { offset: params.offset } : {}),
+      }
+    );
+  }
+
+  /** Every fill of an account in a date range (keyset pagination). */
+  iterateAccountFills<Row = FDXBrokerOrderFill>(
+    params: AccountFillsIterateParams
+  ): AsyncGenerator<Row, void, undefined> {
+    return paginate<Row>(
+      (cursor) =>
+        this.accountsApi.listFills({
+          accountId: params.accountId,
+          ...(params.startDate !== undefined ? { startDate: params.startDate } : {}),
+          ...(params.endDate !== undefined ? { endDate: params.endDate } : {}),
+          ...(params.limit !== undefined ? { limit: params.limit } : {}),
+          ...(cursor.pageToken !== undefined ? { pageToken: cursor.pageToken } : {}),
+        }),
+      {
+        label: 'account fills',
+        ...(params.pageToken !== undefined ? { pageToken: params.pageToken } : {}),
+      }
+    );
+  }
 }

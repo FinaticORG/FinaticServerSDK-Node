@@ -17,39 +17,21 @@
 import type { Assettype } from './assettype';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Commission1 } from './commission1';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Contractmultiplier } from './contractmultiplier';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { FDXInstrumentDescriptor } from './fdxinstrument-descriptor';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Price } from './price';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Quantity } from './quantity';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Securityidtype } from './securityidtype';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Side } from './side';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Ticksize } from './ticksize';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Tickvalue } from './tickvalue';
 
 /**
  * FDX-style order fill/execution schema.  Represents individual order executions/fills.
  */
 export interface FDXBrokerOrderFill {
   assetType: Assettype;
-  commission?: Commission1 | null;
-  contractMultiplier?: Contractmultiplier | null;
+  commission?: string | null;
+  contractMultiplier?: string | null;
   /**
    * Broker execution timestamp
    */
@@ -66,8 +48,14 @@ export interface FDXBrokerOrderFill {
    * Parent order identifier
    */
   orderId: string;
-  price: Price;
-  quantity: Quantity;
+  /**
+   * Execution price
+   */
+  price: string;
+  /**
+   * Filled quantity
+   */
+  quantity: string;
   quoteCurrency?: string | null;
   /**
    * Security identifier
@@ -75,8 +63,8 @@ export interface FDXBrokerOrderFill {
   securityId: string;
   securityIdType: Securityidtype;
   side: Side;
-  tickSize?: Ticksize | null;
-  tickValue?: Tickvalue | null;
+  tickSize?: string | null;
+  tickValue?: string | null;
   tradeId?: string | null;
   venue?: string | null;
 }

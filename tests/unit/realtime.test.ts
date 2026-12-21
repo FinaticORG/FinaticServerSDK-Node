@@ -1,4 +1,6 @@
-import { FinaticApiError } from '../../src/errors';
+import WebSocket from 'ws';
+
+import { FinaticApiError } from '../../src';
 import { RealtimeClient, RealtimeError } from '../../src/realtime';
 import type {
   RealtimeResumeGap,
@@ -6,25 +8,31 @@ import type {
   RealtimeStatus,
   RealtimeTicket,
 } from '../../src/realtime';
-import { V1Wrapper } from '../../src/wrappers/v1';
-import type { SdkConfig } from '../../src/config';
+import { clientFor, fail, ok } from '../helpers/fake-http';
 
 class FakeSocket implements RealtimeSocket {
   static instances: FakeSocket[] = [];
+  onopen: ((event: unknown) => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
   onclose: ((event: { code: number }) => void) | null = null;
+  onerror: ((event: unknown) => void) | null = null;
   sent: Array<Record<string, unknown>> = [];
+  /** The ticket auth message (first message after open), kept apart from protocol frames. */
+  auth: Array<Record<string, unknown>> = [];
   closed: number | undefined;
   constructor(readonly url: string) {
     FakeSocket.instances.push(this);
   }
   send(data: string): void {
-    this.sent.push(JSON.parse(data) as Record<string, unknown>);
+    const message = JSON.parse(data) as Record<string, unknown>;
+    (message['type'] === 'auth' ? this.auth : this.sent).push(message);
   }
   close(code?: number): void {
     this.closed = code;
   }
   receive(frame: Record<string, unknown>): void {
+    // A real server answers only after the socket opened.
+    if (this.auth.length === 0) this.onopen?.({});
     this.onmessage?.({ data: JSON.stringify(frame) });
   }
   drop(code: number): void {
@@ -84,8 +92,11 @@ describe('RealtimeClient', () => {
     expect(client.status).toBe('connecting');
     await flush();
     const socket = FakeSocket.instances[0]!;
-    expect(socket.url).toBe('wss://rt.test/ws?ticket=tk%201');
+    // The ticket is never in the URL; it is the first message once open.
+    expect(socket.url).toBe('wss://rt.test/ws');
+    expect(socket.auth).toHaveLength(0);
     socket.receive({ type: 'ready', latestSequence: 10, heartbeatSeconds: 30 });
+    expect(socket.auth).toEqual([{ type: 'auth', ticket: 'tk 1' }]);
     expect(socket.sent[0]).toEqual({
       type: 'subscribe',
       requestId: 's1',
@@ -122,6 +133,86 @@ describe('RealtimeClient', () => {
     const second = FakeSocket.instances[1]!;
     second.receive({ type: 'ready', latestSequence: 99 });
     expect(second.sent).toContainEqual({ type: 'resume', fromSequence: 7 });
+  });
+
+  it('uses the default heartbeat for 0 and never pings in a tight loop', async () => {
+    const { client } = make();
+    client.subscribe({}, () => {});
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    socket.receive({ type: 'ready', latestSequence: 0, heartbeatSeconds: 0 });
+    jest.advanceTimersByTime(29_999);
+    expect(socket.sent.filter((m) => m['type'] === 'ping')).toHaveLength(0);
+    jest.advanceTimersByTime(1);
+    expect(socket.sent.filter((m) => m['type'] === 'ping')).toHaveLength(1);
+  });
+
+  it('delivers events without a string eventId instead of dropping them as duplicates', async () => {
+    const { client } = make();
+    const received: number[] = [];
+    client.subscribe({}, (e) => received.push(e.sequence));
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    socket.receive({ type: 'ready', latestSequence: 0 });
+    for (const sequence of [1, 2]) {
+      socket.receive({
+        type: 'event',
+        sequence,
+        subscriptionId: 's1',
+        event: { eventType: 'order.updated' },
+      });
+    }
+    expect(received).toEqual([1, 2]);
+  });
+
+  it('sets a socket error handler so an erroring ws-like socket cannot crash the process', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const { client } = make();
+    client.subscribe({}, () => {});
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    // A real `ws` socket is an EventEmitter that throws an 'error' event when no listener exists.
+    expect(typeof socket.onerror).toBe('function');
+    expect(() => socket.onerror?.({ message: 'ECONNREFUSED' })).not.toThrow();
+    socket.drop(1006);
+    expect(client.status).toBe('reconnecting');
+  });
+
+  it('keeps the error handler on a dropped socket', async () => {
+    const { client } = make();
+    const handle = client.subscribe({}, () => {});
+    await flush();
+    const socket = FakeSocket.instances[0]!;
+    handle.unsubscribe();
+    expect(() => socket.onerror?.({})).not.toThrow();
+  });
+
+  it('refuses a ws:// ticket URL except for localhost', async () => {
+    const { client } = make(async () => ({ ...ticket, url: 'ws://evil.test/ws' }));
+    client.subscribe({}, () => {});
+    await flush();
+    expect(FakeSocket.instances).toHaveLength(0);
+    expect(client.status).toBe('error');
+    const local = make(async () => ({ ...ticket, url: 'ws://localhost:8080/ws' }));
+    local.client.subscribe({}, () => {});
+    await flush();
+    expect(FakeSocket.instances).toHaveLength(1);
+  });
+
+  it('redacts the ticket from a socket constructor error', async () => {
+    class Throwing {
+      constructor(url: string) {
+        throw new SyntaxError(`Invalid URL: ${url}`);
+      }
+    }
+    const client = new RealtimeClient({
+      getTicket: async () => ticket,
+      WebSocket: Throwing as never,
+    });
+    client.subscribe({}, () => {});
+    await flush();
+    expect(client.status).toBe('error');
+    expect(client.getError()?.message).not.toContain('tk');
   });
 
   it('emits resume gaps and moves the sequence forward', async () => {
@@ -259,45 +350,69 @@ describe('RealtimeClient', () => {
   });
 });
 
-describe('v1.realtime()', () => {
-  const config = {
-    apiEnvironment: 'sandbox',
-    baseUrl: 'https://api.test',
-    timeout: 1000,
-    headers: {},
-  } as unknown as SdkConfig;
+describe('FinaticServer.realtime()', () => {
+  // Fake timers are on: let the scripted HTTP round trip finish by draining microtasks.
+  const settle = async () => {
+    for (let i = 0; i < 200; i++) await Promise.resolve();
+  };
 
   it('requires a started session', () => {
-    expect(() => new V1Wrapper('k', config).realtime()).toThrow(/startSession/);
+    expect(() => clientFor([]).finatic.realtime()).toThrow(/startSession/);
   });
 
-  it('fetches a ticket through createRealtimeTicket on every connect', async () => {
-    const request = jest.fn(async () => ({
-      data: { data: { ticket: 'abc', url: 'wss://rt.test/ws', expires_at: 'soon' }, errors: [] },
-    }));
-    const wrapper = new V1Wrapper('k', config, { request } as never);
-    wrapper.setSessionContext('sess', 'co', 'csrf');
-    const client = wrapper.realtime({ WebSocket: FakeSocket as never });
-    expect(wrapper.realtime()).toBe(client);
+  it('fetches a ticket through realtimeApi.createRealtimeTicket on every connect', async () => {
+    const { finatic, requests } = clientFor({
+      data: ok({ ticket: 'abc', url: 'wss://rt.test/ws', expires_at: 'soon' }),
+    });
+    finatic.setSessionContext('sess', 'co');
+    const client = finatic.realtime({ WebSocket: FakeSocket as never });
+    expect(finatic.realtime()).toBe(client);
     client.subscribe({}, () => {});
-    await flush();
-    expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({ method: 'POST', url: '/api/v1/realtime/ticket' })
-    );
-    expect(FakeSocket.instances[0]?.url).toBe('wss://rt.test/ws?ticket=abc');
+    await settle();
+    expect(requests[0]).toMatchObject({ method: 'POST', path: '/api/v1/realtime/ticket' });
+    expect(requests[0]?.headers['x-session-id']).toBe('sess');
+    expect(FakeSocket.instances[FakeSocket.instances.length - 1]?.url).toBe('wss://rt.test/ws');
     client.close();
   });
 
-  it('turns a ticket error envelope into a fatal realtime error', async () => {
-    const request = jest.fn(async () => ({
-      data: { errors: [{ code: 'FORBIDDEN', message: 'no', status: 403 }] },
-    }));
-    const wrapper = new V1Wrapper('k', config, { request } as never);
-    wrapper.setSessionContext('sess', 'co', 'csrf');
-    const client = wrapper.realtime({ WebSocket: FakeSocket as never });
+  it('close() closes the realtime socket and the next realtime() opens a new client', async () => {
+    const { finatic } = clientFor({
+      data: ok({ ticket: 'abc', url: 'wss://rt.test/ws', expires_at: 'soon' }),
+    });
+    finatic.setSessionContext('sess', 'co');
+    const client = finatic.realtime({ WebSocket: FakeSocket as never });
     client.subscribe({}, () => {});
-    await flush();
+    await settle();
+    const socket = FakeSocket.instances[FakeSocket.instances.length - 1]!;
+    await finatic.close();
+    expect(socket.closed).toBe(1000);
+    expect(client.status).toBe('closed');
+    expect(finatic.realtime({ WebSocket: FakeSocket as never })).not.toBe(client);
+  });
+
+  it('turns a ticket error into a fatal realtime error', async () => {
+    const { finatic } = clientFor({ status: 403, data: fail('FORBIDDEN', 'no') });
+    finatic.setSessionContext('sess', 'co');
+    const client = finatic.realtime({ WebSocket: FakeSocket as never });
+    client.subscribe({}, () => {});
+    await settle();
     expect(client.status).toBe('error');
     expect(client.getError()).toMatchObject({ code: 403 });
+  });
+});
+
+describe('realtime with a real ws socket', () => {
+  it('survives a refused connection and reconnects instead of crashing the process', async () => {
+    jest.useRealTimers();
+    const client = new RealtimeClient({
+      getTicket: async () => ({ ticket: 'tk', url: 'ws://127.0.0.1:1/ws', expiresAt: '' }),
+      WebSocket: WebSocket as never,
+    });
+    const statuses: RealtimeStatus[] = [];
+    client.onStatusChange((s) => statuses.push(s));
+    client.subscribe({}, () => {});
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    client.close();
+    expect(statuses).toContain('reconnecting');
   });
 });

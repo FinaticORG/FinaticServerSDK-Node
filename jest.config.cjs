@@ -25,30 +25,30 @@ module.exports = {
   },
   transformIgnorePatterns: ["/node_modules/(?!(uuid)/)"],
   collectCoverageFrom: [
-    "src/wrappers/v1.ts",
-    "src/FinaticServerCore.ts",
+    "src/FinaticServer.ts",
+    "src/helpers/**/*.ts",
     "src/config.ts",
     "src/utils/**/*.ts",
     "src/index.ts",
+    "src/webhooks.ts",
+    "src/core/**/*.ts",
+    "src/realtime/**/*.ts",
     "!src/**/*.d.ts",
     "!src/**/*.test.ts",
     "!src/**/*.spec.ts",
     // Generated OpenAPI legacy wrappers — covered by smoke tests, excluded from gate denominator.
     "!src/openapi/**",
     "!src/openapi-legacy/**",
-    "!src/wrappers/brokers.ts",
-    "!src/wrappers/session.ts",
-    "!src/wrappers/company.ts",
   ],
   coverageDirectory: "coverage",
   coverageReporters: ["text", "lcov"],
-  // Phase 7 gate — hand-maintained SDK surface (v1 facade, utils, config).
+  // Gate sits ~2 points under measured actual (stmts 90.8, branches 82.4, funcs 82.6, lines 91.3); covers the hand-written runtime incl. webhooks and core/realtime.
   coverageThreshold: {
     global: {
-      branches: 36,
-      functions: 61,
-      lines: 43,
-      statements: 43,
+      branches: 80,
+      functions: 80,
+      lines: 89,
+      statements: 89,
     },
   },
 };

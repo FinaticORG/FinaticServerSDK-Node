@@ -84,3 +84,10 @@ yarn.lock
 
 # TernJS port file
 .tern-port
+
+# sdk-tooling checkout (scripts/tooling.sh)
+.sdk-tooling/
+
+# Yarn is not used (npm + package-lock.json)
+.yarn/
+.yarnrc.yml

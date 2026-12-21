@@ -1,0 +1,23 @@
+name: Spec lag
+
+# Daily alert: opens/updates a `spec-lag` issue (and fails the run) when this SDK's pinned FinaticAPI
+# spec differs from FinaticAPI develop and that API change is older than 24 h; closes it when in sync.
+# Uses only FINATIC_API_SPEC_TOKEN (same secret as spec-sync). GitHub runs `schedule` from the default
+# branch (main) only; run it manually from develop at any time.
+
+on:
+  schedule:
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  lag:
+    uses: FinaticORG/.github/.github/workflows/sdk-spec-lag.yml@d0e7a15d95cd062ab38ac7686699424677163acb
+    with:
+      tooling_ref: d0e7a15d95cd062ab38ac7686699424677163acb
+    secrets: inherit

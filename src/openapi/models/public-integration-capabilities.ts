@@ -47,6 +47,10 @@ export interface PublicIntegrationCapabilities {
    */
   placeOrder: PublicFeatureCapability;
   /**
+   * Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.
+   */
+  positionActions: PublicFeatureCapability;
+  /**
    * Capabilities keyed by canonical resource.
    */
   resources: { [key: string]: PublicResourceCapability };

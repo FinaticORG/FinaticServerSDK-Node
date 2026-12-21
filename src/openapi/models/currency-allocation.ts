@@ -18,6 +18,9 @@ import type { AllocationBucket } from './allocation-bucket';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Concentration } from './concentration';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { OpenPosition } from './open-position';
 
 /**
  * Allocation of the accounts reporting one currency (no FX).
@@ -29,7 +32,7 @@ export interface CurrencyAllocation {
   byBroker: Array<AllocationBucket>;
   bySymbol: Array<AllocationBucket>;
   byUser: Array<AllocationBucket> | null;
-  cash: number | null;
+  cash: string | null;
   concentration: Concentration;
   currency: string | null;
   /**
@@ -47,7 +50,15 @@ export interface CurrencyAllocation {
   /**
    * Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.
    */
-  observedTotalValue: number;
+  observedTotalValue: string;
+  /**
+   * Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
+   */
+  openPositions?: Array<OpenPosition>;
+  /**
+   * Open positions before the row cap.
+   */
+  openPositionsTotal?: number;
   /**
    * True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
    */
@@ -55,7 +66,7 @@ export interface CurrencyAllocation {
   /**
    * Sum of valued positions.
    */
-  positionsValue: number;
-  totalValue: number | null;
-  unattributedValue: number | null;
+  positionsValue: string;
+  totalValue: string | null;
+  unattributedValue: string | null;
 }

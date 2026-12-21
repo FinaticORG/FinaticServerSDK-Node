@@ -14,7 +14,13 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { ConvertedTotal } from './converted-total';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { CurrencyAllocation } from './currency-allocation';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { OutOfDateAccount } from './out-of-date-account';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
@@ -27,11 +33,16 @@ export interface AccountAllocation {
    * Requested day; each account uses its latest snapshot day.
    */
   asOfDate: string;
+  converted?: ConvertedTotal | null;
   currencies: Array<CurrencyAllocation>;
   oldestSnapshotDate: string | null;
+  /**
+   * Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.
+   */
+  outOfDateAccounts?: Array<OutOfDateAccount>;
   scope: AccountAllocationScopeEnum;
   totalCurrency?: string | null;
-  totalValue?: number | null;
+  totalValue?: string | null;
   /**
    * Total value per currency (key \'unknown\' when the broker gave none); null for a partial currency. Never converted or added across currencies.
    */

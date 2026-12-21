@@ -8,6 +8,7 @@
     "dist",
     "README.md",
     "CHANGELOG.md",
+    "MIGRATION.md",
     "LICENSE",
     "NOTICE"
   ],
@@ -15,7 +16,7 @@
     "build": "rollup -c && npm run build:types",
     "build:watch": "rollup -c -w",
     "test": "jest",
-    "test:scripts": "node scripts/sync-sdk-version.mjs --check && node --test scripts/release-changelog.test.mjs scripts/sync-release-to-develop.test.mjs",
+    "test:scripts": "scripts/tooling.sh version check",
     "test:integration": "FINATIC_INTEGRATION=1 jest tests/integration",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
@@ -35,7 +36,7 @@
     "import:check": "tsc --noEmit --skipLibCheck",
     "quality:check": "npm run format:check && npm run lint && npm run type:check && npm run build",
     "quality:fix": "npm run format:fix && (npm run lint:fix || true) && npm run build",
-    "dev": "yarn build:watch",
+    "dev": "npm run build:watch",
     "demo:dev": "yarn --cwd ../../../demoapps/server-node/demo-app dev",
     "demo:build": "yarn --cwd ../../../demoapps/server-node/demo-app build",
     "demo:start": "yarn --cwd ../../../demoapps/server-node/demo-app start"
@@ -80,6 +81,7 @@
     "@types/pg": "^8.11.10",
     "@types/pino": "^7.0.5",
     "@types/uuid": "^11.0.0",
+    "@types/ws": "^8.18.2",
     "@typescript-eslint/eslint-plugin": "^8.65.0",
     "@typescript-eslint/parser": "^8.65.0",
     "concurrently": "^10.0.4",
@@ -94,7 +96,8 @@
     "rollup-plugin-dts": "^6.3.0",
     "ts-jest": "^29.0.0",
     "typescript": "^5.0.0",
-    "typescript-eslint": "^8.65.0"
+    "typescript-eslint": "^8.65.0",
+    "ws": "^8.23.4"
   },
   "type": "module",
   "module": "./dist/index.mjs",

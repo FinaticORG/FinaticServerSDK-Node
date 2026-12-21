@@ -34,6 +34,10 @@ export interface AccountOrderSchemaResponse {
    */
   eventContract: EventContractCapabilityResponse;
   /**
+   * Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null = not verified).
+   */
+  orderFeaturesByAssetClass: { [key: string]: { [key: string]: any } };
+  /**
    * Developer-facing normalized order JSON Schema.
    */
   orderSchema: { [key: string]: any };

@@ -12,43 +12,6 @@
  * Do not edit the class manually.
  */
 
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Availablebalance } from './availablebalance';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Availabletowithdraw } from './availabletowithdraw';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Buyingpower } from './buyingpower';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Cashbalance } from './cashbalance';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Currentbalance } from './currentbalance';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Initialmargin } from './initialmargin';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Maintenancemargin } from './maintenancemargin';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Netliquidationvalue } from './netliquidationvalue';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Pendingbalance } from './pendingbalance';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Totalcashvalue } from './totalcashvalue';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Totalrealizedpnl } from './totalrealizedpnl';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Unrealizedprofitloss1 } from './unrealizedprofitloss1';
-
 /**
  * One balance row (GET /api/v1/accounts/{accountId}/balances).
  */
@@ -56,8 +19,8 @@ export interface FDXV1Balance {
   [key: string]: any;
 
   accountId: string;
-  availableBalance?: Availablebalance | null;
-  availableToWithdraw?: Availabletowithdraw | null;
+  availableBalance?: string | null;
+  availableToWithdraw?: string | null;
   balanceDate?: string | null;
   balanceId: string;
   balanceName?: string | null;
@@ -65,16 +28,16 @@ export interface FDXV1Balance {
    * For example CURRENT.
    */
   balanceType: string;
-  buyingPower?: Buyingpower | null;
-  cashBalance?: Cashbalance | null;
+  buyingPower?: string | null;
+  cashBalance?: string | null;
   currencyCode?: string | null;
-  currentBalance?: Currentbalance | null;
-  initialMargin?: Initialmargin | null;
+  currentBalance?: string | null;
+  initialMargin?: string | null;
   lastUpdated?: string | null;
-  maintenanceMargin?: Maintenancemargin | null;
-  netLiquidationValue?: Netliquidationvalue | null;
-  pendingBalance?: Pendingbalance | null;
-  totalCashValue?: Totalcashvalue | null;
-  totalRealizedPnl?: Totalrealizedpnl | null;
-  unrealizedProfitLoss?: Unrealizedprofitloss1 | null;
+  maintenanceMargin?: string | null;
+  netLiquidationValue?: string | null;
+  pendingBalance?: string | null;
+  totalCashValue?: string | null;
+  totalRealizedPnl?: string | null;
+  unrealizedProfitLoss?: string | null;
 }
