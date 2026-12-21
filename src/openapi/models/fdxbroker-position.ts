@@ -20,6 +20,9 @@ import type { Assettype } from './assettype';
 import type { FDXInstrumentDescriptor } from './fdxinstrument-descriptor';
 // May contain unused imports in some cases
 // @ts-ignore
+import type { Realizedprofitlosspercent } from './realizedprofitlosspercent';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { Securityidtype } from './securityidtype';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -27,6 +30,9 @@ import type { Side1 } from './side1';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Status1 } from './status1';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { Unrealizedprofitlosspercent } from './unrealizedprofitlosspercent';
 
 /**
  * FDX-style broker position schema.  Based on FDX Holdings, significantly extended for trading: - Short positions - Realized/unrealized P&L - Position lifecycle - Commission tracking
@@ -61,12 +67,9 @@ export interface FDXBrokerPosition {
   positionGroupId?: string | null;
   positionUpdatedAt?: string | null;
   priceSource?: string | null;
-  /**
-   * Current position quantity (can be negative for short)
-   */
   quantity: string;
   realizedProfitLoss?: string | null;
-  realizedProfitLossPercent?: number | null;
+  realizedProfitLossPercent?: Realizedprofitlosspercent | null;
   realizedProfitLossWithCommission?: string | null;
   /**
    * Symbol or instrument
@@ -78,5 +81,5 @@ export interface FDXBrokerPosition {
   status?: Status1 | null;
   units?: string | null;
   unrealizedProfitLoss?: string | null;
-  unrealizedProfitLossPercent?: number | null;
+  unrealizedProfitLossPercent?: Unrealizedprofitlosspercent | null;
 }

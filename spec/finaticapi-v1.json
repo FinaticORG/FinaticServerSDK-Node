@@ -4127,6 +4127,10 @@
           "commission": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4138,6 +4142,10 @@
           },
           "contractMultiplier": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4213,14 +4221,30 @@
             "type": "string"
           },
           "price": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Execution price",
-            "title": "Price",
-            "type": "number"
+            "title": "Price"
           },
           "quantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Filled quantity",
-            "title": "Quantity",
-            "type": "number"
+            "title": "Quantity"
           },
           "quoteCurrency": {
             "anyOf": [
@@ -4266,6 +4290,10 @@
           "tickSize": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4277,6 +4305,10 @@
           },
           "tickValue": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4459,6 +4491,10 @@
           "averageBuyPrice": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4470,6 +4506,10 @@
           },
           "averageSellPrice": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4500,6 +4540,10 @@
           "costBasis": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4512,6 +4556,10 @@
           "costBasisWithCommission": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4523,6 +4571,10 @@
           },
           "currentPrice": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4576,6 +4628,10 @@
           },
           "marketValue": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4663,12 +4719,24 @@
             "title": "Pricesource"
           },
           "quantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Current position quantity (can be negative for short)",
-            "title": "Quantity",
-            "type": "number"
+            "title": "Quantity"
           },
           "realizedProfitLoss": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4682,6 +4750,10 @@
           "realizedProfitLossPercent": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4693,6 +4765,10 @@
           },
           "realizedProfitLossWithCommission": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4766,6 +4842,10 @@
           "units": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4778,6 +4858,10 @@
           "unrealizedProfitLoss": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4789,6 +4873,10 @@
           },
           "unrealizedProfitLossPercent": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -4835,6 +4923,10 @@
           "closePriceAvg": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -4858,9 +4950,17 @@
             "title": "Closedat"
           },
           "closedQuantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Closed quantity",
-            "title": "Closedquantity",
-            "type": "number"
+            "title": "Closedquantity"
           },
           "connectionId": {
             "anyOf": [
@@ -4875,14 +4975,30 @@
             "title": "Connectionid"
           },
           "costBasis": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Lot cost basis",
-            "title": "Costbasis",
-            "type": "number"
+            "title": "Costbasis"
           },
           "costBasisWithCommission": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Cost basis with commissions",
-            "title": "Costbasiswithcommission",
-            "type": "number"
+            "title": "Costbasiswithcommission"
           },
           "instrument": {
             "anyOf": [
@@ -4926,14 +5042,30 @@
             "title": "Metadata"
           },
           "openPrice": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Lot open price",
-            "title": "Openprice",
-            "type": "number"
+            "title": "Openprice"
           },
           "openQuantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Original lot quantity",
-            "title": "Openquantity",
-            "type": "number"
+            "title": "Openquantity"
           },
           "openedAt": {
             "description": "When lot was opened",
@@ -4962,19 +5094,43 @@
             "type": "array"
           },
           "realizedProfitLoss": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Realized profit/loss",
-            "title": "Realizedprofitloss",
-            "type": "number"
+            "title": "Realizedprofitloss"
           },
           "realizedProfitLossWithCommission": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Realized P&L with commissions",
-            "title": "Realizedprofitlosswithcommission",
-            "type": "number"
+            "title": "Realizedprofitlosswithcommission"
           },
           "remainingQuantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Remaining open quantity",
-            "title": "Remainingquantity",
-            "type": "number"
+            "title": "Remainingquantity"
           },
           "securityId": {
             "description": "Security identifier",
@@ -5022,6 +5178,10 @@
           "commissionShare": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -5038,14 +5198,30 @@
             "type": "string"
           },
           "fillPrice": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Fill price",
-            "title": "Fillprice",
-            "type": "number"
+            "title": "Fillprice"
           },
           "fillQuantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Fill quantity",
-            "title": "Fillquantity",
-            "type": "number"
+            "title": "Fillquantity"
           },
           "instrument": {
             "anyOf": [
@@ -5192,6 +5368,10 @@
           },
           "transactionAmount": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -5718,8 +5898,16 @@
             "type": "string"
           },
           "strikePrice": {
-            "title": "Strikeprice",
-            "type": "number"
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Strikeprice"
           },
           "underlyingFinaticInstrumentId": {
             "title": "Underlyingfinaticinstrumentid",
@@ -6257,8 +6445,16 @@
             "type": "string"
           },
           "strikePrice": {
-            "title": "Strikeprice",
-            "type": "number"
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Strikeprice"
           }
         },
         "required": [
@@ -6752,6 +6948,10 @@
           "availableBalance": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -6762,6 +6962,10 @@
           },
           "availableToWithdraw": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -6806,6 +7010,10 @@
           "buyingPower": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -6816,6 +7024,10 @@
           },
           "cashBalance": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -6839,6 +7051,10 @@
           "currentBalance": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -6849,6 +7065,10 @@
           },
           "initialMargin": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -6873,6 +7093,10 @@
           "maintenanceMargin": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -6883,6 +7107,10 @@
           },
           "netLiquidationValue": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -6895,6 +7123,10 @@
           "pendingBalance": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -6905,6 +7137,10 @@
           },
           "totalCashValue": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -6917,6 +7153,10 @@
           "totalRealizedPnl": {
             "anyOf": [
               {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
                 "type": "number"
               },
               {
@@ -6927,6 +7167,10 @@
           },
           "unrealizedProfitLoss": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -7011,6 +7255,10 @@
           },
           "transactionAmount": {
             "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
               {
                 "type": "number"
               },
@@ -26236,8 +26484,6 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
-              "maxLength": 255,
-              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -26458,8 +26704,6 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
-              "maxLength": 255,
-              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -26831,8 +27075,6 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
-              "maxLength": 255,
-              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }

@@ -3358,16 +3358,32 @@
             "title": "Assettype"
           },
           "commission": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Commission fee (can be negative for rebates)",
             "nullable": true,
-            "title": "Commission",
-            "type": "number"
+            "title": "Commission"
           },
           "contractMultiplier": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Units of the instrument per 1.0 of quantity, as stated by the broker (e.g. TradeLocker lotSize: 100 for an index CFD, 100000 for an FX lot). quantity stays in the broker's unit (lots); P&L in quoteCurrency = quantity * contractMultiplier * price change. Null when the broker did not state it. Taken from the fill's order leg.",
             "nullable": true,
-            "title": "Contractmultiplier",
-            "type": "number"
+            "title": "Contractmultiplier"
           },
           "executedAt": {
             "description": "Broker execution timestamp",
@@ -3414,14 +3430,30 @@
             "type": "string"
           },
           "price": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Execution price",
-            "title": "Price",
-            "type": "number"
+            "title": "Price"
           },
           "quantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Filled quantity",
-            "title": "Quantity",
-            "type": "number"
+            "title": "Quantity"
           },
           "quoteCurrency": {
             "description": "Currency the prices are quoted in, as stated by the broker: an FX pair's counter currency (JPY for GBPJPY), so quantity * contractMultiplier * price change is P&L in this currency, not the account currency. Null when unknown. Taken from the fill's order leg.",
@@ -3459,16 +3491,32 @@
             "title": "Side"
           },
           "tickSize": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Minimum price change at the price of this leg, as stated by the broker (e.g. TradeLocker tickSize for the price range containing the leg price). Null when unknown. Taken from the fill's order leg.",
             "nullable": true,
-            "title": "Ticksize",
-            "type": "number"
+            "title": "Ticksize"
           },
           "tickValue": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Value of one tick for that range, as stated by the broker (e.g. TradeLocker tickCost). Null when unknown. Taken from the fill's order leg.",
             "nullable": true,
-            "title": "Tickvalue",
-            "type": "number"
+            "title": "Tickvalue"
           },
           "tradeId": {
             "description": "Broker trade ID",
@@ -3665,16 +3713,32 @@
             "title": "Assettype"
           },
           "averageBuyPrice": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Average buy price",
             "nullable": true,
-            "title": "Averagebuyprice",
-            "type": "number"
+            "title": "Averagebuyprice"
           },
           "averageSellPrice": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Average sell price",
             "nullable": true,
-            "title": "Averagesellprice",
-            "type": "number"
+            "title": "Averagesellprice"
           },
           "brokerPositionId": {
             "description": "Broker's own id for this open position, set for brokers that can hold several positions on one symbol (e.g. cTrader hedging accounts). Pass it as positionId to close this position.",
@@ -3688,22 +3752,46 @@
             "type": "string"
           },
           "costBasis": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Total cost basis",
             "nullable": true,
-            "title": "Costbasis",
-            "type": "number"
+            "title": "Costbasis"
           },
           "costBasisWithCommission": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Cost basis with commissions",
             "nullable": true,
-            "title": "Costbasiswithcommission",
-            "type": "number"
+            "title": "Costbasiswithcommission"
           },
           "currentPrice": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Current market price",
             "nullable": true,
-            "title": "Currentprice",
-            "type": "number"
+            "title": "Currentprice"
           },
           "id": {
             "default": "",
@@ -3733,10 +3821,18 @@
             "type": "string"
           },
           "marketValue": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Current market value",
             "nullable": true,
-            "title": "Marketvalue",
-            "type": "number"
+            "title": "Marketvalue"
           },
           "metadata": {
             "additionalProperties": true,
@@ -3779,27 +3875,59 @@
             "type": "string"
           },
           "quantity": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Current position quantity (can be negative for short)",
-            "title": "Quantity",
-            "type": "number"
+            "title": "Quantity"
           },
           "realizedProfitLoss": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Realized profit/loss",
             "nullable": true,
-            "title": "Realizedprofitloss",
-            "type": "number"
+            "title": "Realizedprofitloss"
           },
           "realizedProfitLossPercent": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Realized P&L percentage",
             "nullable": true,
-            "title": "Realizedprofitlosspercent",
-            "type": "number"
+            "title": "Realizedprofitlosspercent"
           },
           "realizedProfitLossWithCommission": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Realized P&L with commissions",
             "nullable": true,
-            "title": "Realizedprofitlosswithcommission",
-            "type": "number"
+            "title": "Realizedprofitlosswithcommission"
           },
           "securityId": {
             "description": "Symbol or instrument",
@@ -3852,22 +3980,46 @@
             "title": "Status"
           },
           "units": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Position units (FDX Holdings)",
             "nullable": true,
-            "title": "Units",
-            "type": "number"
+            "title": "Units"
           },
           "unrealizedProfitLoss": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Unrealized profit/loss",
             "nullable": true,
-            "title": "Unrealizedprofitloss",
-            "type": "number"
+            "title": "Unrealizedprofitloss"
           },
           "unrealizedProfitLossPercent": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Unrealized P&L percentage",
             "nullable": true,
-            "title": "Unrealizedprofitlosspercent",
-            "type": "number"
+            "title": "Unrealizedprofitlosspercent"
           }
         },
         "required": [
@@ -4091,8 +4243,16 @@
             "type": "string"
           },
           "strikePrice": {
-            "title": "Strikeprice",
-            "type": "number"
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Strikeprice"
           },
           "underlyingFinaticInstrumentId": {
             "title": "Underlyingfinaticinstrumentid",
@@ -4439,8 +4599,16 @@
             "type": "string"
           },
           "strikePrice": {
-            "title": "Strikeprice",
-            "type": "number"
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Strikeprice"
           }
         },
         "required": [
@@ -4761,14 +4929,30 @@
             "type": "string"
           },
           "availableBalance": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Availablebalance",
-            "type": "number"
+            "title": "Availablebalance"
           },
           "availableToWithdraw": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Availabletowithdraw",
-            "type": "number"
+            "title": "Availabletowithdraw"
           },
           "balanceDate": {
             "format": "date-time",
@@ -4791,14 +4975,30 @@
             "type": "string"
           },
           "buyingPower": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Buyingpower",
-            "type": "number"
+            "title": "Buyingpower"
           },
           "cashBalance": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Cashbalance",
-            "type": "number"
+            "title": "Cashbalance"
           },
           "currencyCode": {
             "nullable": true,
@@ -4806,14 +5006,30 @@
             "type": "string"
           },
           "currentBalance": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Currentbalance",
-            "type": "number"
+            "title": "Currentbalance"
           },
           "initialMargin": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Initialmargin",
-            "type": "number"
+            "title": "Initialmargin"
           },
           "lastUpdated": {
             "format": "date-time",
@@ -4822,35 +5038,83 @@
             "type": "string"
           },
           "maintenanceMargin": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Maintenancemargin",
-            "type": "number"
+            "title": "Maintenancemargin"
           },
           "netLiquidationValue": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Netliquidationvalue",
-            "type": "number"
+            "title": "Netliquidationvalue"
           },
           "pendingBalance": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Pendingbalance",
-            "type": "number"
+            "title": "Pendingbalance"
           },
           "totalCashValue": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Totalcashvalue",
-            "type": "number"
+            "title": "Totalcashvalue"
           },
           "totalRealizedPnl": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "nullable": true,
-            "title": "Totalrealizedpnl",
-            "type": "number"
+            "title": "Totalrealizedpnl"
           },
           "unrealizedProfitLoss": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Broker-reported open (unrealized) profit/loss of the account, in currencyCode. Absent when the broker does not report it; never defaulted to 0.",
             "nullable": true,
-            "title": "Unrealizedprofitloss",
-            "type": "number"
+            "title": "Unrealizedprofitloss"
           }
         },
         "required": [
@@ -4955,10 +5219,18 @@
             "type": "string"
           },
           "transactionAmount": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "description": "Signed amount: negative for money leaving the account. Null when the broker reported no amount.",
             "nullable": true,
-            "title": "Transactionamount",
-            "type": "number"
+            "title": "Transactionamount"
           },
           "transactionDate": {
             "format": "date-time",
@@ -15096,8 +15368,6 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
-              "maxLength": 255,
-              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -15307,8 +15577,6 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
-              "maxLength": 255,
-              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -15670,8 +15938,6 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
-              "maxLength": 255,
-              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
