@@ -308,8 +308,8 @@ if (ec?.publicEnabled && ec.accountEntitled === true && ec.closingOnly === false
         action: 'buy',
         positionEffect: 'open', // required: `open` (buy) or `close` (sell)
         symbol: 'EVENT-CONTRACT-SYMBOL',
-        orderQty: 1,
-        price: 0.42,
+        orderQty: '1', // money, price and quantity are decimal strings: exact digits, never a float
+        price: '0.42',
       },
     },
   });
@@ -321,6 +321,17 @@ The SDK rejects an Event Contract order without `positionEffect` before sending 
 entitlement (`ACCOUNT_ASSET_NOT_ENTITLED`), closing-only (`ACCOUNT_ASSET_CLOSING_ONLY`), provider
 enablement and unsupported shapes (`UNSUPPORTED_CALLER_INPUT`). Tastytrade supports single-leg limit
 buy-to-open and sell-to-close plus cancel. Modify is not supported: cancel and place a new order.
+
+### Decimals
+
+Money, price, quantity, balance, fee and rate fields are decimal **strings** (`"0.1000000000000000055511"`),
+never `number`: a double rounds anything past about 15 significant digits. Responses and webhook /
+realtime events keep the exact digits (`verifyWebhook` and `RealtimeClient` do this for you); if you
+parse a webhook yourself, use `parseJsonLossless` from the package, not `JSON.parse`. Order bodies take
+decimal strings (`price: '187.25'`) and send their exact digits as a JSON number. A native `number` is still accepted
+for compatibility and is sent as its shortest round-trip digits (`0.1` is sent as `0.1`); `NaN`/`Infinity` throw.
+Do arithmetic with a
+decimal library (`decimal.js`, `big.js`), not `Number`.
 
 ## Embed Connect
 

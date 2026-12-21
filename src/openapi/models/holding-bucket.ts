@@ -15,7 +15,7 @@
 export interface HoldingBucket {
   key: string;
   label: string;
-  netPnl: number | null;
+  netPnl: string | null;
   share: number | null;
   trades: number;
   wins: number;

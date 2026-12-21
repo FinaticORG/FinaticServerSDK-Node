@@ -12,7 +12,11 @@
  * Do not edit the class manually.
  */
 
-/**
- * Average sell price
- */
-export interface Averagesellprice {}
+// May contain unused imports in some cases
+// @ts-ignore
+import type { ConnectLinkResponseData } from './connect-link-response-data';
+
+export interface ConnectLinkResponseDataPayload {
+  data?: ConnectLinkResponseData | null;
+  meta?: { [key: string]: any } | null;
+}

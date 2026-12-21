@@ -21,6 +21,12 @@ export type FDXOrderPositionIntent =
  */
 export interface AccountOrderPayload {
   [key: string]: unknown;
+  /** Decimal amounts: pass the exact digits as a string (`'187.25'`); written to the wire without a float. */
+  orderQty?: string | number | null;
+  quantity?: string | number | null;
+  price?: string | number | null;
+  limitPrice?: string | number | null;
+  stopPrice?: string | number | null;
   finaticInstrumentId?: string | null;
   instrumentId?: string | number | null;
   positionIntent?: FDXOrderPositionIntent | null;

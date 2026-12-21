@@ -15,8 +15,11 @@
 // May contain unused imports in some cases
 // @ts-ignore
 import type { FDXV1Balance } from './fdxv1-balance';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { PageMeta } from './page-meta';
 
 export interface SuccessPayloadListDictStrAny1 {
   data?: Array<FDXV1Balance> | null;
-  meta?: { [key: string]: any } | null;
+  meta?: PageMeta | null;
 }

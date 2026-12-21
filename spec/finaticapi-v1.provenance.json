@@ -1,9 +1,9 @@
 {
   "source_repo": "FinaticORG/FinaticAPI",
-  "source_ref": "fix/outbound-sigv2-catalog",
-  "source_sha": "e6e323e12dd4c33185686e86ca4487c1a5abc9d8",
+  "source_ref": "develop",
+  "source_sha": "73c7def8aa9aece39e592d98c32ceecb910c47f3",
   "artifact_path": "artifacts/openapi/finaticapi-v1.json",
-  "sha256": "ff38c95df65ed7a8164611a1d40250b230dda749820f77e74028fc73d221c32e",
+  "sha256": "e7830c0c2e4aaaa6f671bbc0aebee3657f832348158465ee2ca1ab2de79fead2",
   "generator": "openapitools/openapi-generator-cli",
   "generator_version": "7.18.0"
 }

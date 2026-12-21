@@ -12,7 +12,11 @@
  * Do not edit the class manually.
  */
 
-/**
- * Unrealized P&L percentage
- */
-export interface Unrealizedprofitlosspercent {}
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXWebhookRedelivery } from './fdxwebhook-redelivery';
+
+export interface FDXWebhookRedeliveryListPayload {
+  data?: Array<FDXWebhookRedelivery> | null;
+  meta?: { [key: string]: any } | null;
+}

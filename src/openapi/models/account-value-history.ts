@@ -34,7 +34,7 @@ export interface AccountValueHistory {
   currencies: Array<CurrencyValueHistory>;
   endDate: string | null;
   groupBy?: AccountValueHistoryGroupByEnum | null;
-  latestValue?: number | null;
+  latestValue?: string | null;
   /**
    * Total value on the last day of each currency\'s series (key \'unknown\' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
    */

@@ -1400,6 +1400,92 @@
         "title": "ConcentrationPosition",
         "type": "object"
       },
+      "ConnectLinkResponseData": {
+        "description": "A one-time Connect link for the personal key's own owner.",
+        "properties": {
+          "connectUrl": {
+            "description": "Open this on finatic.dev as the key's owner. Single use, valid for 15 minutes; the owner signs in, logs in to the broker on Finatic's own page and picks the accounts to share.",
+            "title": "Connecturl",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "connectUrl",
+          "expiresAt"
+        ],
+        "title": "ConnectLinkResponseData",
+        "type": "object"
+      },
+      "ConnectLinkResponseDataEnvelope": {
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "description": "Optional error object with message, code, status, and details",
+            "nullable": true,
+            "title": "Error",
+            "type": "object"
+          },
+          "success": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConnectLinkResponseDataPayload"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present.",
+            "nullable": true
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "description": "Optional array of warning objects",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "nullable": true,
+            "title": "Warning",
+            "type": "array"
+          }
+        },
+        "title": "FinaticResponse[ConnectLinkResponseData]",
+        "type": "object"
+      },
+      "ConnectLinkResponseDataPayload": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConnectLinkResponseData"
+              }
+            ],
+            "description": "The response data (None when error is present)",
+            "nullable": true
+          },
+          "meta": {
+            "additionalProperties": true,
+            "description": "Optional metadata (pagination, etc.)",
+            "nullable": true,
+            "title": "Meta",
+            "type": "object"
+          }
+        },
+        "title": "SuccessPayload[ConnectLinkResponseData]",
+        "type": "object"
+      },
       "Consistency": {
         "properties": {
           "daysObserved": {
@@ -3272,32 +3358,16 @@
             "title": "Assettype"
           },
           "commission": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Commission fee (can be negative for rebates)",
             "nullable": true,
-            "title": "Commission"
+            "title": "Commission",
+            "type": "number"
           },
           "contractMultiplier": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Units of the instrument per 1.0 of quantity, as stated by the broker (e.g. TradeLocker lotSize: 100 for an index CFD, 100000 for an FX lot). quantity stays in the broker's unit (lots); P&L in quoteCurrency = quantity * contractMultiplier * price change. Null when the broker did not state it. Taken from the fill's order leg.",
             "nullable": true,
-            "title": "Contractmultiplier"
+            "title": "Contractmultiplier",
+            "type": "number"
           },
           "executedAt": {
             "description": "Broker execution timestamp",
@@ -3344,30 +3414,14 @@
             "type": "string"
           },
           "price": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Execution price",
-            "title": "Price"
+            "title": "Price",
+            "type": "number"
           },
           "quantity": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Filled quantity",
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "number"
           },
           "quoteCurrency": {
             "description": "Currency the prices are quoted in, as stated by the broker: an FX pair's counter currency (JPY for GBPJPY), so quantity * contractMultiplier * price change is P&L in this currency, not the account currency. Null when unknown. Taken from the fill's order leg.",
@@ -3405,32 +3459,16 @@
             "title": "Side"
           },
           "tickSize": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Minimum price change at the price of this leg, as stated by the broker (e.g. TradeLocker tickSize for the price range containing the leg price). Null when unknown. Taken from the fill's order leg.",
             "nullable": true,
-            "title": "Ticksize"
+            "title": "Ticksize",
+            "type": "number"
           },
           "tickValue": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Value of one tick for that range, as stated by the broker (e.g. TradeLocker tickCost). Null when unknown. Taken from the fill's order leg.",
             "nullable": true,
-            "title": "Tickvalue"
+            "title": "Tickvalue",
+            "type": "number"
           },
           "tradeId": {
             "description": "Broker trade ID",
@@ -3510,11 +3548,13 @@
             "type": "array"
           },
           "meta": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMeta"
+              }
+            ],
             "description": "Optional metadata (pagination, etc.)",
-            "nullable": true,
-            "title": "Meta",
-            "type": "object"
+            "nullable": true
           }
         },
         "title": "SuccessPayload[list[FDXBrokerOrderFill]]",
@@ -3570,11 +3610,13 @@
             "type": "array"
           },
           "meta": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMeta"
+              }
+            ],
             "description": "Optional metadata (pagination, etc.)",
-            "nullable": true,
-            "title": "Meta",
-            "type": "object"
+            "nullable": true
           }
         },
         "title": "SuccessPayload[list[FDXBrokerOrder]]",
@@ -3623,32 +3665,16 @@
             "title": "Assettype"
           },
           "averageBuyPrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Average buy price",
             "nullable": true,
-            "title": "Averagebuyprice"
+            "title": "Averagebuyprice",
+            "type": "number"
           },
           "averageSellPrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Average sell price",
             "nullable": true,
-            "title": "Averagesellprice"
+            "title": "Averagesellprice",
+            "type": "number"
           },
           "brokerPositionId": {
             "description": "Broker's own id for this open position, set for brokers that can hold several positions on one symbol (e.g. cTrader hedging accounts). Pass it as positionId to close this position.",
@@ -3662,46 +3688,22 @@
             "type": "string"
           },
           "costBasis": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Total cost basis",
             "nullable": true,
-            "title": "Costbasis"
+            "title": "Costbasis",
+            "type": "number"
           },
           "costBasisWithCommission": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Cost basis with commissions",
             "nullable": true,
-            "title": "Costbasiswithcommission"
+            "title": "Costbasiswithcommission",
+            "type": "number"
           },
           "currentPrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Current market price",
             "nullable": true,
-            "title": "Currentprice"
+            "title": "Currentprice",
+            "type": "number"
           },
           "id": {
             "default": "",
@@ -3731,18 +3733,10 @@
             "type": "string"
           },
           "marketValue": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Current market value",
             "nullable": true,
-            "title": "Marketvalue"
+            "title": "Marketvalue",
+            "type": "number"
           },
           "metadata": {
             "additionalProperties": true,
@@ -3785,59 +3779,27 @@
             "type": "string"
           },
           "quantity": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Current position quantity (can be negative for short)",
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "number"
           },
           "realizedProfitLoss": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Realized profit/loss",
             "nullable": true,
-            "title": "Realizedprofitloss"
+            "title": "Realizedprofitloss",
+            "type": "number"
           },
           "realizedProfitLossPercent": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Realized P&L percentage",
             "nullable": true,
-            "title": "Realizedprofitlosspercent"
+            "title": "Realizedprofitlosspercent",
+            "type": "number"
           },
           "realizedProfitLossWithCommission": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Realized P&L with commissions",
             "nullable": true,
-            "title": "Realizedprofitlosswithcommission"
+            "title": "Realizedprofitlosswithcommission",
+            "type": "number"
           },
           "securityId": {
             "description": "Symbol or instrument",
@@ -3890,46 +3852,22 @@
             "title": "Status"
           },
           "units": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Position units (FDX Holdings)",
             "nullable": true,
-            "title": "Units"
+            "title": "Units",
+            "type": "number"
           },
           "unrealizedProfitLoss": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Unrealized profit/loss",
             "nullable": true,
-            "title": "Unrealizedprofitloss"
+            "title": "Unrealizedprofitloss",
+            "type": "number"
           },
           "unrealizedProfitLossPercent": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Unrealized P&L percentage",
             "nullable": true,
-            "title": "Unrealizedprofitlosspercent"
+            "title": "Unrealizedprofitlosspercent",
+            "type": "number"
           }
         },
         "required": [
@@ -3994,11 +3932,13 @@
             "type": "array"
           },
           "meta": {
-            "additionalProperties": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMeta"
+              }
+            ],
             "description": "Optional metadata (pagination, etc.)",
-            "nullable": true,
-            "title": "Meta",
-            "type": "object"
+            "nullable": true
           }
         },
         "title": "SuccessPayload[list[FDXBrokerPosition]]",
@@ -4151,16 +4091,8 @@
             "type": "string"
           },
           "strikePrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "title": "Strikeprice"
+            "title": "Strikeprice",
+            "type": "number"
           },
           "underlyingFinaticInstrumentId": {
             "title": "Underlyingfinaticinstrumentid",
@@ -4465,7 +4397,10 @@
           "CANCELLED",
           "REPLACED",
           "REJECTED",
-          "EXPIRED"
+          "EXPIRED",
+          "ASSIGNED",
+          "EXERCISED",
+          "CORRECTED"
         ],
         "title": "FDXOrderStatus",
         "type": "string"
@@ -4504,16 +4439,8 @@
             "type": "string"
           },
           "strikePrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "title": "Strikeprice"
+            "title": "Strikeprice",
+            "type": "number"
           }
         },
         "required": [
@@ -4834,30 +4761,14 @@
             "type": "string"
           },
           "availableBalance": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Availablebalance"
+            "title": "Availablebalance",
+            "type": "number"
           },
           "availableToWithdraw": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Availabletowithdraw"
+            "title": "Availabletowithdraw",
+            "type": "number"
           },
           "balanceDate": {
             "format": "date-time",
@@ -4880,30 +4791,14 @@
             "type": "string"
           },
           "buyingPower": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Buyingpower"
+            "title": "Buyingpower",
+            "type": "number"
           },
           "cashBalance": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Cashbalance"
+            "title": "Cashbalance",
+            "type": "number"
           },
           "currencyCode": {
             "nullable": true,
@@ -4911,30 +4806,14 @@
             "type": "string"
           },
           "currentBalance": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Currentbalance"
+            "title": "Currentbalance",
+            "type": "number"
           },
           "initialMargin": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Initialmargin"
+            "title": "Initialmargin",
+            "type": "number"
           },
           "lastUpdated": {
             "format": "date-time",
@@ -4943,83 +4822,35 @@
             "type": "string"
           },
           "maintenanceMargin": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Maintenancemargin"
+            "title": "Maintenancemargin",
+            "type": "number"
           },
           "netLiquidationValue": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Netliquidationvalue"
+            "title": "Netliquidationvalue",
+            "type": "number"
           },
           "pendingBalance": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Pendingbalance"
+            "title": "Pendingbalance",
+            "type": "number"
           },
           "totalCashValue": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Totalcashvalue"
+            "title": "Totalcashvalue",
+            "type": "number"
           },
           "totalRealizedPnl": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "nullable": true,
-            "title": "Totalrealizedpnl"
+            "title": "Totalrealizedpnl",
+            "type": "number"
           },
           "unrealizedProfitLoss": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Broker-reported open (unrealized) profit/loss of the account, in currencyCode. Absent when the broker does not report it; never defaulted to 0.",
             "nullable": true,
-            "title": "Unrealizedprofitloss"
+            "title": "Unrealizedprofitloss",
+            "type": "number"
           }
         },
         "required": [
@@ -5052,11 +4883,13 @@
                 "type": "array"
               },
               "meta": {
-                "additionalProperties": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PageMeta"
+                  }
+                ],
                 "description": "Optional metadata (pagination, etc.)",
-                "nullable": true,
-                "title": "Meta",
-                "type": "object"
+                "nullable": true
               }
             },
             "title": "SuccessPayload[list[dict[str, Any]]]",
@@ -5122,17 +4955,10 @@
             "type": "string"
           },
           "transactionAmount": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "description": "Signed amount: negative for money leaving the account.",
-            "title": "Transactionamount"
+            "description": "Signed amount: negative for money leaving the account. Null when the broker reported no amount.",
+            "nullable": true,
+            "title": "Transactionamount",
+            "type": "number"
           },
           "transactionDate": {
             "format": "date-time",
@@ -5160,7 +4986,6 @@
           "accountId",
           "transactionType",
           "transactionDate",
-          "transactionAmount",
           "unitCode",
           "status"
         ],
@@ -5189,11 +5014,13 @@
                 "type": "array"
               },
               "meta": {
-                "additionalProperties": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PageMeta"
+                  }
+                ],
                 "description": "Optional metadata (pagination, etc.)",
-                "nullable": true,
-                "title": "Meta",
-                "type": "object"
+                "nullable": true
               }
             },
             "title": "SuccessPayload[list[dict[str, Any]]]",
@@ -5454,6 +5281,299 @@
         "title": "FDXWebhookPayloadResource",
         "type": "object"
       },
+      "FDXWebhookRedelivery": {
+        "description": "One redelivery request and its progress.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "nullable": true,
+            "title": "Createdat",
+            "type": "string"
+          },
+          "delivered": {
+            "default": 0,
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "eventIds": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "title": "Eventids",
+            "type": "array"
+          },
+          "failed": {
+            "default": 0,
+            "title": "Failed",
+            "type": "integer"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "title": "Finishedat",
+            "type": "string"
+          },
+          "from": {
+            "format": "date-time",
+            "nullable": true,
+            "title": "From",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "matched": {
+            "default": 0,
+            "title": "Matched",
+            "type": "integer"
+          },
+          "skipped": {
+            "default": 0,
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subscriptionId": {
+            "title": "Subscriptionid",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "nullable": true,
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subscriptionId",
+          "status"
+        ],
+        "title": "FDXWebhookRedelivery",
+        "type": "object"
+      },
+      "FDXWebhookRedeliveryCreate": {
+        "description": "Re-send stored events to one endpoint (by event id or time range).",
+        "properties": {
+          "environment": {
+            "description": "Limit to `live` or `sandbox` events (default: both for a live key, sandbox for a sandbox key).",
+            "enum": [
+              "live",
+              "sandbox"
+            ],
+            "nullable": true,
+            "title": "Environment",
+            "type": "string"
+          },
+          "eventIds": {
+            "description": "Up to 100 event ids (the `id` of delivered events).",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "nullable": true,
+            "title": "Eventids",
+            "type": "array"
+          },
+          "eventTypes": {
+            "items": {
+              "enum": [
+                "account.grant.created",
+                "account.grant.updated",
+                "account.grant.revoked",
+                "account.sync.started",
+                "account.sync.succeeded",
+                "account.sync.failed",
+                "account.balance.updated",
+                "account.risk.updated",
+                "account.position.updated",
+                "account.transaction.created",
+                "order.created",
+                "order.updated",
+                "order.filled",
+                "order.fill.created",
+                "order.cancelled",
+                "order.rejected",
+                "connection.reauth.required",
+                "user.merged"
+              ],
+              "type": "string"
+            },
+            "nullable": true,
+            "title": "Eventtypes",
+            "type": "array"
+          },
+          "from": {
+            "description": "Start of the time range (events are kept 30 days).",
+            "format": "date-time",
+            "nullable": true,
+            "title": "From",
+            "type": "string"
+          },
+          "onlyUndelivered": {
+            "default": true,
+            "description": "Skip events this endpoint already acknowledged (default). Set false to re-send them too.",
+            "title": "Onlyundelivered",
+            "type": "boolean"
+          },
+          "to": {
+            "description": "End of the time range; at most 30 days after `from`.",
+            "format": "date-time",
+            "nullable": true,
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "title": "FDXWebhookRedeliveryCreate",
+        "type": "object"
+      },
+      "FDXWebhookRedeliveryEnvelope": {
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "description": "Optional error object with message, code, status, and details",
+            "nullable": true,
+            "title": "Error",
+            "type": "object"
+          },
+          "success": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FDXWebhookRedeliveryPayload"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present.",
+            "nullable": true
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "description": "Optional array of warning objects",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "nullable": true,
+            "title": "Warning",
+            "type": "array"
+          }
+        },
+        "title": "FinaticResponse[FDXWebhookRedelivery]",
+        "type": "object"
+      },
+      "FDXWebhookRedeliveryListEnvelope": {
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "description": "Optional error object with message, code, status, and details",
+            "nullable": true,
+            "title": "Error",
+            "type": "object"
+          },
+          "success": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FDXWebhookRedeliveryListPayload"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present.",
+            "nullable": true
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "description": "Optional array of warning objects",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "nullable": true,
+            "title": "Warning",
+            "type": "array"
+          }
+        },
+        "title": "FinaticResponse[list[FDXWebhookRedelivery]]",
+        "type": "object"
+      },
+      "FDXWebhookRedeliveryListPayload": {
+        "properties": {
+          "data": {
+            "description": "The response data (None when error is present)",
+            "items": {
+              "$ref": "#/components/schemas/FDXWebhookRedelivery"
+            },
+            "nullable": true,
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "description": "Optional metadata (pagination, etc.)",
+            "nullable": true,
+            "title": "Meta",
+            "type": "object"
+          }
+        },
+        "title": "SuccessPayload[list[FDXWebhookRedelivery]]",
+        "type": "object"
+      },
+      "FDXWebhookRedeliveryPayload": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FDXWebhookRedelivery"
+              }
+            ],
+            "description": "The response data (None when error is present)",
+            "nullable": true
+          },
+          "meta": {
+            "additionalProperties": true,
+            "description": "Optional metadata (pagination, etc.)",
+            "nullable": true,
+            "title": "Meta",
+            "type": "object"
+          }
+        },
+        "title": "SuccessPayload[FDXWebhookRedelivery]",
+        "type": "object"
+      },
+      "FDXWebhookSecretRotate": {
+        "description": "Rotate a webhook endpoint's signing secret.",
+        "properties": {
+          "overlapHours": {
+            "default": 24,
+            "description": "Hours the previous secret stays valid. During the overlap each delivery carries `Finatic-Signature` (new secret) and `Finatic-Signature-Previous` (previous secret). 0 replaces the secret at once.",
+            "maximum": 168.0,
+            "minimum": 0.0,
+            "title": "Overlaphours",
+            "type": "integer"
+          }
+        },
+        "title": "FDXWebhookSecretRotate",
+        "type": "object"
+      },
       "FDXWebhookSubscription": {
         "description": "Public webhook subscription resource.",
         "properties": {
@@ -5486,6 +5606,30 @@
           },
           "id": {
             "title": "Id",
+            "type": "string"
+          },
+          "pausedAt": {
+            "description": "Set when Finatic paused delivery because the endpoint kept failing. Events are kept; resume it, then request a redelivery.",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Pausedat",
+            "type": "string"
+          },
+          "pausedReason": {
+            "nullable": true,
+            "title": "Pausedreason",
+            "type": "string"
+          },
+          "secret": {
+            "description": "Signing secret. Returned once, when the subscription is created or its secret is rotated; never returned again.",
+            "nullable": true,
+            "title": "Secret",
+            "type": "string"
+          },
+          "secretRotatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "title": "Secretrotatedat",
             "type": "string"
           },
           "status": {
@@ -5525,7 +5669,7 @@
             "type": "string"
           },
           "environment": {
-            "description": "`live` or `sandbox`. Defaults to the environment of the API key that creates the subscription.",
+            "description": "`live` or `sandbox`. Defaults to the environment of the API key that creates the subscription and must match it when given. Sandbox keys only see and change endpoints with no live subscriptions.",
             "enum": [
               "live",
               "sandbox"
@@ -6572,67 +6716,6 @@
         "title": "FinaticResponse[dict[str, Any]]",
         "type": "object"
       },
-      "ObjectListEnvelope": {
-        "properties": {
-          "error": {
-            "additionalProperties": true,
-            "description": "Optional error object with message, code, status, and details",
-            "nullable": true,
-            "title": "Error",
-            "type": "object"
-          },
-          "success": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ObjectListPayload"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present.",
-            "nullable": true
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "description": "Optional array of warning objects",
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "nullable": true,
-            "title": "Warning",
-            "type": "array"
-          }
-        },
-        "title": "FinaticResponse[list[dict[str, Any]]]",
-        "type": "object"
-      },
-      "ObjectListPayload": {
-        "properties": {
-          "data": {
-            "description": "The response data (None when error is present)",
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "nullable": true,
-            "title": "Data",
-            "type": "array"
-          },
-          "meta": {
-            "additionalProperties": true,
-            "description": "Optional metadata (pagination, etc.)",
-            "nullable": true,
-            "title": "Meta",
-            "type": "object"
-          }
-        },
-        "title": "SuccessPayload[list[dict[str, Any]]]",
-        "type": "object"
-      },
       "ObjectPayload": {
         "properties": {
           "data": {
@@ -6800,6 +6883,61 @@
           "lastUpdatedAt"
         ],
         "title": "OutOfDateAccount",
+        "type": "object"
+      },
+      "PageMeta": {
+        "additionalProperties": true,
+        "description": "Paging block (``meta``) of every paged account list.\n\n``next_page_token`` is the only forward cursor: pass it back as\n``pageToken``. ``offset``, ``next_offset`` and ``cursor`` are kept for existing\nclients and are deprecated. Fields a route does not\nuse are left out of the response.",
+        "properties": {
+          "cursor": {
+            "deprecated": true,
+            "description": "Deprecated: echo of the cursor filter.",
+            "nullable": true,
+            "title": "Cursor",
+            "type": "string"
+          },
+          "has_more": {
+            "description": "True when another page can be fetched.",
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Page size used for this response.",
+            "title": "Limit",
+            "type": "integer"
+          },
+          "next_offset": {
+            "deprecated": true,
+            "description": "Deprecated: use next_page_token.",
+            "nullable": true,
+            "title": "Next Offset",
+            "type": "integer"
+          },
+          "next_page_token": {
+            "description": "Pass as pageToken to fetch the next page; null on the last page.",
+            "nullable": true,
+            "title": "Next Page Token",
+            "type": "string"
+          },
+          "offset": {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken.",
+            "nullable": true,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "sync_batch_id": {
+            "description": "Echo of the syncBatchId filter, when one was used.",
+            "nullable": true,
+            "title": "Sync Batch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "has_more",
+          "limit"
+        ],
+        "title": "PageMeta",
         "type": "object"
       },
       "PeriodRealizedPnl": {
@@ -8260,12 +8398,12 @@
             "type": "string"
           },
           "ticket": {
-            "description": "Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the `ticket` query parameter of `url`.",
+            "description": "Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an `Authorization: Bearer <ticket>` header when opening `url`, or, where headers cannot be set (browsers), as the first message `{\"type\": \"auth\", \"ticket\": \"<ticket>\"}`. The `?ticket=` query parameter still works for one more release and is logged as deprecated.",
             "title": "Ticket",
             "type": "string"
           },
           "url": {
-            "description": "WebSocket URL to open with `?ticket=<ticket>`.",
+            "description": "WebSocket URL to open. Do not put the ticket in the URL.",
             "example": "wss://realtime.finatic.dev/v1/stream",
             "title": "Url",
             "type": "string"
@@ -13512,11 +13650,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -14714,11 +14856,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -14736,10 +14882,14 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
             "in": "query",
             "name": "cursor",
             "required": false,
             "schema": {
+              "deprecated": true,
+              "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
               "minLength": 1,
               "nullable": true,
               "title": "Cursor",
@@ -14946,6 +15096,8 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
+              "maxLength": 255,
+              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -15155,6 +15307,8 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
+              "maxLength": 255,
+              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -15516,6 +15670,8 @@
             "name": "Idempotency-Key",
             "required": true,
             "schema": {
+              "maxLength": 255,
+              "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
             }
@@ -15899,11 +16055,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -16091,11 +16251,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -16673,11 +16837,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -16695,10 +16863,14 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
             "in": "query",
             "name": "cursor",
             "required": false,
             "schema": {
+              "deprecated": true,
+              "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
               "minLength": 1,
               "nullable": true,
               "title": "Cursor",
@@ -16862,221 +17034,6 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdTransactions",
-        "x-finatic-response-envelope": {
-          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
-        },
-        "x-mcp-export": true,
-        "x-sdk-audiences": [
-          "sdk"
-        ]
-      }
-    },
-    "/api/v1/accounts/{accountId}/{resource}": {
-      "get": {
-        "description": "List account-scoped balances, positions, transactions, or orders.",
-        "operationId": "getAccountResource",
-        "parameters": [
-          {
-            "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
-            "in": "path",
-            "name": "accountId",
-            "required": true,
-            "schema": {
-              "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
-              "format": "uuid",
-              "title": "Account Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "resource",
-            "required": true,
-            "schema": {
-              "title": "Resource",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "maximum": 1000,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.",
-            "in": "query",
-            "name": "pageToken",
-            "required": false,
-            "schema": {
-              "description": "Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.",
-              "maxLength": 1024,
-              "minLength": 1,
-              "nullable": true,
-              "title": "Pagetoken",
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Finatic-Environment",
-            "required": false,
-            "schema": {
-              "nullable": true,
-              "title": "X-Finatic-Environment",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectListEnvelope"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
-          },
-          "502": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
-          }
-        },
-        "security": [
-          {
-            "FinaticSession": []
-          },
-          {
-            "FinaticSessionBearer": []
-          }
-        ],
-        "summary": "List Account Resource",
-        "tags": [
-          "accounts"
-        ],
-        "x-finatic-environment-header": "X-Finatic-Environment",
-        "x-finatic-environments": [
-          "live",
-          "sandbox"
-        ],
-        "x-finatic-error-taxonomy": [
-          "AUTHENTICATION",
-          "AUTHORIZATION",
-          "VALIDATION",
-          "RATE_LIMITED",
-          "REAUTH_REQUIRED",
-          "PROVIDER_ERROR",
-          "CONFLICT",
-          "NOT_FOUND",
-          "INTERNAL"
-        ],
-        "x-finatic-extension": "fdx-account-first",
-        "x-finatic-operation-id": "finaticV1GetAccountsAccountIdResource",
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -18444,6 +18401,159 @@
           "INTERNAL"
         ],
         "x-finatic-operation-id": "finaticV1PostSessions",
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk",
+          "web"
+        ]
+      }
+    },
+    "/api/v1/sessions/connect-links": {
+      "post": {
+        "description": "Personal API key: get a Connect link for the key's own owner.\n\nThe link opens the owner's personal Connect on finatic.dev (single use,\n15 minutes, audited). The key never handles broker logins and the link\nshares accounts with the owner's own workspace only, on the owner's own\nconsent choices (whether the key may trade is the key's setting): it cannot\ngrant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status``\nwith the key for the result. Needs the ``connect.links`` ability.",
+        "operationId": "createConnectLink",
+        "parameters": [
+          {
+            "description": "Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.",
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FinaticEnvironment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectLinkResponseDataEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "security": [
+          {
+            "FinaticCompanyApiKey": []
+          }
+        ],
+        "summary": "Create Connect Link",
+        "tags": [
+          "sessions"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-operation-id": "finaticV1PostSessionsConnectLinks",
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -20301,6 +20411,712 @@
         ]
       }
     },
+    "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries": {
+      "get": {
+        "description": "Recent redelivery requests for this endpoint with their progress.",
+        "operationId": "listWebhookRedeliveries",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "X-Finatic-Environment",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FDXWebhookRedeliveryListEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "security": [
+          {
+            "FinaticSession": []
+          },
+          {
+            "FinaticSessionBearer": []
+          }
+        ],
+        "summary": "List Webhook Redeliveries",
+        "tags": [
+          "webhooks"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-extension": "webhooks",
+        "x-finatic-operation-id": "finaticV1GetWebhooksSubscriptionsSubscriptionIdRedeliveries",
+        "x-finatic-realtime-payload-shape": "webhook-event-v1",
+        "x-finatic-realtime-scope": [
+          "session",
+          "accessible_accounts"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      },
+      "post": {
+        "description": "Re-send stored events to this endpoint, by event id or time range.",
+        "operationId": "createWebhookRedelivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "X-Finatic-Environment",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FDXWebhookRedeliveryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FDXWebhookRedeliveryEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "security": [
+          {
+            "FinaticSession": []
+          },
+          {
+            "FinaticSessionBearer": []
+          }
+        ],
+        "summary": "Create Webhook Redelivery",
+        "tags": [
+          "webhooks"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-extension": "webhooks",
+        "x-finatic-operation-id": "finaticV1PostWebhooksSubscriptionsSubscriptionIdRedeliveries",
+        "x-finatic-realtime-payload-shape": "webhook-event-v1",
+        "x-finatic-realtime-scope": [
+          "session",
+          "accessible_accounts"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}": {
+      "get": {
+        "description": "Progress of one redelivery request.",
+        "operationId": "getWebhookRedelivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "redelivery_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Redelivery Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "X-Finatic-Environment",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FDXWebhookRedeliveryEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "security": [
+          {
+            "FinaticSession": []
+          },
+          {
+            "FinaticSessionBearer": []
+          }
+        ],
+        "summary": "Get Webhook Redelivery",
+        "tags": [
+          "webhooks"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-extension": "webhooks",
+        "x-finatic-operation-id": "finaticV1GetWebhooksSubscriptionsSubscriptionIdRedeliveriesRedeliveryId",
+        "x-finatic-realtime-payload-shape": "webhook-event-v1",
+        "x-finatic-realtime-scope": [
+          "session",
+          "accessible_accounts"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/webhooks/subscriptions/{subscriptionId}/resume": {
+      "post": {
+        "description": "Resume delivery to an endpoint Finatic paused after repeated failures.",
+        "operationId": "resumeWebhookSubscription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "X-Finatic-Environment",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FDXWebhookSubscriptionEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "security": [
+          {
+            "FinaticSession": []
+          },
+          {
+            "FinaticSessionBearer": []
+          }
+        ],
+        "summary": "Resume Webhook Subscription",
+        "tags": [
+          "webhooks"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-extension": "webhooks",
+        "x-finatic-operation-id": "finaticV1PostWebhooksSubscriptionsSubscriptionIdResume",
+        "x-finatic-realtime-payload-shape": "webhook-event-v1",
+        "x-finatic-realtime-scope": [
+          "session",
+          "accessible_accounts"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
     "/api/v1/webhooks/subscriptions/{subscriptionId}/revoke": {
       "post": {
         "description": "Revoke a webhook subscription for the current company account.",
@@ -20459,6 +21275,193 @@
         ],
         "x-finatic-extension": "webhooks",
         "x-finatic-operation-id": "finaticV1PostWebhooksSubscriptionsSubscriptionIdRevoke",
+        "x-finatic-realtime-payload-shape": "webhook-event-v1",
+        "x-finatic-realtime-scope": [
+          "session",
+          "accessible_accounts"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret": {
+      "post": {
+        "description": "Rotate the signing secret; the new secret is returned once.\n\nThe previous secret stays valid for `overlapHours` (default 24): each\ndelivery then also carries `Finatic-Signature-Previous`.",
+        "operationId": "rotateWebhookSecret",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "title": "X-Finatic-Environment",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FDXWebhookSecretRotate"
+                  }
+                ],
+                "nullable": true,
+                "title": "Rotation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FDXWebhookSubscriptionEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "security": [
+          {
+            "FinaticSession": []
+          },
+          {
+            "FinaticSessionBearer": []
+          }
+        ],
+        "summary": "Rotate Webhook Subscription Secret",
+        "tags": [
+          "webhooks"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-extension": "webhooks",
+        "x-finatic-operation-id": "finaticV1PostWebhooksSubscriptionsSubscriptionIdRotateSecret",
         "x-finatic-realtime-payload-shape": "webhook-event-v1",
         "x-finatic-realtime-scope": [
           "session",

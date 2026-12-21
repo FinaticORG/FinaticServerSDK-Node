@@ -12,4 +12,11 @@
  * Do not edit the class manually.
  */
 
-export interface Availabletowithdraw {}
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXWebhookRedelivery } from './fdxwebhook-redelivery';
+
+export interface FDXWebhookRedeliveryPayload {
+  data?: FDXWebhookRedelivery | null;
+  meta?: { [key: string]: any } | null;
+}

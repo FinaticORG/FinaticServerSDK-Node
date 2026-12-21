@@ -24,15 +24,15 @@ export interface BrokerRealizedCheck {
   /**
    * Realized P&L reported by the broker, net of commissions.
    */
-  brokerRealizedPnl: number;
+  brokerRealizedPnl: string;
   /**
    * Our fills\' P&L for the same window, net of known fees.
    */
-  computedRealizedPnl: number;
+  computedRealizedPnl: string;
   /**
    * computedRealizedPnl minus brokerRealizedPnl.
    */
-  difference: number;
+  difference: string;
   /**
    * Fills in the window whose commission we do not hold; their P&L is before fees.
    */

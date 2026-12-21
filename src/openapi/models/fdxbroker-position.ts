@@ -17,37 +17,7 @@
 import type { Assettype } from './assettype';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Averagebuyprice } from './averagebuyprice';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Averagesellprice } from './averagesellprice';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Costbasis } from './costbasis';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Costbasiswithcommission } from './costbasiswithcommission';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Currentprice } from './currentprice';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { FDXInstrumentDescriptor } from './fdxinstrument-descriptor';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Marketvalue } from './marketvalue';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Quantity1 } from './quantity1';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Realizedprofitloss } from './realizedprofitloss';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Realizedprofitlosspercent } from './realizedprofitlosspercent';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Realizedprofitlosswithcommission } from './realizedprofitlosswithcommission';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Securityidtype } from './securityidtype';
@@ -57,15 +27,6 @@ import type { Side1 } from './side1';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Status1 } from './status1';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Units } from './units';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Unrealizedprofitloss } from './unrealizedprofitloss';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Unrealizedprofitlosspercent } from './unrealizedprofitlosspercent';
 
 /**
  * FDX-style broker position schema.  Based on FDX Holdings, significantly extended for trading: - Short positions - Realized/unrealized P&L - Position lifecycle - Commission tracking
@@ -76,16 +37,16 @@ export interface FDXBrokerPosition {
    */
   accountId: string;
   assetType: Assettype;
-  averageBuyPrice?: Averagebuyprice | null;
-  averageSellPrice?: Averagesellprice | null;
+  averageBuyPrice?: string | null;
+  averageSellPrice?: string | null;
   brokerPositionId?: string | null;
   /**
    * User-broker connection identifier
    */
   connectionId: string;
-  costBasis?: Costbasis | null;
-  costBasisWithCommission?: Costbasiswithcommission | null;
-  currentPrice?: Currentprice | null;
+  costBasis?: string | null;
+  costBasisWithCommission?: string | null;
+  currentPrice?: string | null;
   /**
    * Position UUID in Finatic database
    */
@@ -93,17 +54,20 @@ export interface FDXBrokerPosition {
   instrument?: FDXInstrumentDescriptor | null;
   instrumentKey?: string | null;
   internalAccountId?: string | null;
-  marketValue?: Marketvalue | null;
+  marketValue?: string | null;
   metadata?: { [key: string]: any } | null;
   positionClosedAt?: string | null;
   positionCreatedAt?: string | null;
   positionGroupId?: string | null;
   positionUpdatedAt?: string | null;
   priceSource?: string | null;
-  quantity: Quantity1;
-  realizedProfitLoss?: Realizedprofitloss | null;
-  realizedProfitLossPercent?: Realizedprofitlosspercent | null;
-  realizedProfitLossWithCommission?: Realizedprofitlosswithcommission | null;
+  /**
+   * Current position quantity (can be negative for short)
+   */
+  quantity: string;
+  realizedProfitLoss?: string | null;
+  realizedProfitLossPercent?: number | null;
+  realizedProfitLossWithCommission?: string | null;
   /**
    * Symbol or instrument
    */
@@ -112,7 +76,7 @@ export interface FDXBrokerPosition {
   side?: Side1 | null;
   snapshotDate?: string | null;
   status?: Status1 | null;
-  units?: Units | null;
-  unrealizedProfitLoss?: Unrealizedprofitloss | null;
-  unrealizedProfitLossPercent?: Unrealizedprofitlosspercent | null;
+  units?: string | null;
+  unrealizedProfitLoss?: string | null;
+  unrealizedProfitLossPercent?: number | null;
 }

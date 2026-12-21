@@ -21,5 +21,5 @@ export interface ConcentrationPosition {
   /**
    * Signed value (shorts negative).
    */
-  value: number;
+  value: string;
 }

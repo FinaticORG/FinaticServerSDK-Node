@@ -33,13 +33,13 @@ export interface CurrencyRealizedPnl {
   bySymbol: Array<SymbolRealizedPnl>;
   coverage?: RealizedPnlCoverage | null;
   currency: string | null;
-  fees: number | null;
-  grossRealizedPnl: number | null;
+  fees: string | null;
+  grossRealizedPnl: string | null;
   /**
    * Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.
    */
-  partialRealizedPnl: number;
-  realizedPnl: number | null;
+  partialRealizedPnl: string;
+  realizedPnl: string | null;
   stats: TradeStats;
   /**
    * Most recent closing trades in the period (at most 500).

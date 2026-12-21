@@ -331,6 +331,22 @@ class Simulator:
             "expiresAt": "2099-01-01T00:00:30Z",
         })
 
+    async def first_frame_ticket(self, reader, scenario):
+        """The ticket from the client's first text frame ({"type": "auth", "ticket": ...}), or None."""
+        try:
+            while True:
+                opcode, data = await asyncio.wait_for(read_frame(reader), STEP_TIMEOUT)
+                if opcode in (0x9, 0xA):
+                    continue
+                if opcode != 0x1:
+                    return None
+                msg = json.loads(data)
+                if isinstance(msg, dict) and msg.get("type") == "auth" and isinstance(msg.get("ticket"), str):
+                    return msg["ticket"]
+                return None
+        except (asyncio.TimeoutError, WsClosed, ValueError):
+            return None
+
     async def stream(self, reader, writer, scenario, headers, query):
         ticket = (query.get("ticket") or [None])[0]
         index = scenario.sockets_opened
@@ -350,9 +366,13 @@ class Simulator:
         scenario.opened_at.append(time.monotonic())
         sock = Socket(reader, writer, spec)
         if not ticket:
-            scenario.violate("socket opened without a ticket query parameter")
+            # The current protocol sends the ticket as the first frame, {"type": "auth", "ticket": "..."}, so it never
+            # reaches a proxy or access log. The ?ticket= query parameter is still accepted for one release.
+            ticket = await self.first_frame_ticket(reader, scenario)
+        if not ticket:
+            scenario.violate("socket opened without a ticket (no ticket query parameter and no first auth frame)")
         elif ticket not in scenario.issued:
-            scenario.violate("the ticket in the URL is not the ticket that was issued (encoding?)")
+            scenario.violate("the ticket sent is not the ticket that was issued (encoding?)")
         elif ticket in scenario.used_tickets:
             scenario.violate(f"ticket reused: {ticket}")
             await sock.close(4401)

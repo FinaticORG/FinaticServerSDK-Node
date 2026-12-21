@@ -32,7 +32,7 @@ export interface CurrencyAllocation {
   byBroker: Array<AllocationBucket>;
   bySymbol: Array<AllocationBucket>;
   byUser: Array<AllocationBucket> | null;
-  cash: number | null;
+  cash: string | null;
   concentration: Concentration;
   currency: string | null;
   /**
@@ -50,7 +50,7 @@ export interface CurrencyAllocation {
   /**
    * Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.
    */
-  observedTotalValue: number;
+  observedTotalValue: string;
   /**
    * Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
    */
@@ -66,7 +66,7 @@ export interface CurrencyAllocation {
   /**
    * Sum of valued positions.
    */
-  positionsValue: number;
-  totalValue: number | null;
-  unattributedValue: number | null;
+  positionsValue: string;
+  totalValue: string | null;
+  unattributedValue: string | null;
 }

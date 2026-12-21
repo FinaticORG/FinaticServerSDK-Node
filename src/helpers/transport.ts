@@ -10,6 +10,7 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { SDK_IDENTIFIER } from '../version';
 import { generateRequestId } from '../core/request-id';
+import { parseJsonLossless } from '../core/decimal';
 import type { FinaticApiEnvironment } from '../config';
 import { errorFromResponse } from './errors';
 import { retryDelay, type RetryOptions } from './retry';
@@ -38,6 +39,19 @@ export function createTransport(
       timeout: options.timeout,
       headers: options.headers ?? {},
     });
+
+  // Money, price and quantity stay exact decimal strings: the default JSON.parse would round them
+  // through a double (COV15-04). Same contract as axios: a body that is not JSON is returned as is.
+  client.defaults.transformResponse = [
+    (data: unknown) => {
+      if (typeof data !== 'string') return data;
+      try {
+        return parseJsonLossless(data);
+      } catch {
+        return data;
+      }
+    },
+  ];
 
   client.interceptors.request.use((config) => {
     config.headers.set('X-Finatic-SDK', SDK_IDENTIFIER);

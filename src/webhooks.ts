@@ -1,4 +1,5 @@
 /** Webhook signature verification (v2 send-time timestamp, v1 fallback). */
+import { parseJsonLossless } from './core/decimal';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FDXWebhookPayload } from './openapi/models/fdxwebhook-payload';
 
@@ -241,7 +242,7 @@ export function verifyWebhook(
 
   let event: unknown;
   try {
-    event = JSON.parse(body.toString('utf8'));
+    event = parseJsonLossless(body.toString('utf8'));
   } catch {
     throw new WebhookVerificationError('invalid_payload', 'Webhook body is not valid JSON');
   }

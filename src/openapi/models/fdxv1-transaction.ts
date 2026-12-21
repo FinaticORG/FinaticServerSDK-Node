@@ -12,10 +12,6 @@
  * Do not edit the class manually.
  */
 
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Transactionamount } from './transactionamount';
-
 /**
  * One cash or activity transaction (GET /api/v1/accounts/{accountId}/transactions).  Trade executions are fills: use GET /api/v1/accounts/{accountId}/fills.
  */
@@ -35,7 +31,7 @@ export interface FDXV1Transaction {
    * POSTED, PENDING, CANCELLED, REVERSED or FAILED.
    */
   status: string;
-  transactionAmount: Transactionamount;
+  transactionAmount?: string | null;
   transactionDate: string;
   transactionId?: string | null;
   /**

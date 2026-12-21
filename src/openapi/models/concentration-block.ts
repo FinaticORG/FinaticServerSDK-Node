@@ -18,10 +18,10 @@ import type { ConcentrationPosition } from './concentration-position';
 
 export interface ConcentrationBlock {
   accountId: string | null;
-  accountValue: number | null;
+  accountValue: string | null;
   broker: string | null;
   effectiveNumberOfPositions: number | null;
-  grossPositionValue: number | null;
+  grossPositionValue: string | null;
   herfindahl: number | null;
   herfindahlNormalized: number | null;
   largestPositionShare: number | null;

@@ -30,6 +30,6 @@ export interface ValueHistoryGroup {
    * Account id or user id, by groupBy.
    */
   key: string;
-  latestValue: number | null;
+  latestValue: string | null;
   metrics: ValueHistoryMetrics;
 }
