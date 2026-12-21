@@ -1,6 +1,59 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
+
+### Breaking changes
+
+- lossless decimals for REST, webhook, realtime and order bodies (COV15-04) (#359)
+- **realtime:** run the client against the shared protocol simulator; earliestSequence is nullable (SDK-F5 / SDK-CL15) (#354)
+- generated client + thin helper layer; drop hand-written V1Wrapper (#349)
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 4c04e6b51d19 (#370)
+- **spec:** regenerate from FinaticAPI 236160a5eae0 (#360)
+- **webhooks:** signature v2 (send-time), multi-secret verify, 18-event catalog (#346)
+- **spec:** regenerate from FinaticAPI 18aca0457a39
+- **spec:** generate from the sdk-curated spec (x-sdk-audiences=sdk, pruned components)
+- **spec:** regenerate from FinaticAPI 8c5baeb53037
+- **spec:** regenerate from FinaticAPI a48f378d79fa (#342)
+- **spec:** regenerate from FinaticAPI 60f1d6f0f2dc (#341)
+- **spec:** regenerate from FinaticAPI 8924fc98946d (#333)
+- **spec:** regenerate from FinaticAPI 331e51abaa99 (#331)
+- **spec:** regenerate from FinaticAPI ab8847b886e3 (#329)
+
+### Fixes
+
+- **realtime:** socket onerror, close() closes realtime, edge cases (COV20-84/85/181) (#357)
+- **pagination:** throw on a page that cannot advance; track all seen tokens (COV20-87/185) (#358)
+- **ci:** generate.sh falls back to /tmp when the local scratch dir is absent
+- **sdk:** drop credential-accepting owner-portal brokers/connect from generated surface
+
+### Other changes
+
+- Sync main into develop before release (12-21) (#371)
+- refresh broker matrix from the live catalog
+- raise coverage gate to just under re-measured actual (COV-22) (#368)
+- re-pin shared .github workflows to main d0e7a15 (#367)
+- behavior tests for utils/error-handling (COV-22) (#366)
+- count webhooks and core/realtime in coverage, gate just under actual (COV-22) (#365)
+- structure cleanup (linguist-generated, hand-written table, workflow test out of tests/) (#364)
+- **conformance:** run the shared pagination vectors (SDK-CL8) (#363)
+- architecture overview, how we work, docs checklist (#362)
+- coverage floor just under current actual (COV-22) (#361)
+- ticket as first auth message, not in the URL (OUT-20) (#352)
+- **ci:** re-pin sdk-tooling to .github 6ba4153 (realtime conformance, gitleaks test-data allowlist) (#356)
+- shared TypeScript core in src/core (pure move; SDK-F6 / SDK-CL14) (#355)
+- guard the FU-08 public-surface defects (error export, risk-status docs, sync-status docstring) (#353)
+- check the conformance vector copy in CI (conformance_dir) (#351)
+- **conformance:** shared cross-SDK vectors + fixes (portal merge/case, retryable) (#350)
+- **tooling:** shared sdk-tooling, thin workflows, one release system (#348)
+- the API contract is the one owner of this SDK's surface (#347)
+- **spec-sync:** regenerate only when the FinaticAPI spec hash changed (#336)
+- bring broker-matrix workflow fix (FIN-18385) to main
+- **broker-matrix:** dispatch CI on the bot branch and enable auto-merge
+
+### Notes
 
 - **Fix (pagination, SDK-CL8):** the stalled-cursor error from `paginate` (and the listing iterators) now carries the code `PAGINATION_STALLED`, shared by every Finatic SDK (it was `INVALID_PAGE`). `INVALID_PAGE` remains only for a page whose `data` is not a list. Callers that matched `INVALID_PAGE` for a stalled cursor must match `PAGINATION_STALLED`.
 - **BREAKING (decimals, COV15-04):** money, price, quantity, balance, fee and rate fields never pass through a binary float. Generated model fields that were `number` for these values (for example `FDXOrderLeg.quantity`, `limitPrice`, `FDXBrokerOrder.commission`, `FDXV1Balance` amounts, analytics PnL and value fields) are now `string` holding the exact digits; the decimal field list is `DECIMAL_FIELDS` in `src/core/decimal.ts`. REST responses (transport `transformResponse`), `verifyWebhook` / `decodeGroupedSyncWebhook` and realtime frames parse the raw text (`parseJsonLossless`), so `0.1000000000000000055511` and `12345678901234567.89` arrive intact; a number a double cannot hold exactly is also returned as a string. Order bodies accept decimal strings and write their exact digits as JSON numbers (`stringifyJsonLossless`); nothing converts through `Number`. New exports: `parseJsonLossless`, `stringifyJsonLossless`, `canonicalDecimal`, `isDecimalField`, `DecimalString`. The empty union models (`Cashbalance`, `Commission`, `Units`, `Price`, `Quantity`, ... ) are gone: their fields are `string | null`. Callers that did arithmetic on these fields must parse the string with a decimal library. The next release is a breaking (major) version.
