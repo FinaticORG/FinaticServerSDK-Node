@@ -23,6 +23,8 @@ export const FDXOrderType = {
   StopLimit: 'STOP_LIMIT',
   TrailingStop: 'TRAILING_STOP',
   MarketIfTouched: 'MARKET_IF_TOUCHED',
+  LimitIfTouched: 'LIMIT_IF_TOUCHED',
+  TrailingStopLimit: 'TRAILING_STOP_LIMIT',
 } as const;
 
 export type FDXOrderType = (typeof FDXOrderType)[keyof typeof FDXOrderType];
