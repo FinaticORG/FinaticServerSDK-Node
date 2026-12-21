@@ -42,13 +42,13 @@ module.exports = {
   ],
   coverageDirectory: "coverage",
   coverageReporters: ["text", "lcov"],
-  // Gate sits ~2 points under measured actual (stmts 89.3, branches 78.5, funcs 81, lines 89.7); covers the hand-written runtime incl. webhooks and core/realtime.
+  // Gate sits ~2 points under measured actual (stmts 90.8, branches 82.4, funcs 82.6, lines 91.3); covers the hand-written runtime incl. webhooks and core/realtime.
   coverageThreshold: {
     global: {
-      branches: 76,
-      functions: 79,
-      lines: 87,
-      statements: 87,
+      branches: 80,
+      functions: 80,
+      lines: 89,
+      statements: 89,
     },
   },
 };
