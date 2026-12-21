@@ -48,13 +48,7 @@ export interface FDXBrokerOrderFill {
    * Parent order identifier
    */
   orderId: string;
-  /**
-   * Execution price
-   */
   price: string;
-  /**
-   * Filled quantity
-   */
   quantity: string;
   quoteCurrency?: string | null;
   /**
