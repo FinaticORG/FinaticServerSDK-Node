@@ -30,6 +30,9 @@ module.exports = {
     "src/config.ts",
     "src/utils/**/*.ts",
     "src/index.ts",
+    "src/webhooks.ts",
+    "src/core/**/*.ts",
+    "src/realtime/**/*.ts",
     "!src/**/*.d.ts",
     "!src/**/*.test.ts",
     "!src/**/*.spec.ts",
@@ -39,13 +42,13 @@ module.exports = {
   ],
   coverageDirectory: "coverage",
   coverageReporters: ["text", "lcov"],
-  // Phase 7 gate — hand-maintained SDK surface (FinaticServer, helpers, utils, config).
+  // Gate sits ~2 points under measured actual (stmts 89.3, branches 78.5, funcs 81, lines 89.7); covers the hand-written runtime incl. webhooks and core/realtime.
   coverageThreshold: {
     global: {
-      branches: 75,
-      functions: 74,
-      lines: 89,
-      statements: 89,
+      branches: 76,
+      functions: 79,
+      lines: 87,
+      statements: 87,
     },
   },
 };

@@ -31,6 +31,8 @@ Webhook verification: `verifyWebhook(rawBody, headers, secret | secrets[], optio
 
 `npm test` (jest), `npm run lint`, `npm run type:check`, `npm run format:check`, `npm run quality:check`; `npm run test:imports` checks CJS/ESM entry points and `npm run test:consumer-compatibility` builds and installs the tarball. Live-API tests are opt-in: `npm run test:integration` (`FINATIC_INTEGRATION=1`). Contract fixtures: `tests/conformance`, `tests/contract`.
 
+Coverage: `npm run test:coverage` is the CI gate (jest `coverageThreshold` in `jest.config.cjs`: statements/lines 87, branches 76, functions 79, about 2 points under actual). It measures the hand-written runtime (`FinaticServer`, `helpers`, `utils`, `config`, `webhooks`, `core`, `realtime`) and excludes generated `src/openapi/**`. When coverage rises, raise the gate to stay within 1-2 points.
+
 ## Release
 
 Registry: npm via OIDC trusted publishing (bound to the file name `release.yml`, no token). Version source: package.json (mirrors: `package-lock.json`, `src/version.ts`). Flow: shared doc.
