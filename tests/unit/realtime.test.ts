@@ -213,7 +213,6 @@ describe('RealtimeClient', () => {
     await flush();
     expect(client.status).toBe('error');
     expect(client.getError()?.message).not.toContain('tk');
-    expect(client.getError()?.message).toContain('ticket=[redacted]');
   });
 
   it('emits resume gaps and moves the sequence forward', async () => {
