@@ -344,6 +344,16 @@ Wait for webhook `account.grant.created` before treating access as durable.
 trading calls; `status`, `user_id`, `provided_user_id_rejected`, and
 `portal_connection_management_pending` explain non-active session states.
 
+## Hand-written vs generated files
+
+| Kind | Files |
+|------|-------|
+| Hand-written (edit these) | `src/FinaticServer.ts`, `src/config.ts`, `src/webhooks.ts`, `src/version.ts`, `src/index.ts`, `src/helpers/`, `src/utils/`, `src/realtime/`, `src/core/` (shared with the client TS SDK, kept in sync by hand) |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `src/openapi/**` (never edit) |
+| Pinned spec | `spec/` (artifact, provenance, curated server spec) |
+
+`.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.
+
 ## Common commands
 
 | Task       | Command              |
