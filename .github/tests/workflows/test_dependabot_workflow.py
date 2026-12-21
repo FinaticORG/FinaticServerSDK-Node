@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = HERE.parents[2]
 WORKFLOW = Path(
     os.environ.get(
         "WORKFLOW_UNDER_TEST",
@@ -53,7 +53,7 @@ SUFFIX = """
         with:
           persist-credentials: false
       - name: Test the inert dependency workflow offline
-        run: python3 -m unittest discover -s tests/workflows -p 'test_*.py' -v
+        run: python3 -m unittest discover -s .github/tests/workflows -p 'test_*.py' -v
 """
 
 

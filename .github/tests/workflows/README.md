@@ -2,7 +2,7 @@
 
 Run from the repository root (Python standard library only):
 
-    python3 -m unittest discover -s tests/workflows -p 'test_*.py' -v
+    python3 -m unittest discover -s .github/tests/workflows -p 'test_*.py' -v
 
 The workflow keeps the existing workflow name, Dependabot job identity, trigger
 and concurrency group, but has only contents:read. The Dependabot job has no
@@ -39,7 +39,7 @@ GitHub request, dependency PR rebase, or live race reproduction is involved.
 
 To demonstrate the suite fails against pre-fix source:
 
-    WORKFLOW_UNDER_TEST=tests/workflows/fixtures/dependabot-auto-merge.before.yml python3 -m unittest discover -s tests/workflows -p 'test_*.py' -v
+    WORKFLOW_UNDER_TEST=.github/tests/workflows/fixtures/dependabot-auto-merge.before.yml python3 -m unittest discover -s .github/tests/workflows -p 'test_*.py' -v
 
 Expect a nonzero result from the read-only source and execution contracts.
 

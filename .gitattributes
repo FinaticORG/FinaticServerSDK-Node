@@ -1,0 +1,6 @@
+# Marks generated code so GitHub collapses it in PR diffs and excludes it from language stats.
+# Hand-written files are listed in the README section "Hand-written vs generated files".
+src/openapi/** linguist-generated=true
+spec/finaticapi-v1.json linguist-generated=true
+spec/finaticapi-v1.provenance.json linguist-generated=true
+spec/curated/** linguist-generated=true
