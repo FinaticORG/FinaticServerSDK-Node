@@ -49,7 +49,7 @@ describe('paginate', () => {
         for await (const r of paginate<string>(async () => pages.shift()!, { mode: 'offset' }))
           rows.push(r);
       })()
-    ).rejects.toMatchObject({ name: 'FinaticApiError', code: 'INVALID_PAGE' });
+    ).rejects.toMatchObject({ name: 'FinaticApiError', code: 'PAGINATION_STALLED' });
     expect(rows).toEqual(['a', 'b']);
   });
 
@@ -60,7 +60,7 @@ describe('paginate', () => {
   ])('throws when has_more but the token is %s', async (_n, token) => {
     await expect(
       collect(paginate<number>(async () => page([9], { has_more: true, next_page_token: token })))
-    ).rejects.toMatchObject({ code: 'INVALID_PAGE', message: expect.stringContaining('missing') });
+    ).rejects.toMatchObject({ code: 'PAGINATION_STALLED', message: expect.stringContaining('missing') });
   });
 
   it('throws on a token repeated on any earlier page (A, B, A) and on the start token', async () => {
@@ -69,7 +69,7 @@ describe('paginate', () => {
       collect(
         paginate<number>(async () => page([1], { has_more: true, next_page_token: tokens.shift() }))
       )
-    ).rejects.toMatchObject({ code: 'INVALID_PAGE', message: expect.stringContaining('repeats') });
+    ).rejects.toMatchObject({ code: 'PAGINATION_STALLED', message: expect.stringContaining('repeats') });
     await expect(
       collect(
         paginate<number>(async () => page([1], { has_more: true, next_page_token: 'S' }), {

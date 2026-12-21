@@ -7,6 +7,7 @@ import portalVectors from '../conformance/portal-url.json';
 import errorVectors from '../conformance/errors.json';
 import retryVectors from '../conformance/retry.json';
 import realtimeVectors from '../conformance/realtime.json';
+import paginationVectors from '../conformance/pagination.json';
 import {
   FinaticApiError,
   buildPortalUrl,
@@ -15,6 +16,7 @@ import {
   parseRetryAfter,
   isRetryableRequest,
   backoffDelay,
+  paginate,
   DEFAULT_RETRY_OPTIONS,
   RETRYABLE_STATUS_CODES,
 } from '../../src';
@@ -301,5 +303,52 @@ describe('realtime vectors', () => {
     for (const frame of gap.frames!) FakeSocket.instances[0]!.receive(frame);
     expect(gaps).toEqual([gap.expect.gap]);
     h.client.close();
+  });
+});
+
+// -- pagination --------------------------------------------------------------
+
+type PaginationCase = (typeof paginationVectors)['cases'][number];
+
+describe('pagination vectors', () => {
+  it.each(paginationVectors.cases as PaginationCase[])('$name', async (c) => {
+    const pages = c.pages as Array<{
+      rows?: unknown[];
+      meta?: Record<string, unknown>;
+      error?: { code: string; message: string };
+    }>;
+    const cursors: Array<string | number | null> = [];
+    let fetched = 0;
+    const iterator = paginate(
+      async (cursor) => {
+        // A zero offset counts as none.
+        cursors.push(cursor.pageToken ?? (cursor.offset ? cursor.offset : null));
+        const page = pages[fetched++]!;
+        return page.error
+          ? { error: page.error }
+          : { success: { data: page.rows ?? [], ...(page.meta ? { meta: page.meta } : {}) } };
+      },
+      { mode: c.mode as 'token' | 'offset' }
+    );
+    const rows: unknown[] = [];
+    let failure: unknown;
+    try {
+      for await (const row of iterator) rows.push(row);
+    } catch (error) {
+      failure = error;
+    }
+    const expectation = c.expect as {
+      rows: unknown[];
+      fetch_cursors: Array<string | number | null>;
+      error_code?: string;
+    };
+    expect(rows).toEqual(expectation.rows);
+    expect(cursors).toEqual(expectation.fetch_cursors);
+    if (expectation.error_code !== undefined) {
+      expect(failure).toBeInstanceOf(FinaticApiError);
+      expect((failure as FinaticApiError).code).toBe(expectation.error_code);
+    } else {
+      expect(failure).toBeUndefined();
+    }
   });
 });
