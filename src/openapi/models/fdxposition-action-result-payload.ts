@@ -12,7 +12,11 @@
  * Do not edit the class manually.
  */
 
-/**
- * Unrealized P&L percentage
- */
-export interface Unrealizedprofitlosspercent {}
+// May contain unused imports in some cases
+// @ts-ignore
+import type { FDXPositionActionResult } from './fdxposition-action-result';
+
+export interface FDXPositionActionResultPayload {
+  data?: FDXPositionActionResult | null;
+  meta?: { [key: string]: any } | null;
+}

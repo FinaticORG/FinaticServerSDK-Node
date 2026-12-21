@@ -63,6 +63,8 @@ import type { FDXBrokerOrderListEnvelope } from '../models';
 // @ts-ignore
 import type { FDXBrokerPositionListEnvelope } from '../models';
 // @ts-ignore
+import type { FDXPositionActionResultEnvelope } from '../models';
+// @ts-ignore
 import type { FDXV1AccountEnvelope } from '../models';
 // @ts-ignore
 import type { FDXV1AccountListEnvelope } from '../models';
@@ -123,6 +125,148 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
       }
 
       const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication FinaticSession required
+      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
+
+      // authentication FinaticSessionBearer required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      if (broker !== undefined) {
+        localVarQueryParameter['broker'] = broker;
+      }
+
+      localVarHeaderParameter['Accept'] = 'application/json';
+
+      if (idempotencyKey != null) {
+        localVarHeaderParameter['Idempotency-Key'] = String(idempotencyKey);
+      }
+      if (xFinaticEnvironment != null) {
+        localVarHeaderParameter['X-Finatic-Environment'] = String(xFinaticEnvironment);
+      }
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * Tell the broker not to auto-exercise an option position.
+     * @summary Do Not Exercise Account Position
+     * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+     * @param {string} positionId Broker position or contract id from GET positions.
+     * @param {string} idempotencyKey
+     * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    doNotExercisePosition: async (
+      accountId: string,
+      positionId: string,
+      idempotencyKey: string,
+      broker?: string | null,
+      xFinaticEnvironment?: string | null,
+      options: RawAxiosRequestConfig = {}
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'accountId' is not null or undefined
+      assertParamExists('doNotExercisePosition', 'accountId', accountId);
+      // verify required parameter 'positionId' is not null or undefined
+      assertParamExists('doNotExercisePosition', 'positionId', positionId);
+      // verify required parameter 'idempotencyKey' is not null or undefined
+      assertParamExists('doNotExercisePosition', 'idempotencyKey', idempotencyKey);
+      const localVarPath = `/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise`
+        .replace(`{${'accountId'}}`, encodeURIComponent(String(accountId)))
+        .replace(`{${'position_id'}}`, encodeURIComponent(String(positionId)));
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication FinaticSession required
+      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
+
+      // authentication FinaticSessionBearer required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      if (broker !== undefined) {
+        localVarQueryParameter['broker'] = broker;
+      }
+
+      localVarHeaderParameter['Accept'] = 'application/json';
+
+      if (idempotencyKey != null) {
+        localVarHeaderParameter['Idempotency-Key'] = String(idempotencyKey);
+      }
+      if (xFinaticEnvironment != null) {
+        localVarHeaderParameter['X-Finatic-Environment'] = String(xFinaticEnvironment);
+      }
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * Exercise a long option position (needs trading permission).
+     * @summary Exercise Account Position
+     * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+     * @param {string} positionId Broker position or contract id from GET positions.
+     * @param {string} idempotencyKey
+     * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    exercisePosition: async (
+      accountId: string,
+      positionId: string,
+      idempotencyKey: string,
+      broker?: string | null,
+      xFinaticEnvironment?: string | null,
+      options: RawAxiosRequestConfig = {}
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'accountId' is not null or undefined
+      assertParamExists('exercisePosition', 'accountId', accountId);
+      // verify required parameter 'positionId' is not null or undefined
+      assertParamExists('exercisePosition', 'positionId', positionId);
+      // verify required parameter 'idempotencyKey' is not null or undefined
+      assertParamExists('exercisePosition', 'idempotencyKey', idempotencyKey);
+      const localVarPath = `/api/v1/accounts/{accountId}/positions/{position_id}/exercise`
+        .replace(`{${'accountId'}}`, encodeURIComponent(String(accountId)))
+        .replace(`{${'position_id'}}`, encodeURIComponent(String(positionId)));
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
 
@@ -663,7 +807,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
      * @summary Get Accounts Allocation
      * @param {string | null} [asOf] Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
-     * @param {GetAllocationAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetAllocationAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [baseCurrency] Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -731,7 +875,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @summary Get Accounts Trading Behavior
      * @param {string | null} [startDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
      * @param {string | null} [endDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
-     * @param {GetBehaviorAnalyticsAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetBehaviorAnalyticsAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -803,7 +947,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @summary Get Accounts Concentration
      * @param {string | null} [asOf] Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
      * @param {number} [top] How many of the largest symbols the top-N share covers (default 5, at most 25).
-     * @param {GetConcentrationAnalyticsAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetConcentrationAnalyticsAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -997,7 +1141,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @summary Get Accounts Realized Pnl
      * @param {string | null} [startDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
      * @param {string | null} [endDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
-     * @param {GetRealizedPnlAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetRealizedPnlAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [baseCurrency] Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -1076,7 +1220,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @param {string | null} [startDate] First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
      * @param {string | null} [endDate] Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
      * @param {number | null} [riskFreeRate] Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform\&#39;s configured constant (see riskFreeRate.source in the response).
-     * @param {GetRiskAdjustedAnalyticsAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetRiskAdjustedAnalyticsAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1209,7 +1353,7 @@ export const AccountsApiAxiosParamCreator = function (configuration?: Configurat
      * @param {string | null} [startDate] First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
      * @param {string | null} [endDate] Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
      * @param {GetValueHistoryGroupByEnum} [groupBy] Add one rollup per account or per end user (latest value, returns and risk over each group\&#39;s own history) under each currency\&#39;s groups.
-     * @param {GetValueHistoryAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetValueHistoryAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [baseCurrency] Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -2198,6 +2342,87 @@ export const AccountsApiFp = function (configuration?: Configuration) {
         )(axios, localVarOperationServerBasePath || basePath);
     },
     /**
+     * Tell the broker not to auto-exercise an option position.
+     * @summary Do Not Exercise Account Position
+     * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+     * @param {string} positionId Broker position or contract id from GET positions.
+     * @param {string} idempotencyKey
+     * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async doNotExercisePosition(
+      accountId: string,
+      positionId: string,
+      idempotencyKey: string,
+      broker?: string | null,
+      xFinaticEnvironment?: string | null,
+      options?: RawAxiosRequestConfig
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXPositionActionResultEnvelope>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.doNotExercisePosition(
+        accountId,
+        positionId,
+        idempotencyKey,
+        broker,
+        xFinaticEnvironment,
+        options
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap['AccountsApi.doNotExercisePosition']?.[localVarOperationServerIndex]
+          ?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * Exercise a long option position (needs trading permission).
+     * @summary Exercise Account Position
+     * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+     * @param {string} positionId Broker position or contract id from GET positions.
+     * @param {string} idempotencyKey
+     * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async exercisePosition(
+      accountId: string,
+      positionId: string,
+      idempotencyKey: string,
+      broker?: string | null,
+      xFinaticEnvironment?: string | null,
+      options?: RawAxiosRequestConfig
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXPositionActionResultEnvelope>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.exercisePosition(
+        accountId,
+        positionId,
+        idempotencyKey,
+        broker,
+        xFinaticEnvironment,
+        options
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap['AccountsApi.exercisePosition']?.[localVarOperationServerIndex]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
      * Get one broker account visible through an active account grant.
      * @summary Get Account
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
@@ -2469,7 +2694,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
      * @summary Get Accounts Allocation
      * @param {string | null} [asOf] Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
-     * @param {GetAllocationAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetAllocationAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [baseCurrency] Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -2507,7 +2732,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @summary Get Accounts Trading Behavior
      * @param {string | null} [startDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
      * @param {string | null} [endDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
-     * @param {GetBehaviorAnalyticsAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetBehaviorAnalyticsAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -2544,7 +2769,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @summary Get Accounts Concentration
      * @param {string | null} [asOf] Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
      * @param {number} [top] How many of the largest symbols the top-N share covers (default 5, at most 25).
-     * @param {GetConcentrationAnalyticsAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetConcentrationAnalyticsAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -2651,7 +2876,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @summary Get Accounts Realized Pnl
      * @param {string | null} [startDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
      * @param {string | null} [endDate] Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
-     * @param {GetRealizedPnlAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetRealizedPnlAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [baseCurrency] Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -2692,7 +2917,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @param {string | null} [startDate] First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
      * @param {string | null} [endDate] Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
      * @param {number | null} [riskFreeRate] Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform\&#39;s configured constant (see riskFreeRate.source in the response).
-     * @param {GetRiskAdjustedAnalyticsAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetRiskAdjustedAnalyticsAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -2764,7 +2989,7 @@ export const AccountsApiFp = function (configuration?: Configuration) {
      * @param {string | null} [startDate] First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
      * @param {string | null} [endDate] Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
      * @param {GetValueHistoryGroupByEnum} [groupBy] Add one rollup per account or per end user (latest value, returns and risk over each group\&#39;s own history) under each currency\&#39;s groups.
-     * @param {GetValueHistoryAccountModeEnum} [accountMode] Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+     * @param {GetValueHistoryAccountModeEnum} [accountMode] live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
      * @param {string | null} [baseCurrency] Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
@@ -3300,6 +3525,50 @@ export const AccountsApiFactory = function (
         .cancelOrder(
           requestParameters.accountId,
           requestParameters.orderId,
+          requestParameters.idempotencyKey,
+          requestParameters.broker,
+          requestParameters.xFinaticEnvironment,
+          options
+        )
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     * Tell the broker not to auto-exercise an option position.
+     * @summary Do Not Exercise Account Position
+     * @param {AccountsApiDoNotExercisePositionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    doNotExercisePosition(
+      requestParameters: AccountsApiDoNotExercisePositionRequest,
+      options?: RawAxiosRequestConfig
+    ): AxiosPromise<FDXPositionActionResultEnvelope> {
+      return localVarFp
+        .doNotExercisePosition(
+          requestParameters.accountId,
+          requestParameters.positionId,
+          requestParameters.idempotencyKey,
+          requestParameters.broker,
+          requestParameters.xFinaticEnvironment,
+          options
+        )
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     * Exercise a long option position (needs trading permission).
+     * @summary Exercise Account Position
+     * @param {AccountsApiExercisePositionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    exercisePosition(
+      requestParameters: AccountsApiExercisePositionRequest,
+      options?: RawAxiosRequestConfig
+    ): AxiosPromise<FDXPositionActionResultEnvelope> {
+      return localVarFp
+        .exercisePosition(
+          requestParameters.accountId,
+          requestParameters.positionId,
           requestParameters.idempotencyKey,
           requestParameters.broker,
           requestParameters.xFinaticEnvironment,
@@ -3919,6 +4188,54 @@ export interface AccountsApiCancelOrderRequest {
 }
 
 /**
+ * Request parameters for doNotExercisePosition operation in AccountsApi.
+ */
+export interface AccountsApiDoNotExercisePositionRequest {
+  /**
+   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   */
+  readonly accountId: string;
+
+  /**
+   * Broker position or contract id from GET positions.
+   */
+  readonly positionId: string;
+
+  readonly idempotencyKey: string;
+
+  /**
+   * Optional broker id hint; must match account grant if set.
+   */
+  readonly broker?: string | null;
+
+  readonly xFinaticEnvironment?: string | null;
+}
+
+/**
+ * Request parameters for exercisePosition operation in AccountsApi.
+ */
+export interface AccountsApiExercisePositionRequest {
+  /**
+   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   */
+  readonly accountId: string;
+
+  /**
+   * Broker position or contract id from GET positions.
+   */
+  readonly positionId: string;
+
+  readonly idempotencyKey: string;
+
+  /**
+   * Optional broker id hint; must match account grant if set.
+   */
+  readonly broker?: string | null;
+
+  readonly xFinaticEnvironment?: string | null;
+}
+
+/**
  * Request parameters for getAccount operation in AccountsApi.
  */
 export interface AccountsApiGetAccountRequest {
@@ -4087,7 +4404,7 @@ export interface AccountsApiGetAllocationRequest {
   readonly asOf?: string | null;
 
   /**
-   * Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+   * live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
    */
   readonly accountMode?: GetAllocationAccountModeEnum;
 
@@ -4114,7 +4431,7 @@ export interface AccountsApiGetBehaviorAnalyticsRequest {
   readonly endDate?: string | null;
 
   /**
-   * Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+   * live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
    */
   readonly accountMode?: GetBehaviorAnalyticsAccountModeEnum;
 
@@ -4136,7 +4453,7 @@ export interface AccountsApiGetConcentrationAnalyticsRequest {
   readonly top?: number;
 
   /**
-   * Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+   * live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
    */
   readonly accountMode?: GetConcentrationAnalyticsAccountModeEnum;
 
@@ -4194,7 +4511,7 @@ export interface AccountsApiGetRealizedPnlRequest {
   readonly endDate?: string | null;
 
   /**
-   * Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+   * live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
    */
   readonly accountMode?: GetRealizedPnlAccountModeEnum;
 
@@ -4226,7 +4543,7 @@ export interface AccountsApiGetRiskAdjustedAnalyticsRequest {
   readonly riskFreeRate?: number | null;
 
   /**
-   * Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+   * live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
    */
   readonly accountMode?: GetRiskAdjustedAnalyticsAccountModeEnum;
 
@@ -4265,7 +4582,7 @@ export interface AccountsApiGetValueHistoryRequest {
   readonly groupBy?: GetValueHistoryGroupByEnum;
 
   /**
-   * Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+   * live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
    */
   readonly accountMode?: GetValueHistoryAccountModeEnum;
 
@@ -4555,6 +4872,52 @@ export class AccountsApi extends BaseAPI {
       .cancelOrder(
         requestParameters.accountId,
         requestParameters.orderId,
+        requestParameters.idempotencyKey,
+        requestParameters.broker,
+        requestParameters.xFinaticEnvironment,
+        options
+      )
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * Tell the broker not to auto-exercise an option position.
+   * @summary Do Not Exercise Account Position
+   * @param {AccountsApiDoNotExercisePositionRequest} requestParameters Request parameters.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public doNotExercisePosition(
+    requestParameters: AccountsApiDoNotExercisePositionRequest,
+    options?: RawAxiosRequestConfig
+  ) {
+    return AccountsApiFp(this.configuration)
+      .doNotExercisePosition(
+        requestParameters.accountId,
+        requestParameters.positionId,
+        requestParameters.idempotencyKey,
+        requestParameters.broker,
+        requestParameters.xFinaticEnvironment,
+        options
+      )
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * Exercise a long option position (needs trading permission).
+   * @summary Exercise Account Position
+   * @param {AccountsApiExercisePositionRequest} requestParameters Request parameters.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public exercisePosition(
+    requestParameters: AccountsApiExercisePositionRequest,
+    options?: RawAxiosRequestConfig
+  ) {
+    return AccountsApiFp(this.configuration)
+      .exercisePosition(
+        requestParameters.accountId,
+        requestParameters.positionId,
         requestParameters.idempotencyKey,
         requestParameters.broker,
         requestParameters.xFinaticEnvironment,
@@ -5179,30 +5542,35 @@ export class AccountsApi extends BaseAPI {
 export const GetAllocationAccountModeEnum = {
   Live: 'live',
   Paper: 'paper',
+  All: 'all',
 } as const;
 export type GetAllocationAccountModeEnum =
   (typeof GetAllocationAccountModeEnum)[keyof typeof GetAllocationAccountModeEnum];
 export const GetBehaviorAnalyticsAccountModeEnum = {
   Live: 'live',
   Paper: 'paper',
+  All: 'all',
 } as const;
 export type GetBehaviorAnalyticsAccountModeEnum =
   (typeof GetBehaviorAnalyticsAccountModeEnum)[keyof typeof GetBehaviorAnalyticsAccountModeEnum];
 export const GetConcentrationAnalyticsAccountModeEnum = {
   Live: 'live',
   Paper: 'paper',
+  All: 'all',
 } as const;
 export type GetConcentrationAnalyticsAccountModeEnum =
   (typeof GetConcentrationAnalyticsAccountModeEnum)[keyof typeof GetConcentrationAnalyticsAccountModeEnum];
 export const GetRealizedPnlAccountModeEnum = {
   Live: 'live',
   Paper: 'paper',
+  All: 'all',
 } as const;
 export type GetRealizedPnlAccountModeEnum =
   (typeof GetRealizedPnlAccountModeEnum)[keyof typeof GetRealizedPnlAccountModeEnum];
 export const GetRiskAdjustedAnalyticsAccountModeEnum = {
   Live: 'live',
   Paper: 'paper',
+  All: 'all',
 } as const;
 export type GetRiskAdjustedAnalyticsAccountModeEnum =
   (typeof GetRiskAdjustedAnalyticsAccountModeEnum)[keyof typeof GetRiskAdjustedAnalyticsAccountModeEnum];
@@ -5215,6 +5583,7 @@ export type GetValueHistoryGroupByEnum =
 export const GetValueHistoryAccountModeEnum = {
   Live: 'live',
   Paper: 'paper',
+  All: 'all',
 } as const;
 export type GetValueHistoryAccountModeEnum =
   (typeof GetValueHistoryAccountModeEnum)[keyof typeof GetValueHistoryAccountModeEnum];
