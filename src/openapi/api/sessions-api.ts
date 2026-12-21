@@ -39,6 +39,8 @@ import {
   operationServerMap,
 } from '../base';
 // @ts-ignore
+import type { ConnectLinkResponseDataEnvelope } from '../models';
+// @ts-ignore
 import type { CreateSessionRequest } from '../models';
 // @ts-ignore
 import type { DictStrUnionStrNoneTypeEnvelope } from '../models';
@@ -57,6 +59,53 @@ import type { TokenResponseDataEnvelope } from '../models';
  */
 export const SessionsApiAxiosParamCreator = function (configuration?: Configuration) {
   return {
+    /**
+     * Personal API key: get a Connect link for the key\'s own owner.  The link opens the owner\'s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner\'s own workspace only, on the owner\'s own consent choices (whether the key may trade is the key\'s setting): it cannot grant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status`` with the key for the result. Needs the ``connect.links`` ability.
+     * @summary Create Connect Link
+     * @param {FinaticEnvironment} [xFinaticEnvironment] Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    createConnectLink: async (
+      xFinaticEnvironment?: FinaticEnvironment,
+      options: RawAxiosRequestConfig = {}
+    ): Promise<RequestArgs> => {
+      const localVarPath = `/api/v1/sessions/connect-links`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication FinaticCompanyApiKey required
+      await setApiKeyToObject(localVarHeaderParameter, 'x-api-key', configuration);
+
+      localVarHeaderParameter['Accept'] = 'application/json';
+
+      if (xFinaticEnvironment != null) {
+        localVarHeaderParameter['X-Finatic-Environment'] =
+          typeof xFinaticEnvironment === 'string'
+            ? xFinaticEnvironment
+            : JSON.stringify(xFinaticEnvironment);
+      }
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
     /**
      * Create a one-time portal link token for a v1 session.
      * @summary Create Portal Link
@@ -338,6 +387,34 @@ export const SessionsApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = SessionsApiAxiosParamCreator(configuration);
   return {
     /**
+     * Personal API key: get a Connect link for the key\'s own owner.  The link opens the owner\'s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner\'s own workspace only, on the owner\'s own consent choices (whether the key may trade is the key\'s setting): it cannot grant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status`` with the key for the result. Needs the ``connect.links`` ability.
+     * @summary Create Connect Link
+     * @param {FinaticEnvironment} [xFinaticEnvironment] Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async createConnectLink(
+      xFinaticEnvironment?: FinaticEnvironment,
+      options?: RawAxiosRequestConfig
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConnectLinkResponseDataEnvelope>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.createConnectLink(
+        xFinaticEnvironment,
+        options
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap['SessionsApi.createConnectLink']?.[localVarOperationServerIndex]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
      * Create a one-time portal link token for a v1 session.
      * @summary Create Portal Link
      * @param {string} sessionId
@@ -507,6 +584,21 @@ export const SessionsApiFactory = function (
   const localVarFp = SessionsApiFp(configuration);
   return {
     /**
+     * Personal API key: get a Connect link for the key\'s own owner.  The link opens the owner\'s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner\'s own workspace only, on the owner\'s own consent choices (whether the key may trade is the key\'s setting): it cannot grant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status`` with the key for the result. Needs the ``connect.links`` ability.
+     * @summary Create Connect Link
+     * @param {SessionsApiCreateConnectLinkRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    createConnectLink(
+      requestParameters: SessionsApiCreateConnectLinkRequest = {},
+      options?: RawAxiosRequestConfig
+    ): AxiosPromise<ConnectLinkResponseDataEnvelope> {
+      return localVarFp
+        .createConnectLink(requestParameters.xFinaticEnvironment, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
      * Create a one-time portal link token for a v1 session.
      * @summary Create Portal Link
      * @param {SessionsApiCreatePortalLinkRequest} requestParameters Request parameters.
@@ -601,6 +693,16 @@ export const SessionsApiFactory = function (
 };
 
 /**
+ * Request parameters for createConnectLink operation in SessionsApi.
+ */
+export interface SessionsApiCreateConnectLinkRequest {
+  /**
+   * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+   */
+  readonly xFinaticEnvironment?: FinaticEnvironment;
+}
+
+/**
  * Request parameters for createPortalLink operation in SessionsApi.
  */
 export interface SessionsApiCreatePortalLinkRequest {
@@ -664,6 +766,22 @@ export interface SessionsApiGetSessionUserForCompanyRequest {
  * SessionsApi - object-oriented interface
  */
 export class SessionsApi extends BaseAPI {
+  /**
+   * Personal API key: get a Connect link for the key\'s own owner.  The link opens the owner\'s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner\'s own workspace only, on the owner\'s own consent choices (whether the key may trade is the key\'s setting): it cannot grant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status`` with the key for the result. Needs the ``connect.links`` ability.
+   * @summary Create Connect Link
+   * @param {SessionsApiCreateConnectLinkRequest} requestParameters Request parameters.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public createConnectLink(
+    requestParameters: SessionsApiCreateConnectLinkRequest = {},
+    options?: RawAxiosRequestConfig
+  ) {
+    return SessionsApiFp(this.configuration)
+      .createConnectLink(requestParameters.xFinaticEnvironment, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
   /**
    * Create a one-time portal link token for a v1 session.
    * @summary Create Portal Link

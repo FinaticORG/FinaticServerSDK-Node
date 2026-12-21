@@ -33,7 +33,7 @@ export interface FeeSummary {
    * Linked FEE rows with an ambiguous sign; not applied.
    */
   ledgerFeesUnclassified: number;
-  perTrade: number | null;
+  perTrade: string | null;
   percentOfGrossPnl: number | null;
-  total: number | null;
+  total: string | null;
 }

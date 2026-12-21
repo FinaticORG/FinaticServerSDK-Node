@@ -16,7 +16,7 @@ export interface RiskFreeRate {
   /**
    * Annual rate as a fraction (0.04 = 4%).
    */
-  annual: number;
+  annual: string;
   /**
    * request: the riskFreeRate query value; configured_constant: the platform setting (not a daily Treasury series yet).
    */

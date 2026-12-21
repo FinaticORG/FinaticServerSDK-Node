@@ -16,10 +16,10 @@
  * One per-currency amount and how it was converted.
  */
 export interface ConvertedLine {
-  amount: number | null;
-  convertedAmount?: number | null;
+  amount: string | null;
+  convertedAmount?: string | null;
   currency: string;
-  rate?: number | null;
+  rate?: string | null;
   rateDate?: string | null;
   /**
    * same_currency: already in the base currency; converted: rate applied; no_rate: no ECB rate for this currency on or before the day (not converted); no_amount: the per-currency amount is null.

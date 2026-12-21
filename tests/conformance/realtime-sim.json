@@ -1,0 +1,3093 @@
+{
+ "version": 1,
+ "description": "Scenarios for realtime_sim.py (see realtime-protocol.md). sockets[i].script is what the simulator does on the i-th WebSocket the client opens: send/send_raw/send_events (server to client), expect/expect_exact (the next client frame; partial or exact match), expect_no_frame_ms, expect_pings, expect_client_close (the code the client closes with), sleep_ms, close (server close frame with a code), drop (no close frame: the client sees 1006). sockets[i].pongs limits how many pings are answered (default: all). tickets[n].status scripts the n-th ticket request (default 200); ticket_value is the ticket issued ({n} = request number, default a plain string). The client key tells a client test harness what to do: steps (subscribe {events,accounts,count?} -> ids s1, s2, ... (count = that many identical subscriptions); unsubscribe; sleep_ms; await status|delivered|gaps|errors|sockets_opened (a minimum count)|sim_done) and expect (delivered: 'subId:eventId' in order; delivered_count; delivered_last; final_status; error {code}; errors; gaps; statuses_in_order = a subsequence of the statuses the client reported; sim = fields of the simulator report; max_reconnect_delay_ms = per reconnect an upper bound on report.reconnect_delays_ms, null = unchecked). The simulator report must also be ok (no violation, every socket script finished). The id is the URL-safe scenario key; name and why are documentation.",
+ "scenarios": [
+  {
+   "id": "delivery-dedupe-and-first-connect",
+   "name": "delivery, dedupe and first connect",
+   "why": "The first ready sets the position and sends no resume; an event id is delivered once per subscription; the last unsubscribe closes the socket with 1000.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 2
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "ack",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_no_frame_ms": 150
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 11,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 12,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 13,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e2",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s1:e1",
+     "s1:e2"
+    ],
+    "final_status": "closed",
+    "statuses_in_order": [
+     "connecting",
+     "open",
+     "closed"
+    ],
+    "sim": {
+     "sockets_opened": 1,
+     "tickets_requested": 1
+    }
+   }
+  },
+  {
+   "id": "subscribe-filters",
+   "name": "subscribe filters",
+   "why": "events is sent as eventTypes and accounts as accountIds; omitted filters are left out of the frame.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {
+       "events": [
+        "order.filled",
+        "account.updated"
+       ],
+       "accounts": [
+        "acct_1"
+       ]
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1",
+        "eventTypes": [
+         "order.filled",
+         "account.updated"
+        ],
+        "accountIds": [
+         "acct_1"
+        ]
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed"
+   }
+  },
+  {
+   "id": "second-subscription-and-partial-unsubscribe",
+   "name": "second subscription and partial unsubscribe",
+   "why": "A subscription made while open is sent at once; unsubscribing one of two sends an unsubscribe frame and keeps the socket; the last one closes it.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 1
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "sleep_ms": 150
+     },
+     {
+      "unsubscribe": "s2"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s2",
+        "subscriptionId": "s2"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 1,
+        "subscriptionId": "s2",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "unsubscribe",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s2:e1"
+    ],
+    "final_status": "closed"
+   }
+  },
+  {
+   "id": "same-event-id-on-two-subscriptions",
+   "name": "same event id on two subscriptions",
+   "why": "Dedupe is per subscription: the same eventId is delivered once to each subscription that matched.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 2
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "unsubscribe": "s2"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s2",
+        "subscriptionId": "s2"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 1,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 2,
+        "subscriptionId": "s2",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 3,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 4,
+        "subscriptionId": "s2",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect": {
+        "type": "unsubscribe",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s1:e1",
+     "s2:e1"
+    ]
+   }
+  },
+  {
+   "id": "dedupe-window-is-1000-ids",
+   "name": "dedupe window is 1000 ids",
+   "why": "The dedupe window holds the last 1000 subscription+event keys: after 1001 distinct ids the oldest is delivered again, a recent one is not.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 1002
+      }
+     },
+     {
+      "sleep_ms": 100
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send_events": {
+        "subscriptionId": "s1",
+        "from_sequence": 1,
+        "id": "e{n}",
+        "count": 1001
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 2000,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e0",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 2001,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1000",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered_count": 1002,
+    "delivered_last": [
+     "s1:e1000",
+     "s1:e0"
+    ]
+   }
+  },
+  {
+   "id": "reconnect-resumes-from-the-last-sequence",
+   "name": "reconnect resumes from the last sequence",
+   "why": "After an abnormal close the client asks for a new ticket, subscribes again, then resumes from the highest sequence it saw; replayed duplicates are not delivered twice.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 2
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 5,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 6,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "sleep_ms": 50
+      },
+      {
+       "drop": true
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 9,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 6
+       }
+      },
+      {
+       "send": {
+        "type": "resumed",
+        "replayed": 2,
+        "latestSequence": 8
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 6,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 8,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e2",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s1:e1",
+     "s1:e2"
+    ],
+    "statuses_in_order": [
+     "open",
+     "reconnecting",
+     "open",
+     "closed"
+    ],
+    "sim": {
+     "sockets_opened": 2,
+     "tickets_requested": 2
+    }
+   }
+  },
+  {
+   "id": "events-for-an-unknown-subscription-still-move-the-position",
+   "name": "events for an unknown subscription still move the position",
+   "why": "An event frame for a subscription the client does not have is ignored, but its sequence counts for resume.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 1,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 20,
+        "subscriptionId": "zzz",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e9",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "sleep_ms": 50
+      },
+      {
+       "close": 4503
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 25,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 20
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": []
+   }
+  },
+  {
+   "id": "resume-gap",
+   "name": "resume gap",
+   "why": "A resume_gap frame reaches the app as {action: refresh_via_rest, ...} and moves the position to latestSequence, so the next resume starts there.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "gaps": 1
+      }
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 1,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "resume_gap",
+        "fromSequence": 2,
+        "earliestSequence": 50,
+        "latestSequence": 90,
+        "action": "refresh_via_rest"
+       }
+      },
+      {
+       "sleep_ms": 50
+      },
+      {
+       "drop": true
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 95,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 90
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "gaps": [
+     {
+      "action": "refresh_via_rest",
+      "fromSequence": 2,
+      "earliestSequence": 50,
+      "latestSequence": 90
+     }
+    ]
+   }
+  },
+  {
+   "id": "resume-gap-with-nothing-buffered",
+   "name": "resume gap with nothing buffered",
+   "why": "earliestSequence is null when the server holds no events; the gap is still reported.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "gaps": 1
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 1,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "resume_gap",
+        "fromSequence": 7,
+        "earliestSequence": null,
+        "latestSequence": 3,
+        "action": "refresh_via_rest"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "gaps": [
+     {
+      "action": "refresh_via_rest",
+      "fromSequence": 7,
+      "earliestSequence": null,
+      "latestSequence": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "close-4400-is-fatal",
+   "name": "close 4400 is fatal",
+   "why": "Close code 4400 ends the stream: status error with that code, no reconnect, no new ticket.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "error"
+      }
+     },
+     {
+      "sleep_ms": 700
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4400
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "error",
+    "error": {
+     "code": 4400
+    },
+    "sim": {
+     "sockets_opened": 1,
+     "tickets_requested": 1
+    }
+   }
+  },
+  {
+   "id": "close-4403-is-fatal",
+   "name": "close 4403 is fatal",
+   "why": "Close code 4403 ends the stream: status error with that code, no reconnect, no new ticket.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "error"
+      }
+     },
+     {
+      "sleep_ms": 700
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4403
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "error",
+    "error": {
+     "code": 4403
+    },
+    "sim": {
+     "sockets_opened": 1,
+     "tickets_requested": 1
+    }
+   }
+  },
+  {
+   "id": "close-4401-reconnects-with-a-new-ticket",
+   "name": "close 4401 reconnects with a new ticket",
+   "why": "Ticket rejected or reused: a fresh ticket and a new socket; the position is kept.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4401
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 10
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 2,
+     "tickets_requested": 2
+    }
+   }
+  },
+  {
+   "id": "close-4410-reconnects-with-a-new-ticket",
+   "name": "close 4410 reconnects with a new ticket",
+   "why": "Session expired: same as 4401.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4410
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 3
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 2,
+     "tickets_requested": 2
+    }
+   }
+  },
+  {
+   "id": "close-4429-backs-off-and-reconnects",
+   "name": "close 4429 backs off and reconnects",
+   "why": "Connection cap: reconnect with full-jitter backoff (first wait at most 500 ms).",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4429
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect": {
+        "type": "resume"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 2,
+     "tickets_requested": 2
+    }
+   }
+  },
+  {
+   "id": "close-1000-from-the-server-ends-the-stream",
+   "name": "close 1000 from the server ends the stream",
+   "why": "A normal close from the server is final: status closed, no reconnect.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "closed"
+      }
+     },
+     {
+      "sleep_ms": 700
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed",
+    "sim": {
+     "sockets_opened": 1,
+     "tickets_requested": 1
+    }
+   }
+  },
+  {
+   "id": "ticket-request-401-is-fatal",
+   "name": "ticket request 401 is fatal",
+   "why": "A 401 from the ticket endpoint ends the stream: status error carrying 401, no socket, no retry.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "error"
+      }
+     },
+     {
+      "sleep_ms": 700
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [],
+   "expect": {
+    "final_status": "error",
+    "error": {
+     "code": 401
+    },
+    "sim": {
+     "sockets_opened": 0,
+     "tickets_requested": 1
+    }
+   },
+   "tickets": [
+    {
+     "status": 401
+    }
+   ]
+  },
+  {
+   "id": "ticket-request-422-is-fatal",
+   "name": "ticket request 422 is fatal",
+   "why": "A 422 from the ticket endpoint ends the stream: status error carrying 422, no socket, no retry.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "error"
+      }
+     },
+     {
+      "sleep_ms": 700
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [],
+   "expect": {
+    "final_status": "error",
+    "error": {
+     "code": 422
+    },
+    "sim": {
+     "sockets_opened": 0,
+     "tickets_requested": 1
+    }
+   },
+   "tickets": [
+    {
+     "status": 422
+    }
+   ]
+  },
+  {
+   "id": "ticket-request-429-is-retried",
+   "name": "ticket request 429 is retried",
+   "why": "A 429 from the ticket endpoint is transient: back off, ask again, then open normally.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 1
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 1,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s1:e1"
+    ],
+    "sim": {
+     "sockets_opened": 1,
+     "tickets_requested": 2
+    }
+   },
+   "tickets": [
+    {
+     "status": 429
+    },
+    {
+     "status": 200
+    }
+   ]
+  },
+  {
+   "id": "ticket-request-503-is-retried",
+   "name": "ticket request 503 is retried",
+   "why": "A 503 from the ticket endpoint is transient: back off, ask again, then open normally.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 1
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 1,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s1:e1"
+    ],
+    "sim": {
+     "sockets_opened": 1,
+     "tickets_requested": 2
+    }
+   },
+   "tickets": [
+    {
+     "status": 503
+    },
+    {
+     "status": 200
+    }
+   ]
+  },
+  {
+   "id": "ticket-url-that-already-has-a-query-string",
+   "name": "ticket url that already has a query string",
+   "why": "The ticket is appended with & when the url already has a query, and percent-encoded.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed"
+   },
+   "ticket_url_query": "region=eu"
+  },
+  {
+   "id": "server-error-frame-rejects-a-subscription",
+   "name": "server error frame rejects a subscription",
+   "why": "An error frame with requestId = a subscription id and code invalid_subscription reaches onError and drops that subscription (it would be rejected on every reconnect).",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "errors": 1
+      }
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "error",
+        "code": "invalid_subscription",
+        "message": "Unknown event type",
+        "requestId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "errors": [
+     {
+      "code": "invalid_subscription",
+      "subscriptionId": "s1"
+     }
+    ],
+    "final_status": "closed"
+   }
+  },
+  {
+   "id": "other-error-frames-are-reported-and-the-stream-continues",
+   "name": "other error frames are reported and the stream continues",
+   "why": "An error frame without a rejected subscription (rate_limited, unknown_message) is reported; the socket and subscriptions stay.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 1
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "error",
+        "code": "rate_limited",
+        "message": "Too many messages"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 1,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "errors": [
+     {
+      "code": "rate_limited"
+     }
+    ],
+    "delivered": [
+     "s1:e1"
+    ]
+   }
+  },
+  {
+   "id": "unknown-and-malformed-frames-are-ignored",
+   "name": "unknown and malformed frames are ignored",
+   "why": "Non-JSON text, ack, resumed and frame types added later are ignored without error; later events still arrive.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 1
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send_raw": "not json"
+      },
+      {
+       "send_raw": "[1,2]"
+      },
+      {
+       "send": {
+        "type": "ack",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "resumed",
+        "replayed": 0,
+        "latestSequence": 0
+       }
+      },
+      {
+       "send": {
+        "type": "future_frame",
+        "x": 1
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 1,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s1:e1"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "id": "malformed-frames-are-ignored-whole",
+   "name": "malformed frames are ignored whole",
+   "why": "An event frame needs an integer sequence >= 0, a string subscriptionId and an object event; a resume_gap needs integer fromSequence and latestSequence and an integer-or-null earliestSequence. Anything else is ignored whole: not delivered, no error, and the resume position is untouched.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "delivered": 1
+      }
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 5,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": "x",
+        "subscriptionId": "s1",
+        "event": {
+         "eventId": "bad1",
+         "eventType": "order.filled"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 99,
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 98,
+        "subscriptionId": "s1",
+        "event": "not an object"
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 97,
+        "event": {
+         "eventId": "bad2",
+         "eventType": "order.filled"
+        }
+       }
+      },
+      {
+       "send": {
+        "type": "resume_gap",
+        "fromSequence": "a",
+        "earliestSequence": 1,
+        "latestSequence": 96
+       }
+      },
+      {
+       "send": {
+        "type": "resume_gap",
+        "fromSequence": 1
+       }
+      },
+      {
+       "send": {
+        "type": "event",
+        "sequence": 6,
+        "subscriptionId": "s1",
+        "event": {
+         "schemaVersion": "v1",
+         "eventId": "e1",
+         "eventType": "order.filled",
+         "environment": "live",
+         "accountId": "acct_1"
+        }
+       }
+      },
+      {
+       "sleep_ms": 50
+      },
+      {
+       "drop": true
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 9,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 6
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "delivered": [
+     "s1:e1"
+    ],
+    "gaps": [],
+    "errors": [],
+    "sim": {
+     "sockets_opened": 2
+    }
+   }
+  },
+  {
+   "id": "close-4401-reconnects-at-once-every-time",
+   "name": "close 4401 reconnects at once every time",
+   "why": "4401 gets a new ticket immediately (no jitter); the attempt counter resets on ready, so a second 4401 on the next socket is immediate too.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 3
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4401
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 10
+       }
+      },
+      {
+       "close": 4401
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 10,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect": {
+        "type": "resume"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 3,
+     "tickets_requested": 3
+    },
+    "max_reconnect_delay_ms": [
+     250,
+     250
+    ]
+   }
+  },
+  {
+   "id": "backoff-delay-stays-under-the-ceiling",
+   "name": "backoff delay stays under the ceiling",
+   "why": "After 4429 the first wait is random * 500 ms at most (ceiling for attempt 0); a client that waits longer, or never jitters below it, is wrong. (The lower bound is random and cannot be asserted.)",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "close": 4429
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect": {
+        "type": "resume"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 2
+    },
+    "max_reconnect_delay_ms": [
+     800
+    ]
+   }
+  },
+  {
+   "id": "ticket-is-percent-encoded",
+   "name": "ticket is percent-encoded",
+   "why": "The ticket goes in the query string percent-encoded; space, +, /, =, &, ?, # and non-ASCII must round-trip to the exact ticket issued.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed"
+   },
+   "ticket_value": "a b+c/d=e&f?g#h \u00e9\u4e2d {n}"
+  },
+  {
+   "id": "long-ticket",
+   "name": "long ticket",
+   "why": "A 3000-character ticket (real tickets are signed JWTs of ~1 KB) survives the URL untruncated.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed"
+   },
+   "ticket_value": "eyJA1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_A1b2-_.{n}"
+  },
+  {
+   "id": "resubscribe-burst-is-paced-to-maxmessagespersecond",
+   "name": "resubscribe burst is paced to maxMessagesPerSecond",
+   "why": "With 12 subscriptions, the subscribes (and the resume after a reconnect) exceed 10 frames in a second if sent at once; the server drops the excess with rate_limited. A client queues its sends so that no one-second window holds more than ready.limits.maxMessagesPerSecond (10 if absent), in order. The simulator counts frames the way the server does and reports a violation.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {
+       "count": 12
+      }
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "closed"
+      }
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s2",
+        "subscriptionId": "s2"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s3",
+        "subscriptionId": "s3"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s4",
+        "subscriptionId": "s4"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s5",
+        "subscriptionId": "s5"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s6",
+        "subscriptionId": "s6"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s7",
+        "subscriptionId": "s7"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s8",
+        "subscriptionId": "s8"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s9",
+        "subscriptionId": "s9"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s10",
+        "subscriptionId": "s10"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s11",
+        "subscriptionId": "s11"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s12",
+        "subscriptionId": "s12"
+       }
+      },
+      {
+       "drop": true
+      }
+     ]
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 3,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s2",
+        "subscriptionId": "s2"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s3",
+        "subscriptionId": "s3"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s4",
+        "subscriptionId": "s4"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s5",
+        "subscriptionId": "s5"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s6",
+        "subscriptionId": "s6"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s7",
+        "subscriptionId": "s7"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s8",
+        "subscriptionId": "s8"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s9",
+        "subscriptionId": "s9"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s10",
+        "subscriptionId": "s10"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s11",
+        "subscriptionId": "s11"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s12",
+        "subscriptionId": "s12"
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "resume",
+        "fromSequence": 3
+       }
+      },
+      {
+       "close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "final_status": "closed",
+    "errors": [],
+    "sim": {
+     "sockets_opened": 2
+    }
+   }
+  },
+  {
+   "id": "heartbeat-two-missed-pongs-reconnect",
+   "name": "heartbeat: two missed pongs reconnect",
+   "why": "The client pings every heartbeatSeconds (from ready, fractional allowed); after 2 pings in a row go unanswered it drops the socket (close 1000) and reconnects with backoff.",
+   "client": {
+    "steps": [
+     {
+      "subscribe": {}
+     },
+     {
+      "await": {
+       "sockets_opened": 2
+      }
+     },
+     {
+      "await": {
+       "status": "open"
+      }
+     },
+     {
+      "unsubscribe": "s1"
+     },
+     {
+      "await": {
+       "sim_done": true
+      }
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 0.1,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect_pings": 3
+      },
+      {
+       "expect_client_close": 1000,
+       "pings": 3
+      }
+     ],
+     "pongs": 1
+    },
+    {
+     "script": [
+      {
+       "send": {
+        "type": "ready",
+        "connectionId": "c1",
+        "environment": "live",
+        "heartbeatSeconds": 30,
+        "latestSequence": 0,
+        "accountIds": [
+         "acct_1"
+        ],
+        "limits": {
+         "maxSubscriptions": 20,
+         "maxMessageBytes": 4096,
+         "maxMessagesPerSecond": 10
+        }
+       }
+      },
+      {
+       "expect_exact": {
+        "type": "subscribe",
+        "requestId": "s1",
+        "subscriptionId": "s1"
+       }
+      },
+      {
+       "expect": {
+        "type": "resume"
+       }
+      },
+      {
+       "expect_client_close": 1000
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "sim": {
+     "sockets_opened": 2,
+     "tickets_requested": 2
+    }
+   }
+  }
+ ]
+}

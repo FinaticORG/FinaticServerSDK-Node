@@ -13,7 +13,9 @@ IMAGE="openapitools/openapi-generator-cli:v7.18.0"
 scripts/tooling.sh curate_spec --profile "$PROFILE" >/dev/null
 SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
 TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
-docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
+SPEC="$(mktemp -d "$SCRATCH/sdk-spec.XXXXXX")"; trap 'rm -rf -- "$TMP" "$SPEC"' EXIT
+python3 scripts/decimal_spec.py "spec/curated/$PROFILE.json" "$SPEC/$PROFILE.json"  # COV15-04: decimal fields are strings
+docker run --rm -u "$(id -u):$(id -g)" -v "$SPEC:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
   -g typescript-axios -i "/spec/$PROFILE.json" -o /out \
   --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=models,supportsES6=true,useSingleRequestParameter=false \
   --inline-schema-name-mappings Notional=Notional2,Timeinforce=Timeinforce1 \
@@ -25,9 +27,7 @@ npx prettier --config "$ROOT/.prettierrc" --write "$TMP/**/*.ts" >/dev/null
 # Hand-tuned files are never overwritten: the support files and the six typed
 # webhook / grouped-sync models (the generator collapses their unions) and the
 # two position-lot models, exported publicly but referenced by no SDK operation.
-HAND_KEPT=(models/fdxorders-sync-summary-change-counts.ts models/fdxsync-summary-change-counts.ts
-  models/fdxsync-summary-data.ts models/fdxsync-summary-result.ts
-  models/fdxwebhook-payload-resource.ts models/fdxwebhook-payload.ts
+HAND_KEPT=(models/fdxwebhook-payload-resource.ts models/fdxwebhook-payload.ts
   models/fdxbroker-position-lot.ts models/fdxbroker-position-lot-fill.ts)
 for f in base.ts common.ts configuration.ts index.ts "${HAND_KEPT[@]}"; do rm -f "$TMP/$f"; done
 KEEP="$(mktemp -d "$SCRATCH/sdk-keep.XXXXXX")"; mkdir -p "$KEEP/models"

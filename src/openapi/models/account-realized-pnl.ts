@@ -48,7 +48,7 @@ export interface AccountRealizedPnl {
   fillsCoverageStart: string | null;
   method?: AccountRealizedPnlMethodEnum;
   notComputed: Array<NotComputed>;
-  realizedPnl?: number | null;
+  realizedPnl?: string | null;
   /**
    * Estimated net realized P&L per currency (the key \'unknown\' for no currency). Amounts are never converted or added across currencies.
    */

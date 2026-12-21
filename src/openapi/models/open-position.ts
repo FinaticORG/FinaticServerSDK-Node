@@ -26,13 +26,13 @@ export interface OpenPosition {
    * Futures, forex and CFDs: value is exposure, not invested money.
    */
   notional: boolean;
-  price: number | null;
-  quantity: number | null;
+  price: string | null;
+  quantity: string | null;
   side: string | null;
   symbol: string;
-  unrealizedPl: number | null;
+  unrealizedPl: string | null;
   unrealizedPlSource: OpenPositionUnrealizedPlSourceEnum | null;
-  value: number | null;
+  value: string | null;
   valueSource: OpenPositionValueSourceEnum | null;
 }
 

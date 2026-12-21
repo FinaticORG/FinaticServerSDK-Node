@@ -21,7 +21,7 @@ export interface DailyValue {
   /**
    * Account value in the currency.
    */
-  value: number;
+  value: string;
 }
 
 export const DailyValueBasisEnum = {

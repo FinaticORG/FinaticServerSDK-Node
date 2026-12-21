@@ -30,7 +30,7 @@ export interface AllocationBucket {
   /**
    * Broker-reported value of the slice.
    */
-  value: number;
+  value: string;
   valueSource?: AllocationBucketValueSourceEnum | null;
   weight: number | null;
 }
