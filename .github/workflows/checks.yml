@@ -18,6 +18,6 @@ jobs:
   checks:
     uses: FinaticORG/.github/.github/workflows/sdk-checks.yml@9b4ce4ed702142045d66d2d06cdca9330f4f56a9
     with:
-      tooling_ref: 29be167634bec72c4965fd5fb1ba588143d5aec7
+      tooling_ref: 9b4ce4ed702142045d66d2d06cdca9330f4f56a9
       conformance_dir: tests/conformance
       core_ts_dir: src/core
