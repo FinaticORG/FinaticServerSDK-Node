@@ -396,17 +396,17 @@ workflow opens a pull request when it changes.
 | [Aries](https://finatic.dev/integrations/aries) | Broker | Yes | Yes | Trade | Trade | — | — | — | OAuth | Beta |
 | [Capital.com](https://finatic.dev/integrations/capital_com) | Broker | Yes | Yes | — | — | — | Trade | — | API key | Beta |
 | [cTrader](https://finatic.dev/integrations/ctrader) | Broker | Yes | Partial | — | — | — | Trade | — | OAuth | Beta |
-| [Gains Network gTrade](https://finatic.dev/integrations/gains_network_gtrade) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
-| [GMX](https://finatic.dev/integrations/gmx_synthetics) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [Gains Network gTrade](https://finatic.dev/integrations/gains_network_gtrade) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Beta |
+| [GMX](https://finatic.dev/integrations/gmx_synthetics) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Beta |
 | [Hyperliquid](https://finatic.dev/integrations/hyperliquid) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Beta |
 | [OANDA](https://finatic.dev/integrations/oanda) | Broker | Yes | Yes | — | — | — | Trade | — | API key | Beta |
-| [Storm Trade](https://finatic.dev/integrations/storm_trade) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
-| [Veranta (formerly Avantis)](https://finatic.dev/integrations/avantis) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [Storm Trade](https://finatic.dev/integrations/storm_trade) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Beta |
+| [Veranta (formerly Avantis)](https://finatic.dev/integrations/avantis) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Beta |
 | [Alp](https://finatic.dev/integrations/alp) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [ApeX Omni](https://finatic.dev/integrations/apex_omni) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Arkham](https://finatic.dev/integrations/arkham) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Ascendex](https://finatic.dev/integrations/ascendex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
-| [Aster (Perpetuals DEX)](https://finatic.dev/integrations/aster) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Aster (Perpetuals DEX)](https://finatic.dev/integrations/aster) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [B2TRADER](https://finatic.dev/integrations/b2trader) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Backpack](https://finatic.dev/integrations/backpack) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Bequant](https://finatic.dev/integrations/bequant) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
@@ -420,7 +420,7 @@ workflow opens a pull request when it changes.
 | [Bitbns](https://finatic.dev/integrations/bitbns) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Bitfinex](https://finatic.dev/integrations/bitfinex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Bitflyer](https://finatic.dev/integrations/bitflyer) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
-| [Bitget](https://finatic.dev/integrations/bitget) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitget](https://finatic.dev/integrations/bitget) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [BitMEX](https://finatic.dev/integrations/bitmex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Bitopro](https://finatic.dev/integrations/bitopro) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Bitrue](https://finatic.dev/integrations/bitrue) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
@@ -458,7 +458,7 @@ workflow opens a pull request when it changes.
 | [Fmfwio](https://finatic.dev/integrations/fmfwio) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Foxbit](https://finatic.dev/integrations/foxbit) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [FXCM](https://finatic.dev/integrations/fxcm) | Broker | Yes | Yes | — | — | — | Trade | — | Login | Alpha |
-| [Gate](https://finatic.dev/integrations/gate) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Gate](https://finatic.dev/integrations/gate) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [Gemini](https://finatic.dev/integrations/gemini_ccxt) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Hargreaves Lansdown](https://finatic.dev/integrations/hargreaves_lansdown) | Broker | Yes | — | — | — | — | — | — | Login | Alpha |
 | [HashKey Global](https://finatic.dev/integrations/hashkey) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
@@ -471,7 +471,7 @@ workflow opens a pull request when it changes.
 | [INDODAX](https://finatic.dev/integrations/indodax) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [Korbit](https://finatic.dev/integrations/korbit) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [Kraken](https://finatic.dev/integrations/kraken_ccxt) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
-| [Kucoin](https://finatic.dev/integrations/kucoin) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [KuCoin](https://finatic.dev/integrations/kucoin) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [Kucoinfutures](https://finatic.dev/integrations/kucoinfutures) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Latoken](https://finatic.dev/integrations/latoken) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Luno](https://finatic.dev/integrations/luno) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
@@ -481,7 +481,7 @@ workflow opens a pull request when it changes.
 | [Myokx](https://finatic.dev/integrations/myokx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [NDAX](https://finatic.dev/integrations/ndax) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [Novadax](https://finatic.dev/integrations/novadax) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
-| [Okx](https://finatic.dev/integrations/okx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [OKX](https://finatic.dev/integrations/okx) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
 | [Okxus](https://finatic.dev/integrations/okxus) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Oxfun](https://finatic.dev/integrations/oxfun) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
 | [Paradex](https://finatic.dev/integrations/paradex) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
