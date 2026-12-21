@@ -204,7 +204,7 @@ for await (const fill of finatic.iterateOrderFills({ accountId, orderId })) {
 
 `paginate(fetchPage)` turns any generated paged list call (it accepts the axios response or the envelope) into a lazy async iterator. `fetchPage` receives
 `{ pageToken?, offset? }`; use `{ mode: 'offset' }` for offset-paged endpoints. An API error on any
-page throws `FinaticApiError`.
+page throws `FinaticApiError`, and so does `has_more` with no usable cursor (missing, empty or repeated token, or an offset that does not advance): code `PAGINATION_STALLED`, thrown after the rows already read, so a truncated listing never looks complete.
 
 ```ts
 import { paginate } from '@finatic/server-node';

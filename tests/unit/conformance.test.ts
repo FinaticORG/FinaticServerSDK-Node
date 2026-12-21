@@ -347,11 +347,8 @@ describe('pagination vectors', () => {
     if (expectation.error_code !== undefined) {
       expect(failure).toBeInstanceOf(FinaticApiError);
       expect((failure as FinaticApiError).code).toBe(expectation.error_code);
-    } else if (failure !== undefined) {
-      // The vector says "stop"; this SDK refuses to end silently on a page it cannot trust (a
-      // truncated listing must not look complete), so it ends the walk with INVALID_PAGE instead.
-      expect(failure).toBeInstanceOf(FinaticApiError);
-      expect((failure as FinaticApiError).code).toBe('INVALID_PAGE');
+    } else {
+      expect(failure).toBeUndefined();
     }
   });
 });

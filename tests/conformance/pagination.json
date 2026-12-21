@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Auto-pagination over a list call. Each case drives the SDK's generic paginate helper with a scripted sequence of pages. mode: token follows meta.next_page_token, offset follows meta.next_offset (an SDK that detects the mode itself must give the same result for these cases; a case never carries both). pages[i] is what the i-th fetch returns: rows + meta, or an error envelope {code, message}. expect.rows: every row yielded, in order, including rows read before a failing page. expect.fetch_cursors: the cursor the SDK sent on each fetch (null = none; a zero offset counts as none); its length is the number of fetches, so the walk must not fetch past the end. expect.error_code: present when the walk ends with an error carrying that API error code (raised or yielded after the rows). Rules: stop when has_more is not true; stop on a missing, empty or repeated token; stop on a missing offset or one that does not advance (<= the offset just used).",
+  "description": "Auto-pagination over a list call. Each case drives the SDK's generic paginate helper with a scripted sequence of pages. mode: token follows meta.next_page_token, offset follows meta.next_offset (an SDK that detects the mode itself must give the same result for these cases; a case never carries both). pages[i] is what the i-th fetch returns: rows + meta, or an error envelope {code, message}. expect.rows: every row yielded, in order, including rows read before a failing page. expect.fetch_cursors: the cursor the SDK sent on each fetch (null = none; a zero offset counts as none); its length is the number of fetches, so the walk must not fetch past the end. expect.error_code: present when the walk ends with an error carrying that code (raised or yielded after the rows): an API error code from a failing page, or PAGINATION_STALLED. Rules: stop when has_more is not true. When has_more is true but the cursor is unusable (missing, empty or repeated token; missing offset or one that does not advance, <= the offset just used) the walk yields the rows already read and then fails with a typed error whose code is PAGINATION_STALLED, so a truncated listing never looks complete. The error type is the SDK's own (an API-error type with that code, or a dedicated pagination error that carries it); only the code is shared.",
   "cases": [
     {
       "name": "token: follows next_page_token until has_more is false",
@@ -126,7 +126,7 @@
       }
     },
     {
-      "name": "token: has_more without a token stops",
+      "name": "token: has_more without a token raises PAGINATION_STALLED",
       "mode": "token",
       "pages": [
         {
@@ -144,11 +144,12 @@
         ],
         "fetch_cursors": [
           null
-        ]
+        ],
+        "error_code": "PAGINATION_STALLED"
       }
     },
     {
-      "name": "token: an empty token stops",
+      "name": "token: an empty token raises PAGINATION_STALLED",
       "mode": "token",
       "pages": [
         {
@@ -167,11 +168,12 @@
         ],
         "fetch_cursors": [
           null
-        ]
+        ],
+        "error_code": "PAGINATION_STALLED"
       }
     },
     {
-      "name": "token: a repeated token stops (no endless loop)",
+      "name": "token: a repeated token raises PAGINATION_STALLED (no endless loop)",
       "mode": "token",
       "pages": [
         {
@@ -201,7 +203,8 @@
         "fetch_cursors": [
           null,
           "t2"
-        ]
+        ],
+        "error_code": "PAGINATION_STALLED"
       }
     },
     {
@@ -376,7 +379,7 @@
       }
     },
     {
-      "name": "offset: an offset that does not advance stops",
+      "name": "offset: an offset that does not advance raises PAGINATION_STALLED",
       "mode": "offset",
       "pages": [
         {
@@ -395,11 +398,12 @@
         ],
         "fetch_cursors": [
           null
-        ]
+        ],
+        "error_code": "PAGINATION_STALLED"
       }
     },
     {
-      "name": "offset: a missing next_offset stops",
+      "name": "offset: a missing next_offset raises PAGINATION_STALLED",
       "mode": "offset",
       "pages": [
         {
@@ -417,7 +421,8 @@
         ],
         "fetch_cursors": [
           null
-        ]
+        ],
+        "error_code": "PAGINATION_STALLED"
       }
     },
     {
