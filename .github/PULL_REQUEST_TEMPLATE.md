@@ -18,7 +18,7 @@ Brief description of the changes in this PR.
 - [ ] Code follows the project's style guidelines
 - [ ] Self-review of the code has been performed
 - [ ] Code has been commented, particularly in hard-to-understand areas
-- [ ] Documentation has been updated
+- [ ] Docs updated, or not needed because: ___
 - [ ] No new warnings or errors introduced
 
 ## Related Issues

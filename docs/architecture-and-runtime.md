@@ -1,48 +1,42 @@
-# FinaticServerSDK-Node Architecture and Runtime
+# FinaticServerSDK-Node: architecture overview
 
-## Package role
+Last verified against `develop` on 2026-12-20.
 
-`@finatic/server-node` is the server-side Node SDK: company API key, session start, Connect
-redirect URL, account reads, order commands, webhooks and realtime. It is the generated client
-plus a thin helper layer, the same design as the Go, Java, .NET, PHP, Ruby and Python server SDKs.
+## Role in Finatic
 
-## Internal structure
+Finatic is a multi-service broker aggregation platform (FinaticWeb on Vercel, FinaticAPI on ECS, FinaticBackground workers, FinaticCore library, Database on Supabase). This SDK is a language binding for the public `/v1` API. `@finatic/server-node` is the server-side Node/TypeScript SDK: company API key, session start, Connect URL, account-first reads (accounts, balances, positions, orders, fills, transactions, analytics), order commands (place, modify, cancel), webhook endpoint management and verification, and realtime. It is a generated client plus a thin hand-written helper layer.
 
-| Path | What it is | Hand-edited |
-|------|------------|-------------|
-| `src/openapi/` | Generated client (`typescript-axios`) from `spec/curated/server.json`. One `*Api` class per API tag. | No (`scripts/generate.sh`; the typed webhook / grouped-sync models listed in the script are kept by hand) |
-| `src/FinaticServer.ts` | Entry point: builds the shared transport, exposes the generated readers (`accountsApi`, `accountGrantsApi`, `sessionApi`, `sessionsApi`, `webhooksApi`, `userLifecycleApi`, `integrationsApi`, `realtimeApi`) and the session / portal / order / pagination / realtime helpers | Yes |
-| `src/helpers/transport.ts` | The one axios instance every reader shares: SDK / environment / API-key / session / request-id headers, retry loop, non-2xx → `FinaticApiError` | Yes |
-| `src/helpers/retry.ts` | Retry policy (429/502/503/504, idempotent requests only, full-jitter backoff, `Retry-After`) | Yes |
-| `src/helpers/errors.ts` | `FinaticApiError`, `FeatureNotSupportedError`, error normalization and categories, `extractErrorField` | Yes |
-| `src/helpers/envelope.ts` | `successData`, `successMeta`, `envelopeError`: read the generated `{ success, error, trace_id }` envelope | Yes |
-| `src/helpers/pagination.ts` | `paginate` (token and offset modes) | Yes |
-| `src/helpers/portal.ts` | Connect URL query appenders and `buildPortalUrl` | Yes |
-| `src/helpers/session.ts` | `SessionStartResult` and session-start parsing | Yes |
-| `src/helpers/orders.ts` | Order body types, asset-type wire contract, Event Contract validation, idempotency-key rule | Yes |
-| `src/helpers/idempotency.ts` | `newIdempotencyKey()` | Yes |
-| `src/realtime/` | WebSocket realtime client | Yes |
-| `src/webhooks.ts` | Webhook signature verification and the grouped-sync decoder | Yes |
-| `src/config.ts`, `src/version.ts`, `src/utils/` | Config / environment resolution, SDK identity header, logger and small utilities | Yes |
+Shared by all SDKs and documented once: generation from the OpenAPI contract, auth, webhook signature scheme and release/publish flow. See the [FinaticORG/.github architecture doc](https://github.com/FinaticORG/.github/blob/develop/docs/ARCHITECTURE.md#shared-sdk-facts-single-home-sdk-repos-link-here).
 
-Each helper module is importable on its own (`src/helpers/*`), so each can be tested in isolation.
+## Generated vs handwritten
 
-## Runtime flow
+| Path | What it is | Hand-written |
+|---|---|---|
+| `src/openapi/` | Generated `typescript-axios` client: one `*Api` class per tag, models | No, except `base.ts`, `common.ts`, `configuration.ts`, `index.ts` and four typed models kept by `scripts/generate.sh` (`fdxwebhook-payload*`, `fdxbroker-position-lot*`) |
+| `src/FinaticServer.ts` | Entry point; exposes the generated readers and session, portal, order, pagination and realtime helpers | Yes |
+| `src/helpers/` | `transport` (one shared axios instance: headers, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders`, `idempotency` | Yes |
+| `src/webhooks.ts` | Signature verification and grouped-sync decoder | Yes |
+| `src/realtime/`, `src/core/` | WebSocket realtime client; decimal, enum-coercion, validation helpers (shared with the JS client via `sdk-core-ts`) | Yes |
+| `spec/` | Pinned API artifact, provenance and curated spec | Generated/pinned |
 
-1. `new FinaticServer(apiKey, config)` resolves the environment (option, `FINATIC_API_ENVIRONMENT`,
-   key prefix, `live`) and builds the transport.
-2. `getToken()` / `startSession()` call `sessionApi`; the started session id is then sent on every
-   request as `x-session-id`.
-3. Generated operations run through the transport: headers, retries, typed errors.
-4. Helpers add what the spec cannot express: Connect URL options, order-body rules, pagination,
-   realtime ticketing.
+Generator: `typescript-axios` and keeps the hand-tuned files listed above.
 
-## Regenerating
+## Modules and behavior
 
-`scripts/pull_spec.sh` pins `spec/finaticapi-v1.json`, `scripts/generate.sh` curates it and
-regenerates `src/openapi/`. CI checks for drift. Never edit generated files.
+`FinaticServer` is the only class most callers touch. Retries cover 429/502/503/504 on idempotent requests with full-jitter backoff and `Retry-After`. Non-2xx answers become `FinaticApiError`. Order bodies are validated client-side (asset-type wire contract, event contracts), and every order command takes a fresh idempotency key (`newIdempotencyKey()`). Decimal fields are strings and parsed losslessly. Env names: `FINATIC_API_KEY`, `FINATIC_API_URL`, `FINATIC_API_ENVIRONMENT`, `FINATIC_TIMEOUT`, `FINATIC_MAX_RETRIES`, `FINATIC_LOG_LEVEL`.
 
-## Operational boundaries
+Webhook verification: `verifyWebhook(rawBody, headers, secret | secrets[], options?)`. Scheme and headers: see the shared doc.
 
-- Browser portal UX ownership is in `FinaticClientSDK` and the hosted Connect flow in FinaticWeb (`/connect`).
-- Backend service authority remains in the FinaticAPI repository.
+## Testing
+
+`npm test` (jest), `npm run lint`, `npm run type:check`, `npm run format:check`, `npm run quality:check`; `npm run test:imports` checks CJS/ESM entry points and `npm run test:consumer-compatibility` builds and installs the tarball. Live-API tests are opt-in: `npm run test:integration` (`FINATIC_INTEGRATION=1`). Contract fixtures: `tests/conformance`, `tests/contract`.
+
+## Release
+
+Registry: npm via OIDC trusted publishing (bound to the file name `release.yml`, no token). Version source: package.json (mirrors: `package-lock.json`, `src/version.ts`). Flow: shared doc.
+
+## Links
+
+- [README](../README.md), [CHANGELOG](../CHANGELOG.md)
+- [FinaticORG/.github architecture doc](https://github.com/FinaticORG/.github/blob/develop/docs/ARCHITECTURE.md)
+- Public docs: https://finatic.dev/docs
