@@ -16,8 +16,8 @@ permissions:
 
 jobs:
   checks:
-    uses: FinaticORG/.github/.github/workflows/sdk-checks.yml@c5cecdb55eacac97aca087cbd824dc9c912c987c
+    uses: FinaticORG/.github/.github/workflows/sdk-checks.yml@7a3c5fe086d94df0d650142c031787ec7520dde6
     with:
-      tooling_ref: c5cecdb55eacac97aca087cbd824dc9c912c987c
+      tooling_ref: 7a3c5fe086d94df0d650142c031787ec7520dde6
       conformance_dir: tests/conformance
       core_ts_dir: src/core

@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "description": "Auto-pagination over a list call. Each case drives the SDK's generic paginate helper with a scripted sequence of pages. mode: token follows meta.next_page_token, offset follows meta.next_offset (an SDK that detects the mode itself must give the same result for these cases; a case never carries both). pages[i] is what the i-th fetch returns: rows + meta, or an error envelope {code, message}. expect.rows: every row yielded, in order, including rows read before a failing page. expect.fetch_cursors: the cursor the SDK sent on each fetch (null = none; a zero offset counts as none); its length is the number of fetches, so the walk must not fetch past the end. expect.error_code: present when the walk ends with an error carrying that API error code (raised or yielded after the rows). Rules: stop when has_more is not true; stop on a missing, empty or repeated token; stop on a missing offset or one that does not advance (<= the offset just used).",
+  "cases": [
+    {
+      "name": "token: follows next_page_token until has_more is false",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a",
+            "b"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_page_token": "t2"
+          }
+        },
+        {
+          "rows": [
+            "c"
+          ],
+          "meta": {
+            "has_more": false
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a",
+          "b",
+          "c"
+        ],
+        "fetch_cursors": [
+          null,
+          "t2"
+        ]
+      }
+    },
+    {
+      "name": "token: three pages, the cursor sent is the previous page's token",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_page_token": "t2"
+          }
+        },
+        {
+          "rows": [
+            "b"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_page_token": "t3"
+          }
+        },
+        {
+          "rows": [
+            "c"
+          ],
+          "meta": {
+            "has_more": false
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a",
+          "b",
+          "c"
+        ],
+        "fetch_cursors": [
+          null,
+          "t2",
+          "t3"
+        ]
+      }
+    },
+    {
+      "name": "token: has_more false stops even when a token is present",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": false,
+            "next_page_token": "t2"
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a"
+        ],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "token: no meta at all means one page",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a",
+          "b"
+        ],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "token: has_more without a token stops",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": true
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a"
+        ],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "token: an empty token stops",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_page_token": ""
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a"
+        ],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "token: a repeated token stops (no endless loop)",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_page_token": "t2"
+          }
+        },
+        {
+          "rows": [
+            "b"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_page_token": "t2"
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a",
+          "b"
+        ],
+        "fetch_cursors": [
+          null,
+          "t2"
+        ]
+      }
+    },
+    {
+      "name": "token: an empty page does not end the walk",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [],
+          "meta": {
+            "has_more": true,
+            "next_page_token": "t2"
+          }
+        },
+        {
+          "rows": [
+            "x"
+          ],
+          "meta": {
+            "has_more": false
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "x"
+        ],
+        "fetch_cursors": [
+          null,
+          "t2"
+        ]
+      }
+    },
+    {
+      "name": "token: a first page with no rows and no more yields nothing",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [],
+          "meta": {
+            "has_more": false
+          }
+        }
+      ],
+      "expect": {
+        "rows": [],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "token: rows already read are yielded before a later page's error",
+      "mode": "token",
+      "pages": [
+        {
+          "rows": [
+            "a",
+            "b"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_page_token": "t2"
+          }
+        },
+        {
+          "error": {
+            "code": "RATE_LIMIT_EXCEEDED",
+            "message": "slow down"
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a",
+          "b"
+        ],
+        "fetch_cursors": [
+          null,
+          "t2"
+        ],
+        "error_code": "RATE_LIMIT_EXCEEDED"
+      }
+    },
+    {
+      "name": "token: an error on the first page yields no rows",
+      "mode": "token",
+      "pages": [
+        {
+          "error": {
+            "code": "ACCESS_DENIED",
+            "message": "no"
+          }
+        }
+      ],
+      "expect": {
+        "rows": [],
+        "fetch_cursors": [
+          null
+        ],
+        "error_code": "ACCESS_DENIED"
+      }
+    },
+    {
+      "name": "offset: follows next_offset until has_more is false",
+      "mode": "offset",
+      "pages": [
+        {
+          "rows": [
+            "a",
+            "b"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_offset": 2
+          }
+        },
+        {
+          "rows": [
+            "c",
+            "d"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_offset": 4
+          }
+        },
+        {
+          "rows": [
+            "e"
+          ],
+          "meta": {
+            "has_more": false
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "fetch_cursors": [
+          null,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "name": "offset: has_more false stops even when next_offset is present",
+      "mode": "offset",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": false,
+            "next_offset": 1
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a"
+        ],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "offset: an offset that does not advance stops",
+      "mode": "offset",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_offset": 0
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a"
+        ],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "offset: a missing next_offset stops",
+      "mode": "offset",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": true
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a"
+        ],
+        "fetch_cursors": [
+          null
+        ]
+      }
+    },
+    {
+      "name": "offset: rows before a later page's error are still yielded",
+      "mode": "offset",
+      "pages": [
+        {
+          "rows": [
+            "a"
+          ],
+          "meta": {
+            "has_more": true,
+            "next_offset": 1
+          }
+        },
+        {
+          "error": {
+            "code": "INTERNAL_ERROR",
+            "message": "boom"
+          }
+        }
+      ],
+      "expect": {
+        "rows": [
+          "a"
+        ],
+        "fetch_cursors": [
+          null,
+          1
+        ],
+        "error_code": "INTERNAL_ERROR"
+      }
+    }
+  ]
+}

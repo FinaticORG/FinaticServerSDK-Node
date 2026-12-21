@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   prepare:
-    uses: FinaticORG/.github/.github/workflows/sdk-prepare-release.yml@c5cecdb55eacac97aca087cbd824dc9c912c987c
+    uses: FinaticORG/.github/.github/workflows/sdk-prepare-release.yml@7a3c5fe086d94df0d650142c031787ec7520dde6
     with:
-      tooling_ref: c5cecdb55eacac97aca087cbd824dc9c912c987c
+      tooling_ref: 7a3c5fe086d94df0d650142c031787ec7520dde6
       version: ${{ inputs.version }}
       toolchain: none
       toolchain_version: "22"

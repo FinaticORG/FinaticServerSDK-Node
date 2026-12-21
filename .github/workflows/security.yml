@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   security:
-    uses: FinaticORG/.github/.github/workflows/sdk-security.yml@c5cecdb55eacac97aca087cbd824dc9c912c987c
+    uses: FinaticORG/.github/.github/workflows/sdk-security.yml@7a3c5fe086d94df0d650142c031787ec7520dde6
     with:
       codeql_languages: '["javascript-typescript"]'
       licenses: npm
