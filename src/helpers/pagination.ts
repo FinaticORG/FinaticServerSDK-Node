@@ -98,13 +98,21 @@ export async function* paginate<Row = unknown>(
     if (offsetMode) {
       const next = meta.next_offset;
       if (typeof next !== 'number' || next <= (offset ?? 0)) {
-        throw brokenPage(options, 'has_more is true but next_offset does not advance', PAGINATION_STALLED);
+        throw brokenPage(
+          options,
+          'has_more is true but next_offset does not advance',
+          PAGINATION_STALLED
+        );
       }
       offset = next;
     } else {
       const next = meta.next_page_token;
       if (typeof next !== 'string' || next.length === 0) {
-        throw brokenPage(options, 'has_more is true but next_page_token is missing', PAGINATION_STALLED);
+        throw brokenPage(
+          options,
+          'has_more is true but next_page_token is missing',
+          PAGINATION_STALLED
+        );
       }
       if (seenTokens.has(next)) {
         throw brokenPage(options, 'next_page_token repeats an earlier page', PAGINATION_STALLED);
