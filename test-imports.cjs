@@ -42,8 +42,11 @@ for (const removed of ['account.orders.updated', 'account.transactions.updated']
     throw new Error('Summary events must not be in the subscription enums');
   }
 }
-if (!Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).includes('account.risk.updated')) {
-  throw new Error('Expected account.risk.updated in the subscription enums');
+if (
+  !Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).includes('account.risk.updated') ||
+  Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).length !== 18
+) {
+  throw new Error('Expected the 18-event catalog in the subscription enum');
 }
 
 {

@@ -40,8 +40,11 @@ for (const removed of ['account.orders.updated', 'account.transactions.updated']
     throw new Error('Summary events must not be in the subscription enums');
   }
 }
-if (!Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).includes('account.risk.updated')) {
-  throw new Error('Expected account.risk.updated in the subscription enums');
+if (
+  !Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).includes('account.risk.updated') ||
+  Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).length !== 18
+) {
+  throw new Error('Expected the 18-event catalog in the subscription enum');
 }
 
 {
@@ -50,7 +53,7 @@ if (!Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).includes('account
   const fixtures = JSON.parse(readFileSync('./tests/fixtures/webhook-signature-fixtures.json', 'utf8'));
   const fixture = fixtures.fixtures[1];
   const event = verifyWebhook(Buffer.from(fixture.body), fixture.headers, fixtures.secret, null);
-  if (event.eventType !== 'account.orders.updated') {
+  if (event.eventType !== 'order.created') {
     throw new Error('Expected verifyWebhook in the ESM package');
   }
 }
