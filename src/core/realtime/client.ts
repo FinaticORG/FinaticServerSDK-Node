@@ -215,7 +215,7 @@ export class RealtimeClientCore<
     if (!socket) {
       return;
     }
-    socket.onmessage = socket.onclose = null;
+    socket.onopen = socket.onmessage = socket.onclose = null;
     // Keep a no-op: a late 'error' on a dropped `ws` socket must not crash the process.
     socket.onerror = () => {};
     try {
@@ -238,13 +238,16 @@ export class RealtimeClientCore<
     const generation = ++this.generation;
     this.setStatus(this.attempt === 0 ? 'connecting' : 'reconnecting');
     let url: string;
+    let authMessage: string;
     let ticketValue: string;
     let base: string;
     try {
       const issued = await this.options.getTicket();
       ticketValue = issued.ticket;
       base = issued.url;
-      url = `${base}${base.includes('?') ? '&' : '?'}ticket=${encodeURIComponent(ticketValue)}`;
+      // The ticket is the first message after open, never part of the URL: URLs end up in proxy and access logs.
+      url = base;
+      authMessage = JSON.stringify({ type: 'auth', ticket: ticketValue });
     } catch (error) {
       if (generation === this.generation) {
         this.handleTicketFailure(error);
@@ -284,6 +287,7 @@ export class RealtimeClientCore<
     // `ws` is an EventEmitter and throws an unhandled 'error' (ECONNREFUSED, a rejected upgrade) as an
     // uncaught exception; the 'close' that follows drives the reconnect.
     socket.onerror = () => {};
+    socket.onopen = () => socket.send(authMessage);
     socket.onmessage = (event) => this.handleMessage(event.data);
     socket.onclose = (event) => {
       this.socket = null;
