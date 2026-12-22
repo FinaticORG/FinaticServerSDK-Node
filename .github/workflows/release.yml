@@ -8,6 +8,14 @@ name: Release
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  # Republish only: re-runs the npm publish job using the release-artifacts of an earlier tag run
+  # (for when the publish step failed after the GitHub release was created).
+  workflow_dispatch:
+    inputs:
+      release_run_id:
+        description: "Run id of the tag-triggered Release run whose release-artifacts to publish"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -19,6 +27,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.event_name == 'push'
     uses: FinaticORG/.github/.github/workflows/sdk-release.yml@d0e7a15d95cd062ab38ac7686699424677163acb
     with:
       tooling_ref: d0e7a15d95cd062ab38ac7686699424677163acb
@@ -40,9 +49,11 @@ jobs:
   publish:
     name: publish to npm (trusted publishing)
     needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
       # Trusted Publishing (OIDC) requires Node >= 22.14 and npm >= 11.5.1; no NPM_TOKEN.
@@ -54,8 +65,10 @@ jobs:
         with:
           name: release-artifacts
           path: artifacts
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.release_run_id || github.run_id }}
       - name: Publish to npm
         run: |
           npm install -g npm@^11.5.1
           npm --version
-          npm publish "$(ls artifacts/finatic-server-node-*.tgz)" --access public
+          npm publish "./$(ls artifacts/finatic-server-node-*.tgz)" --access public
