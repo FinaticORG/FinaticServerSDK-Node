@@ -2,7 +2,7 @@
  * Finatic Server SDK entry point.
  *
  * Hand-written and thin. Every API operation is the *generated* client, exposed as one group per
- * resource (`finatic.orders.list({ accountId })`); a call resolves to the data itself and rejects
+ * resource (`finatic.orders.list(accountId)`); a call resolves to the data itself and rejects
  * with `FinaticApiError`. All readers share one transport
  * (`helpers/transport`): company API key, session id, SDK header, environment, retries and typed
  * errors. This class adds only the session / portal / order / pagination / realtime helpers the
@@ -35,7 +35,7 @@ import {
   type FinaticApiEnvironment,
   type SdkConfig,
 } from './config';
-import { getLogger, type Logger } from './utils/logger';
+import { getLogger } from './utils/logger';
 import { FeatureNotSupportedError, FinaticApiError } from './helpers/errors';
 import { paginate, type PaginateOptions } from './helpers/pagination';
 import { buildPortalUrl, type PortalUrlParams } from './helpers/portal';
@@ -104,7 +104,6 @@ export interface FinaticServerInternals {
 const ACCOUNT_RESOURCES = new Set(['balances', 'positions', 'transactions', 'orders']);
 
 export class FinaticServer {
-  private readonly logger: Logger;
   private readonly sdkConfig: SdkConfig;
   private sessionId?: string | undefined;
   private companyId?: string | undefined;
@@ -144,7 +143,7 @@ export class FinaticServer {
       apiEnvironment: resolveApiEnvironment(apiKey, sdkConfig?.apiEnvironment),
     };
     this.sdkConfig = merged;
-    this.logger = getLogger(merged);
+    getLogger(merged);
     const maxRetries = merged.maxRetries;
     const retry: RetryOptions = {
       ...DEFAULT_RETRY_OPTIONS,

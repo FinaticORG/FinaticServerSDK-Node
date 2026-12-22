@@ -184,6 +184,10 @@ describe('envelope helpers', () => {
   });
 
   it('a non-envelope body is returned as is', () => {
+    expect(() => unwrapEnvelope(fail('X', 'y'))).toThrow(expect.objectContaining({ status: 200 }));
+    expect(() => unwrapEnvelope({ success: null })).toThrow(
+      expect.objectContaining({ status: 200 })
+    );
     expect(unwrapEnvelope('plain text')).toBe('plain text');
     expect(unwrapEnvelope({ rows: [] })).toEqual({ rows: [] });
   });

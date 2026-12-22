@@ -73,7 +73,7 @@ export function createTransport(
   // Every call resolves to the envelope's `success.data` and rejects when the envelope carries an
   // error. The generated operations are typed `Promise<Data>` (scripts/templates).
   client.interceptors.response.use(
-    (response) => unwrapEnvelope(response.data) as typeof response,
+    (response) => unwrapEnvelope(response.data, response.status) as typeof response,
     async (error: unknown) => {
       if (!axios.isAxiosError(error) || error.code === 'ERR_CANCELED' || !error.config) {
         throw error;

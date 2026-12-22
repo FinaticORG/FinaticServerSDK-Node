@@ -50,20 +50,25 @@ function attach(target: unknown, name: string, value: unknown): void {
 
 /**
  * Envelope -> `success.data` (list results carry `meta`). Throws {@link FinaticApiError} when the
- * envelope carries an error (or neither a success nor an error). Anything that is not an envelope
+ * envelope carries an error (or neither a success nor an error), reporting the HTTP `status`
+ * (200 for a 2xx error envelope). Anything that is not an envelope
  * is returned as is.
  */
-export function unwrapEnvelope(body: unknown): unknown {
+export function unwrapEnvelope(body: unknown, status = 200): unknown {
   if (!isEnvelope(body)) {
     return body;
   }
   const failure = envelopeError(body);
   if (failure) {
-    throw FinaticApiError.fromV1Error(failure, traceIdOf(body));
+    throw FinaticApiError.fromV1Error(
+      { ...failure, status: failure.status ?? status },
+      traceIdOf(body)
+    );
   }
   const success = body['success'] as { data?: unknown; meta?: unknown } | null | undefined;
   if (success === undefined || success === null) {
     throw new FinaticApiError('Response carried neither success nor error', {
+      status,
       traceId: traceIdOf(body),
     });
   }
