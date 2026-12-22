@@ -17,37 +17,10 @@
 import type { Assettype } from './assettype';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Closedquantity } from './closedquantity';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Closepriceavg } from './closepriceavg';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Costbasis1 } from './costbasis1';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Costbasiswithcommission1 } from './costbasiswithcommission1';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { FDXBrokerPositionLotFill } from './fdxbroker-position-lot-fill';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { FDXInstrumentDescriptor } from './fdxinstrument-descriptor';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Openprice } from './openprice';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Openquantity } from './openquantity';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Realizedprofitloss1 } from './realizedprofitloss1';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Realizedprofitlosswithcommission1 } from './realizedprofitlosswithcommission1';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Remainingquantity } from './remainingquantity';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { Side2 } from './side2';
@@ -61,12 +34,12 @@ export interface FDXBrokerPositionLot {
    */
   accountId: string;
   assetType: Assettype;
-  closePriceAvg?: Closepriceavg | null;
+  closePriceAvg?: string | null;
   closedAt?: string | null;
-  closedQuantity: Closedquantity;
+  closedQuantity: string;
   connectionId?: string | null;
-  costBasis: Costbasis1;
-  costBasisWithCommission: Costbasiswithcommission1;
+  costBasis: string;
+  costBasisWithCommission: string;
   instrument?: FDXInstrumentDescriptor | null;
   internalAccountId?: string | null;
   /**
@@ -74,8 +47,8 @@ export interface FDXBrokerPositionLot {
    */
   lotId: string;
   metadata?: { [key: string]: any } | null;
-  openPrice: Openprice;
-  openQuantity: Openquantity;
+  openPrice: string;
+  openQuantity: string;
   /**
    * When lot was opened
    */
@@ -85,9 +58,9 @@ export interface FDXBrokerPositionLot {
    * Fills associated with this lot
    */
   positionLotFills?: Array<FDXBrokerPositionLotFill>;
-  realizedProfitLoss: Realizedprofitloss1;
-  realizedProfitLossWithCommission: Realizedprofitlosswithcommission1;
-  remainingQuantity: Remainingquantity;
+  realizedProfitLoss: string;
+  realizedProfitLossWithCommission: string;
+  remainingQuantity: string;
   /**
    * Security identifier
    */

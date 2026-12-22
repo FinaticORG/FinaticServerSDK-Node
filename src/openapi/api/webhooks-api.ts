@@ -13,7 +13,7 @@
  */
 
 import type { Configuration } from '../configuration';
-import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
+import type { AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
@@ -39,23 +39,17 @@ import {
   operationServerMap,
 } from '../base';
 // @ts-ignore
-import type { DictStrObjectEnvelope } from '../models';
+import type { FDXWebhookEventDefinition } from '../models';
 // @ts-ignore
-import type { FDXWebhookEventDefinitionListEnvelope } from '../models';
+import type { FDXWebhookRedelivery } from '../models';
 // @ts-ignore
 import type { FDXWebhookRedeliveryCreate } from '../models';
 // @ts-ignore
-import type { FDXWebhookRedeliveryEnvelope } from '../models';
-// @ts-ignore
-import type { FDXWebhookRedeliveryListEnvelope } from '../models';
-// @ts-ignore
 import type { FDXWebhookSecretRotate } from '../models';
 // @ts-ignore
+import type { FDXWebhookSubscription } from '../models';
+// @ts-ignore
 import type { FDXWebhookSubscriptionCreate } from '../models';
-// @ts-ignore
-import type { FDXWebhookSubscriptionEnvelope } from '../models';
-// @ts-ignore
-import type { FDXWebhookSubscriptionListEnvelope } from '../models';
 // @ts-ignore
 import type { FDXWebhookSubscriptionUpdate } from '../models';
 // @ts-ignore
@@ -66,144 +60,13 @@ import type { FinaticAPIErrorResponse } from '../models';
 export const WebhooksApiAxiosParamCreator = function (configuration?: Configuration) {
   return {
     /**
-     * Re-send stored events to this endpoint, by event id or time range.
-     * @summary Create Webhook Redelivery
-     * @param {string} subscriptionId
-     * @param {FDXWebhookRedeliveryCreate} fDXWebhookRedeliveryCreate
-     * @param {string | null} [xFinaticEnvironment]
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    createWebhookRedelivery: async (
-      subscriptionId: string,
-      fDXWebhookRedeliveryCreate: FDXWebhookRedeliveryCreate,
-      xFinaticEnvironment?: string | null,
-      options: RawAxiosRequestConfig = {}
-    ): Promise<RequestArgs> => {
-      // verify required parameter 'subscriptionId' is not null or undefined
-      assertParamExists('createWebhookRedelivery', 'subscriptionId', subscriptionId);
-      // verify required parameter 'fDXWebhookRedeliveryCreate' is not null or undefined
-      assertParamExists(
-        'createWebhookRedelivery',
-        'fDXWebhookRedeliveryCreate',
-        fDXWebhookRedeliveryCreate
-      );
-      const localVarPath = `/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries`.replace(
-        `{${'subscriptionId'}}`,
-        encodeURIComponent(String(subscriptionId))
-      );
-      // use dummy base URL string because the URL constructor only accepts absolute URLs.
-      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-      let baseOptions;
-      if (configuration) {
-        baseOptions = configuration.baseOptions;
-      }
-
-      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
-      const localVarHeaderParameter = {} as any;
-      const localVarQueryParameter = {} as any;
-
-      // authentication FinaticSession required
-      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
-
-      // authentication FinaticSessionBearer required
-      // http bearer authentication required
-      await setBearerAuthToObject(localVarHeaderParameter, configuration);
-
-      localVarHeaderParameter['Content-Type'] = 'application/json';
-      localVarHeaderParameter['Accept'] = 'application/json';
-
-      if (xFinaticEnvironment != null) {
-        localVarHeaderParameter['X-Finatic-Environment'] = String(xFinaticEnvironment);
-      }
-      setSearchParams(localVarUrlObj, localVarQueryParameter);
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-      localVarRequestOptions.headers = {
-        ...localVarHeaderParameter,
-        ...headersFromBaseOptions,
-        ...options.headers,
-      };
-      localVarRequestOptions.data = serializeDataIfNeeded(
-        fDXWebhookRedeliveryCreate,
-        localVarRequestOptions,
-        configuration
-      );
-
-      return {
-        url: toPathString(localVarUrlObj),
-        options: localVarRequestOptions,
-      };
-    },
-    /**
-     * Create a webhook subscription for the current company account.
-     * @summary Create Webhook Subscription
-     * @param {FDXWebhookSubscriptionCreate} fDXWebhookSubscriptionCreate
-     * @param {string | null} [xFinaticEnvironment]
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    createWebhookSubscription: async (
-      fDXWebhookSubscriptionCreate: FDXWebhookSubscriptionCreate,
-      xFinaticEnvironment?: string | null,
-      options: RawAxiosRequestConfig = {}
-    ): Promise<RequestArgs> => {
-      // verify required parameter 'fDXWebhookSubscriptionCreate' is not null or undefined
-      assertParamExists(
-        'createWebhookSubscription',
-        'fDXWebhookSubscriptionCreate',
-        fDXWebhookSubscriptionCreate
-      );
-      const localVarPath = `/api/v1/webhooks/subscriptions`;
-      // use dummy base URL string because the URL constructor only accepts absolute URLs.
-      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-      let baseOptions;
-      if (configuration) {
-        baseOptions = configuration.baseOptions;
-      }
-
-      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
-      const localVarHeaderParameter = {} as any;
-      const localVarQueryParameter = {} as any;
-
-      // authentication FinaticSession required
-      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
-
-      // authentication FinaticSessionBearer required
-      // http bearer authentication required
-      await setBearerAuthToObject(localVarHeaderParameter, configuration);
-
-      localVarHeaderParameter['Content-Type'] = 'application/json';
-      localVarHeaderParameter['Accept'] = 'application/json';
-
-      if (xFinaticEnvironment != null) {
-        localVarHeaderParameter['X-Finatic-Environment'] = String(xFinaticEnvironment);
-      }
-      setSearchParams(localVarUrlObj, localVarQueryParameter);
-      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-      localVarRequestOptions.headers = {
-        ...localVarHeaderParameter,
-        ...headersFromBaseOptions,
-        ...options.headers,
-      };
-      localVarRequestOptions.data = serializeDataIfNeeded(
-        fDXWebhookSubscriptionCreate,
-        localVarRequestOptions,
-        configuration
-      );
-
-      return {
-        url: toPathString(localVarUrlObj),
-        options: localVarRequestOptions,
-      };
-    },
-    /**
      * List supported outbound webhook event types.
      * @summary Get Webhook Catalog
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    getWebhookCatalog: async (
+    catalog: async (
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
@@ -238,17 +101,86 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
       };
     },
     /**
-     * Return the documented outbound webhook payload JSON schema.
-     * @summary Get Webhook Payload Schema
+     * Create a webhook subscription for the current company account.
+     * @summary Create Webhook Subscription
+     * @param {FDXWebhookSubscriptionCreate} body
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    getWebhookPayloadSchema: async (
+    create: async (
+      body: FDXWebhookSubscriptionCreate,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
-      const localVarPath = `/api/v1/webhooks/payload-schema`;
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists('create', 'body', body);
+      const localVarPath = `/api/v1/webhooks/subscriptions`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication FinaticSession required
+      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
+
+      // authentication FinaticSessionBearer required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter['Content-Type'] = 'application/json';
+      localVarHeaderParameter['Accept'] = 'application/json';
+
+      if (xFinaticEnvironment != null) {
+        localVarHeaderParameter['X-Finatic-Environment'] = String(xFinaticEnvironment);
+      }
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+      localVarRequestOptions.data = serializeDataIfNeeded(
+        body,
+        localVarRequestOptions,
+        configuration
+      );
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * Progress of one redelivery request.
+     * @summary Get Webhook Redelivery
+     * @param {string} subscriptionId
+     * @param {string} redeliveryId
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getRedelivery: async (
+      subscriptionId: string,
+      redeliveryId: string,
+      xFinaticEnvironment?: string | null,
+      options: RawAxiosRequestConfig = {}
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'subscriptionId' is not null or undefined
+      assertParamExists('getRedelivery', 'subscriptionId', subscriptionId);
+      // verify required parameter 'redeliveryId' is not null or undefined
+      assertParamExists('getRedelivery', 'redeliveryId', redeliveryId);
+      const localVarPath =
+        `/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}`
+          .replace(`{${'subscriptionId'}}`, encodeURIComponent(String(subscriptionId)))
+          .replace(`{${'redelivery_id'}}`, encodeURIComponent(String(redeliveryId)));
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -259,6 +191,13 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
       const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
+
+      // authentication FinaticSession required
+      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
+
+      // authentication FinaticSessionBearer required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -279,28 +218,17 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
       };
     },
     /**
-     * Progress of one redelivery request.
-     * @summary Get Webhook Redelivery
-     * @param {string} subscriptionId
-     * @param {string} redeliveryId
+     * List webhook subscriptions for the current company account.
+     * @summary List Webhook Subscriptions
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    getWebhookRedelivery: async (
-      subscriptionId: string,
-      redeliveryId: string,
+    list: async (
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
-      // verify required parameter 'subscriptionId' is not null or undefined
-      assertParamExists('getWebhookRedelivery', 'subscriptionId', subscriptionId);
-      // verify required parameter 'redeliveryId' is not null or undefined
-      assertParamExists('getWebhookRedelivery', 'redeliveryId', redeliveryId);
-      const localVarPath =
-        `/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}`
-          .replace(`{${'subscriptionId'}}`, encodeURIComponent(String(subscriptionId)))
-          .replace(`{${'redelivery_id'}}`, encodeURIComponent(String(redeliveryId)));
+      const localVarPath = `/api/v1/webhooks/subscriptions`;
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -345,13 +273,13 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    listWebhookRedeliveries: async (
+    listRedeliveries: async (
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'subscriptionId' is not null or undefined
-      assertParamExists('listWebhookRedeliveries', 'subscriptionId', subscriptionId);
+      assertParamExists('listRedeliveries', 'subscriptionId', subscriptionId);
       const localVarPath = `/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries`.replace(
         `{${'subscriptionId'}}`,
         encodeURIComponent(String(subscriptionId))
@@ -393,17 +321,17 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
       };
     },
     /**
-     * List webhook subscriptions for the current company account.
-     * @summary List Webhook Subscriptions
+     * Return the documented outbound webhook payload JSON schema.
+     * @summary Get Webhook Payload Schema
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    listWebhookSubscriptions: async (
+    payloadSchema: async (
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
-      const localVarPath = `/api/v1/webhooks/subscriptions`;
+      const localVarPath = `/api/v1/webhooks/payload-schema`;
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -414,13 +342,6 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
       const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
-
-      // authentication FinaticSession required
-      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
-
-      // authentication FinaticSessionBearer required
-      // http bearer authentication required
-      await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -441,6 +362,71 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
       };
     },
     /**
+     * Re-send stored events to this endpoint, by event id or time range.
+     * @summary Create Webhook Redelivery
+     * @param {string} subscriptionId
+     * @param {FDXWebhookRedeliveryCreate} body
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    redeliver: async (
+      subscriptionId: string,
+      body: FDXWebhookRedeliveryCreate,
+      xFinaticEnvironment?: string | null,
+      options: RawAxiosRequestConfig = {}
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'subscriptionId' is not null or undefined
+      assertParamExists('redeliver', 'subscriptionId', subscriptionId);
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists('redeliver', 'body', body);
+      const localVarPath = `/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries`.replace(
+        `{${'subscriptionId'}}`,
+        encodeURIComponent(String(subscriptionId))
+      );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication FinaticSession required
+      await setApiKeyToObject(localVarHeaderParameter, 'x-session-id', configuration);
+
+      // authentication FinaticSessionBearer required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter['Content-Type'] = 'application/json';
+      localVarHeaderParameter['Accept'] = 'application/json';
+
+      if (xFinaticEnvironment != null) {
+        localVarHeaderParameter['X-Finatic-Environment'] = String(xFinaticEnvironment);
+      }
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+      localVarRequestOptions.data = serializeDataIfNeeded(
+        body,
+        localVarRequestOptions,
+        configuration
+      );
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
      * Resume delivery to an endpoint Finatic paused after repeated failures.
      * @summary Resume Webhook Subscription
      * @param {string} subscriptionId
@@ -448,13 +434,13 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    resumeWebhookSubscription: async (
+    resume: async (
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'subscriptionId' is not null or undefined
-      assertParamExists('resumeWebhookSubscription', 'subscriptionId', subscriptionId);
+      assertParamExists('resume', 'subscriptionId', subscriptionId);
       const localVarPath = `/api/v1/webhooks/subscriptions/{subscriptionId}/resume`.replace(
         `{${'subscriptionId'}}`,
         encodeURIComponent(String(subscriptionId))
@@ -503,13 +489,13 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    revokeWebhookSubscription: async (
+    revoke: async (
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'subscriptionId' is not null or undefined
-      assertParamExists('revokeWebhookSubscription', 'subscriptionId', subscriptionId);
+      assertParamExists('revoke', 'subscriptionId', subscriptionId);
       const localVarPath = `/api/v1/webhooks/subscriptions/{subscriptionId}/revoke`.replace(
         `{${'subscriptionId'}}`,
         encodeURIComponent(String(subscriptionId))
@@ -555,18 +541,18 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
      * @summary Rotate Webhook Subscription Secret
      * @param {string} subscriptionId
      * @param {string | null} [xFinaticEnvironment]
-     * @param {FDXWebhookSecretRotate | null} [fDXWebhookSecretRotate]
+     * @param {FDXWebhookSecretRotate | null} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    rotateWebhookSecret: async (
+    rotateSecret: async (
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
-      fDXWebhookSecretRotate?: FDXWebhookSecretRotate | null,
+      body?: FDXWebhookSecretRotate | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'subscriptionId' is not null or undefined
-      assertParamExists('rotateWebhookSecret', 'subscriptionId', subscriptionId);
+      assertParamExists('rotateSecret', 'subscriptionId', subscriptionId);
       const localVarPath = `/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret`.replace(
         `{${'subscriptionId'}}`,
         encodeURIComponent(String(subscriptionId))
@@ -603,7 +589,7 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        fDXWebhookSecretRotate,
+        body,
         localVarRequestOptions,
         configuration
       );
@@ -617,25 +603,21 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
      * Update a webhook subscription for the current company account.
      * @summary Update Webhook Subscription
      * @param {string} subscriptionId
-     * @param {FDXWebhookSubscriptionUpdate} fDXWebhookSubscriptionUpdate
+     * @param {FDXWebhookSubscriptionUpdate} body
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    updateWebhookSubscription: async (
+    update: async (
       subscriptionId: string,
-      fDXWebhookSubscriptionUpdate: FDXWebhookSubscriptionUpdate,
+      body: FDXWebhookSubscriptionUpdate,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'subscriptionId' is not null or undefined
-      assertParamExists('updateWebhookSubscription', 'subscriptionId', subscriptionId);
-      // verify required parameter 'fDXWebhookSubscriptionUpdate' is not null or undefined
-      assertParamExists(
-        'updateWebhookSubscription',
-        'fDXWebhookSubscriptionUpdate',
-        fDXWebhookSubscriptionUpdate
-      );
+      assertParamExists('update', 'subscriptionId', subscriptionId);
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists('update', 'body', body);
       const localVarPath = `/api/v1/webhooks/subscriptions/{subscriptionId}`.replace(
         `{${'subscriptionId'}}`,
         encodeURIComponent(String(subscriptionId))
@@ -672,7 +654,7 @@ export const WebhooksApiAxiosParamCreator = function (configuration?: Configurat
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        fDXWebhookSubscriptionUpdate,
+        body,
         localVarRequestOptions,
         configuration
       );
@@ -692,32 +674,25 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = WebhooksApiAxiosParamCreator(configuration);
   return {
     /**
-     * Re-send stored events to this endpoint, by event id or time range.
-     * @summary Create Webhook Redelivery
-     * @param {string} subscriptionId
-     * @param {FDXWebhookRedeliveryCreate} fDXWebhookRedeliveryCreate
+     * List supported outbound webhook event types.
+     * @summary Get Webhook Catalog
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async createWebhookRedelivery(
-      subscriptionId: string,
-      fDXWebhookRedeliveryCreate: FDXWebhookRedeliveryCreate,
+    async catalog(
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookRedeliveryEnvelope>
+      (axios?: AxiosInstance, basePath?: string) => Promise<Array<FDXWebhookEventDefinition>>
     > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.createWebhookRedelivery(
-        subscriptionId,
-        fDXWebhookRedeliveryCreate,
+      const localVarAxiosArgs = await localVarAxiosParamCreator.catalog(
         xFinaticEnvironment,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.createWebhookRedelivery']?.[localVarOperationServerIndex]
-          ?.url;
+        operationServerMap['WebhooksApi.catalog']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -729,85 +704,24 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
     /**
      * Create a webhook subscription for the current company account.
      * @summary Create Webhook Subscription
-     * @param {FDXWebhookSubscriptionCreate} fDXWebhookSubscriptionCreate
+     * @param {FDXWebhookSubscriptionCreate} body
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async createWebhookSubscription(
-      fDXWebhookSubscriptionCreate: FDXWebhookSubscriptionCreate,
+    async create(
+      body: FDXWebhookSubscriptionCreate,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookSubscriptionEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.createWebhookSubscription(
-        fDXWebhookSubscriptionCreate,
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXWebhookSubscription>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.create(
+        body,
         xFinaticEnvironment,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.createWebhookSubscription']?.[localVarOperationServerIndex]
-          ?.url;
-      return (axios, basePath) =>
-        createRequestFunction(
-          localVarAxiosArgs,
-          globalAxios,
-          BASE_PATH,
-          configuration
-        )(axios, localVarOperationServerBasePath || basePath);
-    },
-    /**
-     * List supported outbound webhook event types.
-     * @summary Get Webhook Catalog
-     * @param {string | null} [xFinaticEnvironment]
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    async getWebhookCatalog(
-      xFinaticEnvironment?: string | null,
-      options?: RawAxiosRequestConfig
-    ): Promise<
-      (
-        axios?: AxiosInstance,
-        basePath?: string
-      ) => AxiosPromise<FDXWebhookEventDefinitionListEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getWebhookCatalog(
-        xFinaticEnvironment,
-        options
-      );
-      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-      const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.getWebhookCatalog']?.[localVarOperationServerIndex]?.url;
-      return (axios, basePath) =>
-        createRequestFunction(
-          localVarAxiosArgs,
-          globalAxios,
-          BASE_PATH,
-          configuration
-        )(axios, localVarOperationServerBasePath || basePath);
-    },
-    /**
-     * Return the documented outbound webhook payload JSON schema.
-     * @summary Get Webhook Payload Schema
-     * @param {string | null} [xFinaticEnvironment]
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    async getWebhookPayloadSchema(
-      xFinaticEnvironment?: string | null,
-      options?: RawAxiosRequestConfig
-    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DictStrObjectEnvelope>> {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getWebhookPayloadSchema(
-        xFinaticEnvironment,
-        options
-      );
-      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-      const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.getWebhookPayloadSchema']?.[localVarOperationServerIndex]
-          ?.url;
+        operationServerMap['WebhooksApi.create']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -825,15 +739,13 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async getWebhookRedelivery(
+    async getRedelivery(
       subscriptionId: string,
       redeliveryId: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookRedeliveryEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.getWebhookRedelivery(
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXWebhookRedelivery>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.getRedelivery(
         subscriptionId,
         redeliveryId,
         xFinaticEnvironment,
@@ -841,7 +753,32 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.getWebhookRedelivery']?.[localVarOperationServerIndex]?.url;
+        operationServerMap['WebhooksApi.getRedelivery']?.[localVarOperationServerIndex]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * List webhook subscriptions for the current company account.
+     * @summary List Webhook Subscriptions
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async list(
+      xFinaticEnvironment?: string | null,
+      options?: RawAxiosRequestConfig
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => Promise<Array<FDXWebhookSubscription>>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.list(xFinaticEnvironment, options);
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap['WebhooksApi.list']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -858,22 +795,19 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async listWebhookRedeliveries(
+    async listRedeliveries(
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookRedeliveryListEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.listWebhookRedeliveries(
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<Array<FDXWebhookRedelivery>>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.listRedeliveries(
         subscriptionId,
         xFinaticEnvironment,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.listWebhookRedeliveries']?.[localVarOperationServerIndex]
-          ?.url;
+        operationServerMap['WebhooksApi.listRedeliveries']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -883,26 +817,55 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
         )(axios, localVarOperationServerBasePath || basePath);
     },
     /**
-     * List webhook subscriptions for the current company account.
-     * @summary List Webhook Subscriptions
+     * Return the documented outbound webhook payload JSON schema.
+     * @summary Get Webhook Payload Schema
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async listWebhookSubscriptions(
+    async payloadSchema(
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookSubscriptionListEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.listWebhookSubscriptions(
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<{ [key: string]: any }>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.payloadSchema(
         xFinaticEnvironment,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.listWebhookSubscriptions']?.[localVarOperationServerIndex]
-          ?.url;
+        operationServerMap['WebhooksApi.payloadSchema']?.[localVarOperationServerIndex]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * Re-send stored events to this endpoint, by event id or time range.
+     * @summary Create Webhook Redelivery
+     * @param {string} subscriptionId
+     * @param {FDXWebhookRedeliveryCreate} body
+     * @param {string | null} [xFinaticEnvironment]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async redeliver(
+      subscriptionId: string,
+      body: FDXWebhookRedeliveryCreate,
+      xFinaticEnvironment?: string | null,
+      options?: RawAxiosRequestConfig
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXWebhookRedelivery>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.redeliver(
+        subscriptionId,
+        body,
+        xFinaticEnvironment,
+        options
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap['WebhooksApi.redeliver']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -919,22 +882,19 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async resumeWebhookSubscription(
+    async resume(
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookSubscriptionEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.resumeWebhookSubscription(
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXWebhookSubscription>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.resume(
         subscriptionId,
         xFinaticEnvironment,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.resumeWebhookSubscription']?.[localVarOperationServerIndex]
-          ?.url;
+        operationServerMap['WebhooksApi.resume']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -951,22 +911,19 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async revokeWebhookSubscription(
+    async revoke(
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookSubscriptionEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.revokeWebhookSubscription(
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXWebhookSubscription>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.revoke(
         subscriptionId,
         xFinaticEnvironment,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.revokeWebhookSubscription']?.[localVarOperationServerIndex]
-          ?.url;
+        operationServerMap['WebhooksApi.revoke']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -980,27 +937,25 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
      * @summary Rotate Webhook Subscription Secret
      * @param {string} subscriptionId
      * @param {string | null} [xFinaticEnvironment]
-     * @param {FDXWebhookSecretRotate | null} [fDXWebhookSecretRotate]
+     * @param {FDXWebhookSecretRotate | null} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async rotateWebhookSecret(
+    async rotateSecret(
       subscriptionId: string,
       xFinaticEnvironment?: string | null,
-      fDXWebhookSecretRotate?: FDXWebhookSecretRotate | null,
+      body?: FDXWebhookSecretRotate | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookSubscriptionEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.rotateWebhookSecret(
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXWebhookSubscription>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.rotateSecret(
         subscriptionId,
         xFinaticEnvironment,
-        fDXWebhookSecretRotate,
+        body,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.rotateWebhookSecret']?.[localVarOperationServerIndex]?.url;
+        operationServerMap['WebhooksApi.rotateSecret']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -1013,29 +968,26 @@ export const WebhooksApiFp = function (configuration?: Configuration) {
      * Update a webhook subscription for the current company account.
      * @summary Update Webhook Subscription
      * @param {string} subscriptionId
-     * @param {FDXWebhookSubscriptionUpdate} fDXWebhookSubscriptionUpdate
+     * @param {FDXWebhookSubscriptionUpdate} body
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    async updateWebhookSubscription(
+    async update(
       subscriptionId: string,
-      fDXWebhookSubscriptionUpdate: FDXWebhookSubscriptionUpdate,
+      body: FDXWebhookSubscriptionUpdate,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
-    ): Promise<
-      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<FDXWebhookSubscriptionEnvelope>
-    > {
-      const localVarAxiosArgs = await localVarAxiosParamCreator.updateWebhookSubscription(
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXWebhookSubscription>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.update(
         subscriptionId,
-        fDXWebhookSubscriptionUpdate,
+        body,
         xFinaticEnvironment,
         options
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
-        operationServerMap['WebhooksApi.updateWebhookSubscription']?.[localVarOperationServerIndex]
-          ?.url;
+        operationServerMap['WebhooksApi.update']?.[localVarOperationServerIndex]?.url;
       return (axios, basePath) =>
         createRequestFunction(
           localVarAxiosArgs,
@@ -1058,308 +1010,277 @@ export const WebhooksApiFactory = function (
   const localVarFp = WebhooksApiFp(configuration);
   return {
     /**
-     * Re-send stored events to this endpoint, by event id or time range.
-     * @summary Create Webhook Redelivery
-     * @param {WebhooksApiCreateWebhookRedeliveryRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    createWebhookRedelivery(
-      requestParameters: WebhooksApiCreateWebhookRedeliveryRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookRedeliveryEnvelope> {
+         * List supported outbound webhook event types.
+         * @summary Get Webhook Catalog
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    catalog(options?: WebhooksApiCatalogOptions): Promise<Array<FDXWebhookEventDefinition>> {
       return localVarFp
-        .createWebhookRedelivery(
-          requestParameters.subscriptionId,
-          requestParameters.fDXWebhookRedeliveryCreate,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .catalog(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Create a webhook subscription for the current company account.
-     * @summary Create Webhook Subscription
-     * @param {WebhooksApiCreateWebhookSubscriptionRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    createWebhookSubscription(
-      requestParameters: WebhooksApiCreateWebhookSubscriptionRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookSubscriptionEnvelope> {
+         * Create a webhook subscription for the current company account.
+         * @summary Create Webhook Subscription
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    create(
+      body: FDXWebhookSubscriptionCreate,
+      options?: WebhooksApiCreateOptions
+    ): Promise<FDXWebhookSubscription> {
       return localVarFp
-        .createWebhookSubscription(
-          requestParameters.fDXWebhookSubscriptionCreate,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .create(body, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * List supported outbound webhook event types.
-     * @summary Get Webhook Catalog
-     * @param {WebhooksApiGetWebhookCatalogRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    getWebhookCatalog(
-      requestParameters: WebhooksApiGetWebhookCatalogRequest = {},
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookEventDefinitionListEnvelope> {
+         * Progress of one redelivery request.
+         * @summary Get Webhook Redelivery
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    getRedelivery(
+      subscriptionId: string,
+      redeliveryId: string,
+      options?: WebhooksApiGetRedeliveryOptions
+    ): Promise<FDXWebhookRedelivery> {
       return localVarFp
-        .getWebhookCatalog(requestParameters.xFinaticEnvironment, options)
+        .getRedelivery(subscriptionId, redeliveryId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Return the documented outbound webhook payload JSON schema.
-     * @summary Get Webhook Payload Schema
-     * @param {WebhooksApiGetWebhookPayloadSchemaRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    getWebhookPayloadSchema(
-      requestParameters: WebhooksApiGetWebhookPayloadSchemaRequest = {},
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<DictStrObjectEnvelope> {
+         * List webhook subscriptions for the current company account.
+         * @summary List Webhook Subscriptions
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(options?: WebhooksApiListOptions): Promise<Array<FDXWebhookSubscription>> {
       return localVarFp
-        .getWebhookPayloadSchema(requestParameters.xFinaticEnvironment, options)
+        .list(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Progress of one redelivery request.
-     * @summary Get Webhook Redelivery
-     * @param {WebhooksApiGetWebhookRedeliveryRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    getWebhookRedelivery(
-      requestParameters: WebhooksApiGetWebhookRedeliveryRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookRedeliveryEnvelope> {
+         * Recent redelivery requests for this endpoint with their progress.
+         * @summary List Webhook Redeliveries
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    listRedeliveries(
+      subscriptionId: string,
+      options?: WebhooksApiListRedeliveriesOptions
+    ): Promise<Array<FDXWebhookRedelivery>> {
       return localVarFp
-        .getWebhookRedelivery(
-          requestParameters.subscriptionId,
-          requestParameters.redeliveryId,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .listRedeliveries(subscriptionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Recent redelivery requests for this endpoint with their progress.
-     * @summary List Webhook Redeliveries
-     * @param {WebhooksApiListWebhookRedeliveriesRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    listWebhookRedeliveries(
-      requestParameters: WebhooksApiListWebhookRedeliveriesRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookRedeliveryListEnvelope> {
+         * Return the documented outbound webhook payload JSON schema.
+         * @summary Get Webhook Payload Schema
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    payloadSchema(options?: WebhooksApiPayloadSchemaOptions): Promise<{ [key: string]: any }> {
       return localVarFp
-        .listWebhookRedeliveries(
-          requestParameters.subscriptionId,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .payloadSchema(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * List webhook subscriptions for the current company account.
-     * @summary List Webhook Subscriptions
-     * @param {WebhooksApiListWebhookSubscriptionsRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    listWebhookSubscriptions(
-      requestParameters: WebhooksApiListWebhookSubscriptionsRequest = {},
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookSubscriptionListEnvelope> {
+         * Re-send stored events to this endpoint, by event id or time range.
+         * @summary Create Webhook Redelivery
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    redeliver(
+      subscriptionId: string,
+      body: FDXWebhookRedeliveryCreate,
+      options?: WebhooksApiRedeliverOptions
+    ): Promise<FDXWebhookRedelivery> {
       return localVarFp
-        .listWebhookSubscriptions(requestParameters.xFinaticEnvironment, options)
+        .redeliver(subscriptionId, body, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Resume delivery to an endpoint Finatic paused after repeated failures.
-     * @summary Resume Webhook Subscription
-     * @param {WebhooksApiResumeWebhookSubscriptionRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    resumeWebhookSubscription(
-      requestParameters: WebhooksApiResumeWebhookSubscriptionRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookSubscriptionEnvelope> {
+         * Resume delivery to an endpoint Finatic paused after repeated failures.
+         * @summary Resume Webhook Subscription
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    resume(
+      subscriptionId: string,
+      options?: WebhooksApiResumeOptions
+    ): Promise<FDXWebhookSubscription> {
       return localVarFp
-        .resumeWebhookSubscription(
-          requestParameters.subscriptionId,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .resume(subscriptionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Revoke a webhook subscription for the current company account.
-     * @summary Revoke Webhook Subscription
-     * @param {WebhooksApiRevokeWebhookSubscriptionRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    revokeWebhookSubscription(
-      requestParameters: WebhooksApiRevokeWebhookSubscriptionRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookSubscriptionEnvelope> {
+         * Revoke a webhook subscription for the current company account.
+         * @summary Revoke Webhook Subscription
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    revoke(
+      subscriptionId: string,
+      options?: WebhooksApiRevokeOptions
+    ): Promise<FDXWebhookSubscription> {
       return localVarFp
-        .revokeWebhookSubscription(
-          requestParameters.subscriptionId,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .revoke(subscriptionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for `overlapHours` (default 24): each delivery then also carries `Finatic-Signature-Previous`.
-     * @summary Rotate Webhook Subscription Secret
-     * @param {WebhooksApiRotateWebhookSecretRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    rotateWebhookSecret(
-      requestParameters: WebhooksApiRotateWebhookSecretRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookSubscriptionEnvelope> {
+         * Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for `overlapHours` (default 24): each delivery then also carries `Finatic-Signature-Previous`.
+         * @summary Rotate Webhook Subscription Secret
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    rotateSecret(
+      subscriptionId: string,
+      options?: WebhooksApiRotateSecretOptions
+    ): Promise<FDXWebhookSubscription> {
       return localVarFp
-        .rotateWebhookSecret(
-          requestParameters.subscriptionId,
-          requestParameters.xFinaticEnvironment,
-          requestParameters.fDXWebhookSecretRotate,
-          options
-        )
+        .rotateSecret(subscriptionId, options?.xFinaticEnvironment, options?.body, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Update a webhook subscription for the current company account.
-     * @summary Update Webhook Subscription
-     * @param {WebhooksApiUpdateWebhookSubscriptionRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    updateWebhookSubscription(
-      requestParameters: WebhooksApiUpdateWebhookSubscriptionRequest,
-      options?: RawAxiosRequestConfig
-    ): AxiosPromise<FDXWebhookSubscriptionEnvelope> {
+         * Update a webhook subscription for the current company account.
+         * @summary Update Webhook Subscription
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    update(
+      subscriptionId: string,
+      body: FDXWebhookSubscriptionUpdate,
+      options?: WebhooksApiUpdateOptions
+    ): Promise<FDXWebhookSubscription> {
       return localVarFp
-        .updateWebhookSubscription(
-          requestParameters.subscriptionId,
-          requestParameters.fDXWebhookSubscriptionUpdate,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .update(subscriptionId, body, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for createWebhookRedelivery operation in WebhooksApi.
+ * Options of catalog in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiCreateWebhookRedeliveryRequest {
-  readonly subscriptionId: string;
-
-  readonly fDXWebhookRedeliveryCreate: FDXWebhookRedeliveryCreate;
-
+export interface WebhooksApiCatalogOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for createWebhookSubscription operation in WebhooksApi.
+ * Options of create in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiCreateWebhookSubscriptionRequest {
-  readonly fDXWebhookSubscriptionCreate: FDXWebhookSubscriptionCreate;
-
+export interface WebhooksApiCreateOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for getWebhookCatalog operation in WebhooksApi.
+ * Options of getRedelivery in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiGetWebhookCatalogRequest {
+export interface WebhooksApiGetRedeliveryOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for getWebhookPayloadSchema operation in WebhooksApi.
+ * Options of list in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiGetWebhookPayloadSchemaRequest {
+export interface WebhooksApiListOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for getWebhookRedelivery operation in WebhooksApi.
+ * Options of listRedeliveries in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiGetWebhookRedeliveryRequest {
-  readonly subscriptionId: string;
-
-  readonly redeliveryId: string;
-
+export interface WebhooksApiListRedeliveriesOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for listWebhookRedeliveries operation in WebhooksApi.
+ * Options of payloadSchema in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiListWebhookRedeliveriesRequest {
-  readonly subscriptionId: string;
-
+export interface WebhooksApiPayloadSchemaOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for listWebhookSubscriptions operation in WebhooksApi.
+ * Options of redeliver in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiListWebhookSubscriptionsRequest {
+export interface WebhooksApiRedeliverOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for resumeWebhookSubscription operation in WebhooksApi.
+ * Options of resume in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiResumeWebhookSubscriptionRequest {
-  readonly subscriptionId: string;
-
+export interface WebhooksApiResumeOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for revokeWebhookSubscription operation in WebhooksApi.
+ * Options of revoke in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiRevokeWebhookSubscriptionRequest {
-  readonly subscriptionId: string;
-
+export interface WebhooksApiRevokeOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for rotateWebhookSecret operation in WebhooksApi.
+ * Options of rotateSecret in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiRotateWebhookSecretRequest {
-  readonly subscriptionId: string;
-
+export interface WebhooksApiRotateSecretOptions {
   readonly xFinaticEnvironment?: string | null;
 
-  readonly fDXWebhookSecretRotate?: FDXWebhookSecretRotate | null;
+  readonly body?: FDXWebhookSecretRotate | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for updateWebhookSubscription operation in WebhooksApi.
+ * Options of update in WebhooksApi: everything that is not a required positional argument.
  */
-export interface WebhooksApiUpdateWebhookSubscriptionRequest {
-  readonly subscriptionId: string;
-
-  readonly fDXWebhookSubscriptionUpdate: FDXWebhookSubscriptionUpdate;
-
+export interface WebhooksApiUpdateOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -1367,214 +1288,168 @@ export interface WebhooksApiUpdateWebhookSubscriptionRequest {
  */
 export class WebhooksApi extends BaseAPI {
   /**
-   * Re-send stored events to this endpoint, by event id or time range.
-   * @summary Create Webhook Redelivery
-   * @param {WebhooksApiCreateWebhookRedeliveryRequest} requestParameters Request parameters.
+   * List supported outbound webhook event types.
+   * @summary Get Webhook Catalog
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public createWebhookRedelivery(
-    requestParameters: WebhooksApiCreateWebhookRedeliveryRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public catalog(options?: WebhooksApiCatalogOptions) {
     return WebhooksApiFp(this.configuration)
-      .createWebhookRedelivery(
-        requestParameters.subscriptionId,
-        requestParameters.fDXWebhookRedeliveryCreate,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .catalog(options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Create a webhook subscription for the current company account.
    * @summary Create Webhook Subscription
-   * @param {WebhooksApiCreateWebhookSubscriptionRequest} requestParameters Request parameters.
+   * @param body
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public createWebhookSubscription(
-    requestParameters: WebhooksApiCreateWebhookSubscriptionRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public create(body: FDXWebhookSubscriptionCreate, options?: WebhooksApiCreateOptions) {
     return WebhooksApiFp(this.configuration)
-      .createWebhookSubscription(
-        requestParameters.fDXWebhookSubscriptionCreate,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
-      .then((request) => request(this.axios, this.basePath));
-  }
-
-  /**
-   * List supported outbound webhook event types.
-   * @summary Get Webhook Catalog
-   * @param {WebhooksApiGetWebhookCatalogRequest} requestParameters Request parameters.
-   * @param {*} [options] Override http request option.
-   * @throws {RequiredError}
-   */
-  public getWebhookCatalog(
-    requestParameters: WebhooksApiGetWebhookCatalogRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
-    return WebhooksApiFp(this.configuration)
-      .getWebhookCatalog(requestParameters.xFinaticEnvironment, options)
-      .then((request) => request(this.axios, this.basePath));
-  }
-
-  /**
-   * Return the documented outbound webhook payload JSON schema.
-   * @summary Get Webhook Payload Schema
-   * @param {WebhooksApiGetWebhookPayloadSchemaRequest} requestParameters Request parameters.
-   * @param {*} [options] Override http request option.
-   * @throws {RequiredError}
-   */
-  public getWebhookPayloadSchema(
-    requestParameters: WebhooksApiGetWebhookPayloadSchemaRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
-    return WebhooksApiFp(this.configuration)
-      .getWebhookPayloadSchema(requestParameters.xFinaticEnvironment, options)
+      .create(body, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Progress of one redelivery request.
    * @summary Get Webhook Redelivery
-   * @param {WebhooksApiGetWebhookRedeliveryRequest} requestParameters Request parameters.
+   * @param subscriptionId
+   * @param redeliveryId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public getWebhookRedelivery(
-    requestParameters: WebhooksApiGetWebhookRedeliveryRequest,
-    options?: RawAxiosRequestConfig
+  public getRedelivery(
+    subscriptionId: string,
+    redeliveryId: string,
+    options?: WebhooksApiGetRedeliveryOptions
   ) {
     return WebhooksApiFp(this.configuration)
-      .getWebhookRedelivery(
-        requestParameters.subscriptionId,
-        requestParameters.redeliveryId,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
-      .then((request) => request(this.axios, this.basePath));
-  }
-
-  /**
-   * Recent redelivery requests for this endpoint with their progress.
-   * @summary List Webhook Redeliveries
-   * @param {WebhooksApiListWebhookRedeliveriesRequest} requestParameters Request parameters.
-   * @param {*} [options] Override http request option.
-   * @throws {RequiredError}
-   */
-  public listWebhookRedeliveries(
-    requestParameters: WebhooksApiListWebhookRedeliveriesRequest,
-    options?: RawAxiosRequestConfig
-  ) {
-    return WebhooksApiFp(this.configuration)
-      .listWebhookRedeliveries(
-        requestParameters.subscriptionId,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .getRedelivery(subscriptionId, redeliveryId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * List webhook subscriptions for the current company account.
    * @summary List Webhook Subscriptions
-   * @param {WebhooksApiListWebhookSubscriptionsRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public listWebhookSubscriptions(
-    requestParameters: WebhooksApiListWebhookSubscriptionsRequest = {},
-    options?: RawAxiosRequestConfig
+  public list(options?: WebhooksApiListOptions) {
+    return WebhooksApiFp(this.configuration)
+      .list(options?.xFinaticEnvironment, options?.request)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * Recent redelivery requests for this endpoint with their progress.
+   * @summary List Webhook Redeliveries
+   * @param subscriptionId
+   * @param options Optional parameters and request overrides.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public listRedeliveries(subscriptionId: string, options?: WebhooksApiListRedeliveriesOptions) {
+    return WebhooksApiFp(this.configuration)
+      .listRedeliveries(subscriptionId, options?.xFinaticEnvironment, options?.request)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * Return the documented outbound webhook payload JSON schema.
+   * @summary Get Webhook Payload Schema
+   * @param options Optional parameters and request overrides.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public payloadSchema(options?: WebhooksApiPayloadSchemaOptions) {
+    return WebhooksApiFp(this.configuration)
+      .payloadSchema(options?.xFinaticEnvironment, options?.request)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * Re-send stored events to this endpoint, by event id or time range.
+   * @summary Create Webhook Redelivery
+   * @param subscriptionId
+   * @param body
+   * @param options Optional parameters and request overrides.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public redeliver(
+    subscriptionId: string,
+    body: FDXWebhookRedeliveryCreate,
+    options?: WebhooksApiRedeliverOptions
   ) {
     return WebhooksApiFp(this.configuration)
-      .listWebhookSubscriptions(requestParameters.xFinaticEnvironment, options)
+      .redeliver(subscriptionId, body, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Resume delivery to an endpoint Finatic paused after repeated failures.
    * @summary Resume Webhook Subscription
-   * @param {WebhooksApiResumeWebhookSubscriptionRequest} requestParameters Request parameters.
+   * @param subscriptionId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public resumeWebhookSubscription(
-    requestParameters: WebhooksApiResumeWebhookSubscriptionRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public resume(subscriptionId: string, options?: WebhooksApiResumeOptions) {
     return WebhooksApiFp(this.configuration)
-      .resumeWebhookSubscription(
-        requestParameters.subscriptionId,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .resume(subscriptionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Revoke a webhook subscription for the current company account.
    * @summary Revoke Webhook Subscription
-   * @param {WebhooksApiRevokeWebhookSubscriptionRequest} requestParameters Request parameters.
+   * @param subscriptionId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public revokeWebhookSubscription(
-    requestParameters: WebhooksApiRevokeWebhookSubscriptionRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public revoke(subscriptionId: string, options?: WebhooksApiRevokeOptions) {
     return WebhooksApiFp(this.configuration)
-      .revokeWebhookSubscription(
-        requestParameters.subscriptionId,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .revoke(subscriptionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for `overlapHours` (default 24): each delivery then also carries `Finatic-Signature-Previous`.
    * @summary Rotate Webhook Subscription Secret
-   * @param {WebhooksApiRotateWebhookSecretRequest} requestParameters Request parameters.
+   * @param subscriptionId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public rotateWebhookSecret(
-    requestParameters: WebhooksApiRotateWebhookSecretRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public rotateSecret(subscriptionId: string, options?: WebhooksApiRotateSecretOptions) {
     return WebhooksApiFp(this.configuration)
-      .rotateWebhookSecret(
-        requestParameters.subscriptionId,
-        requestParameters.xFinaticEnvironment,
-        requestParameters.fDXWebhookSecretRotate,
-        options
-      )
+      .rotateSecret(subscriptionId, options?.xFinaticEnvironment, options?.body, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Update a webhook subscription for the current company account.
    * @summary Update Webhook Subscription
-   * @param {WebhooksApiUpdateWebhookSubscriptionRequest} requestParameters Request parameters.
+   * @param subscriptionId
+   * @param body
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public updateWebhookSubscription(
-    requestParameters: WebhooksApiUpdateWebhookSubscriptionRequest,
-    options?: RawAxiosRequestConfig
+  public update(
+    subscriptionId: string,
+    body: FDXWebhookSubscriptionUpdate,
+    options?: WebhooksApiUpdateOptions
   ) {
     return WebhooksApiFp(this.configuration)
-      .updateWebhookSubscription(
-        requestParameters.subscriptionId,
-        requestParameters.fDXWebhookSubscriptionUpdate,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .update(subscriptionId, body, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

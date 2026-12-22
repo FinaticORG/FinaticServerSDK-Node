@@ -21,8 +21,8 @@ if (typeof FinaticServer !== 'function') {
 }
 
 const esmClient = new FinaticServer('fntc_test_key');
-if (typeof esmClient.sessionsApi.getSessionSyncStatus !== 'function') {
-  throw new Error('Expected getSessionSyncStatus in the ESM package');
+if (typeof esmClient.sessions.syncStatus !== 'function') {
+  throw new Error('Expected sessions.syncStatus in the ESM package');
 }
 
 if (

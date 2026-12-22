@@ -23,5 +23,6 @@ describe('examples/', () => {
     const readme = readFileSync(resolve(__dirname, '../../README.md'), 'utf8');
     expect(readme).toContain('examples/quickstart.ts');
     expect(readme).toContain('examples/webhook-handler.ts');
+    expect(readme).toContain('examples/orders.ts');
   });
 });

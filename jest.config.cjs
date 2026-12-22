@@ -6,6 +6,7 @@ module.exports = {
   testPathIgnorePatterns:
     process.env.FINATIC_INTEGRATION === "1" ? [] : ["<rootDir>/tests/integration/"],
   testTimeout: process.env.FINATIC_INTEGRATION === "1" ? 120000 : 10000,
+  moduleNameMapper: { "^@finatic/server-node$": "<rootDir>/src/index.ts" },
   moduleFileExtensions: ["ts", "js", "json"],
   transform: {
     "^.+\\.ts$": [

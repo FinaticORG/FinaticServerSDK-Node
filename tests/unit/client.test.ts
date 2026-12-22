@@ -11,7 +11,7 @@ describe('request headers', () => {
       { data: ok([]) },
     ]);
     await finatic.startSession();
-    await finatic.accountsApi.listAccounts();
+    await finatic.accounts.list();
     expect(requests[0]?.headers['x-session-id']).toBeUndefined();
     expect(requests[2]?.headers).toMatchObject({
       'x-api-key': 'fntc_key',
@@ -22,14 +22,14 @@ describe('request headers', () => {
 
   it('lets a per-call environment override the client default', async () => {
     const { finatic, requests } = clientFor({ data: ok([]) });
-    await finatic.accountsApi.listAccounts({ xFinaticEnvironment: 'live' });
+    await finatic.accounts.list({ xFinaticEnvironment: 'live' });
     expect(requests[0]?.headers['x-finatic-environment']).toBe('live');
   });
 
   it('reuses a session started elsewhere', async () => {
     const { finatic, requests } = clientFor({ data: ok([]) });
     finatic.setSessionContext('stored/session', 'co');
-    await finatic.sessionsApi.getSessionSyncStatus({ sessionId: 'stored/session' });
+    await finatic.sessions.syncStatus('stored/session');
     expect(finatic.getSessionId()).toBe('stored/session');
     expect(requests[0]?.path).toBe('/api/v1/sessions/stored%2Fsession/sync-status');
     expect(requests[0]?.headers['x-session-id']).toBe('stored/session');
@@ -241,21 +241,28 @@ describe('account risk status', () => {
       data: ok({ accountId: 'acct_1', status: 'blocked', tradingAllowed: false }),
     });
     const response = await finatic.getAccountRiskStatus({ accountId: 'acct_1' });
-    expect(response.data.success?.data).toMatchObject({ status: 'blocked' });
-    expect(requests[0]).toMatchObject({ method: 'GET', path: '/api/v1/accounts/acct_1/risk-status' });
+    expect(response).toMatchObject({ status: 'blocked' });
+    expect(requests[0]).toMatchObject({
+      method: 'GET',
+      path: '/api/v1/accounts/acct_1/risk-status',
+    });
   });
 
   it('throws a typed error when the integration does not support it', async () => {
     const { finatic } = clientFor({
       status: 422,
-      data: fail('FEATURE_NOT_SUPPORTED', 'Account risk status is not supported for this integration.', {
-        details: {
-          feature: 'account_risk_status',
-          account_id: 'acct_1',
-          support_level: 'not_supported',
-          notes: 'Not provided by this integration.',
-        },
-      }),
+      data: fail(
+        'FEATURE_NOT_SUPPORTED',
+        'Account risk status is not supported for this integration.',
+        {
+          details: {
+            feature: 'account_risk_status',
+            account_id: 'acct_1',
+            support_level: 'not_supported',
+            notes: 'Not provided by this integration.',
+          },
+        }
+      ),
     });
     const failure = finatic.getAccountRiskStatus({ accountId: 'acct_1' });
     await expect(failure).rejects.toBeInstanceOf(FeatureNotSupportedError);
@@ -281,11 +288,11 @@ describe('account risk status', () => {
 describe('generated operations through the shared transport', () => {
   it('reaches analytics and holdings (previously missing in Node)', async () => {
     const { finatic, requests } = clientFor([{}, {}, {}, {}, {}]);
-    await finatic.accountsApi.getAccountBehaviorAnalytics({ accountId: 'a' });
-    await finatic.accountsApi.getAccountRiskAdjustedAnalytics({ accountId: 'a' });
-    await finatic.accountsApi.getAccountConcentrationAnalytics({ accountId: 'a' });
-    await finatic.accountsApi.listAccountHoldings({ accountId: 'a' });
-    await finatic.accountsApi.listAccountHoldingsChanges({ accountId: 'a', from: '2026-01-01' });
+    await finatic.analytics.behavior('a');
+    await finatic.analytics.riskAdjusted('a');
+    await finatic.analytics.concentration('a');
+    await finatic.holdings.list('a');
+    await finatic.holdings.changes('a', '2026-01-01');
     expect(requests.map((r) => r.path)).toEqual([
       '/api/v1/accounts/a/analytics/behavior',
       '/api/v1/accounts/a/analytics/risk-adjusted',
@@ -297,11 +304,11 @@ describe('generated operations through the shared transport', () => {
 
   it('covers grants, webhooks and offboarding routes', async () => {
     const { finatic, requests } = clientFor(Array.from({ length: 5 }, () => ({})));
-    await finatic.accountGrantsApi.listAccountGrants();
-    await finatic.accountGrantsApi.revokeAccountGrant({ grantId: 'g1' });
-    await finatic.webhooksApi.listWebhookSubscriptions();
-    await finatic.webhooksApi.revokeWebhookSubscription({ subscriptionId: 's1' });
-    await finatic.webhooksApi.getWebhookCatalog();
+    await finatic.accountGrants.list();
+    await finatic.accountGrants.revoke('g1');
+    await finatic.webhooks.list();
+    await finatic.webhooks.revoke('s1');
+    await finatic.webhooks.catalog();
     expect(requests.map((r) => `${r.method} ${r.path}`)).toEqual([
       'GET /api/v1/account-grants',
       'POST /api/v1/account-grants/g1/revoke',

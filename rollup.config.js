@@ -1,6 +1,7 @@
 import typescript from '@rollup/plugin-typescript';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
+import dts from 'rollup-plugin-dts';
 
 const external = [
   'axios',
@@ -59,4 +60,13 @@ export default [
       }),
     ],
   },
+  // Type bundles. One self-contained file per module format, so the declarations have no relative
+  // imports: a TypeScript consumer on `moduleResolution: NodeNext` resolves every type (the tsc
+  // declaration tree uses extensionless imports, which NodeNext reads as `any`).
+  ...['dist/index.d.mts', 'dist/index.d.cts'].map((file) => ({
+    input: 'src/index.ts',
+    output: { file, format: 'es' },
+    external,
+    plugins: [dts({ tsconfig: './tsconfig.build.json' })],
+  })),
 ];

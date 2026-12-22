@@ -27,20 +27,8 @@ export {
   normalizeErrors,
 } from './helpers/errors';
 export type { FinaticV1Error, FinaticV1ErrorCategory, FinaticV1ErrorCode } from './helpers/errors';
-export {
-  envelopeError,
-  envelopeTraceId,
-  envelopeWarnings,
-  readEnvelope,
-  successData,
-  successMeta,
-} from './helpers/envelope';
-export type {
-  ApiEnvelope,
-  EnvelopeData,
-  EnvelopeInput,
-  FinaticV1PageMeta,
-} from './helpers/envelope';
+export { pageMeta, resultWarnings } from './helpers/envelope';
+export type { FinaticV1PageMeta } from './helpers/envelope';
 export { paginate } from './helpers/pagination';
 export type { PageCursor, PaginateOptions } from './helpers/pagination';
 export { newIdempotencyKey } from './helpers/idempotency';

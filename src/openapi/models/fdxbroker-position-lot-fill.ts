@@ -14,28 +14,19 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { Commissionshare } from './commissionshare';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { FDXInstrumentDescriptor } from './fdxinstrument-descriptor';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Fillprice } from './fillprice';
-// May contain unused imports in some cases
-// @ts-ignore
-import type { Fillquantity } from './fillquantity';
 
 /**
  * FDX-style position lot fill schema.  Represents individual fills associated with position lots for tax lot tracking.
  */
 export interface FDXBrokerPositionLotFill {
-  commissionShare?: Commissionshare | null;
+  commissionShare?: string | null;
   /**
    * Execution timestamp
    */
   executedAt: string;
-  fillPrice: Fillprice;
-  fillQuantity: Fillquantity;
+  fillPrice: string;
+  fillQuantity: string;
   instrument?: FDXInstrumentDescriptor | null;
   /**
    * Lot fill identifier

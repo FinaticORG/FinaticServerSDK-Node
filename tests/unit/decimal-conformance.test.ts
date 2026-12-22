@@ -68,9 +68,7 @@ describe('decimal vectors: REST response', () => {
   it.each(CASES)('$name', async (c) => {
     // the raw response text, exactly as the API would send it
     const { finatic } = clientFor({ data: `{"success":{"data":${c.json}}}` as unknown as object });
-    const response = await finatic.accountsApi.listAccounts();
-    const envelope = response.data as unknown as { success: { data: unknown } };
-    check(c, envelope.success.data);
+    check(c, await finatic.accounts.list());
   });
 });
 
@@ -140,7 +138,14 @@ describe('decimal vectors: serialize', () => {
     await finatic.createAccountOrder({
       accountId: 'a1',
       idempotencyKey: 'k1',
-      body: { order: { symbol: 'X', quantity: Number(c.double), price: Number(c.double), orderQty: Number(c.double) } },
+      body: {
+        order: {
+          symbol: 'X',
+          quantity: Number(c.double),
+          price: Number(c.double),
+          orderQty: Number(c.double),
+        },
+      },
     });
     const raw = String(requests[0]!.rawBody);
     expect(raw).toContain(`"price":${c.expect_wire_number},`);

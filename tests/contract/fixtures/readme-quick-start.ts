@@ -1,4 +1,4 @@
-import { FinaticServer, successData } from '@finatic/server-node';
+import { FinaticServer } from '@finatic/server-node';
 
 const finatic = new FinaticServer(process.env['FINATIC_API_KEY']!, {
   apiEnvironment: 'sandbox',
@@ -25,9 +25,9 @@ if (!authenticatedSession.authenticated) {
   throw new Error(message);
 }
 
-const accounts = successData(await finatic.accountsApi.listAccounts()) ?? [];
+const accounts = (await finatic.accounts.list()) ?? [];
 const accountId = accounts[0]?.['accountId'] as string | undefined;
 if (!accountId) {
   throw new Error('No granted accounts yet');
 }
-const orders = successData(await finatic.accountsApi.listOrders({ accountId }));
+const orders = await finatic.orders.list(accountId);

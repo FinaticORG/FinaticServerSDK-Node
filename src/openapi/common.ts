@@ -15,12 +15,14 @@
 import { stringifyJsonLossless } from '../core/decimal';
 import type { Configuration } from './configuration';
 import type { RequestArgs } from './base';
-import type { AxiosInstance, AxiosResponse } from 'axios';
+import type { AxiosInstance } from 'axios';
 import { RequiredError } from './base';
 
 export const DUMMY_BASE_URL = 'https://example.com';
 
-export type RequestFunction = <T = unknown, R extends AxiosResponse<T> = AxiosResponse<T>>(
+// The SDK transport resolves each call to the envelope's `success.data` (helpers/transport.ts), so a
+// request function resolves to `T`, not to an axios response.
+export type RequestFunction = <T = unknown, R = T>(
   axios?: AxiosInstance,
   basePath?: string
 ) => Promise<R>;
@@ -143,10 +145,7 @@ export const createRequestFunction = function (
   BASE_PATH: string,
   configuration?: Configuration
 ): RequestFunction {
-  return <T = unknown, R extends AxiosResponse<T> = AxiosResponse<T>>(
-    axios: AxiosInstance = globalAxios,
-    basePath: string = BASE_PATH
-  ) => {
+  return <T = unknown, R = T>(axios: AxiosInstance = globalAxios, basePath: string = BASE_PATH) => {
     const axiosRequestArgs = {
       ...axiosArgs.options,
       url: (axios.defaults.baseURL ? '' : (configuration?.basePath ?? basePath)) + axiosArgs.url,

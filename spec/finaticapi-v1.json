@@ -4858,9 +4858,16 @@
             "title": "Closedat"
           },
           "closedQuantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Closed quantity",
-            "title": "Closedquantity",
-            "type": "number"
+            "title": "Closedquantity"
           },
           "connectionId": {
             "anyOf": [
@@ -4875,14 +4882,28 @@
             "title": "Connectionid"
           },
           "costBasis": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Lot cost basis",
-            "title": "Costbasis",
-            "type": "number"
+            "title": "Costbasis"
           },
           "costBasisWithCommission": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Cost basis with commissions",
-            "title": "Costbasiswithcommission",
-            "type": "number"
+            "title": "Costbasiswithcommission"
           },
           "instrument": {
             "anyOf": [
@@ -4926,14 +4947,28 @@
             "title": "Metadata"
           },
           "openPrice": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Lot open price",
-            "title": "Openprice",
-            "type": "number"
+            "title": "Openprice"
           },
           "openQuantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Original lot quantity",
-            "title": "Openquantity",
-            "type": "number"
+            "title": "Openquantity"
           },
           "openedAt": {
             "description": "When lot was opened",
@@ -4962,19 +4997,40 @@
             "type": "array"
           },
           "realizedProfitLoss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Realized profit/loss",
-            "title": "Realizedprofitloss",
-            "type": "number"
+            "title": "Realizedprofitloss"
           },
           "realizedProfitLossWithCommission": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Realized P&L with commissions",
-            "title": "Realizedprofitlosswithcommission",
-            "type": "number"
+            "title": "Realizedprofitlosswithcommission"
           },
           "remainingQuantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Remaining open quantity",
-            "title": "Remainingquantity",
-            "type": "number"
+            "title": "Remainingquantity"
           },
           "securityId": {
             "description": "Security identifier",
@@ -5002,15 +5058,7 @@
           "accountId",
           "securityId",
           "assetType",
-          "openedAt",
-          "openQuantity",
-          "remainingQuantity",
-          "closedQuantity",
-          "openPrice",
-          "costBasis",
-          "costBasisWithCommission",
-          "realizedProfitLoss",
-          "realizedProfitLossWithCommission"
+          "openedAt"
         ],
         "title": "FDXBrokerPositionLot",
         "type": "object",
@@ -5038,14 +5086,28 @@
             "type": "string"
           },
           "fillPrice": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Fill price",
-            "title": "Fillprice",
-            "type": "number"
+            "title": "Fillprice"
           },
           "fillQuantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Fill quantity",
-            "title": "Fillquantity",
-            "type": "number"
+            "title": "Fillquantity"
           },
           "instrument": {
             "anyOf": [
@@ -5091,8 +5153,6 @@
           "lotFillId",
           "lotId",
           "orderFillId",
-          "fillQuantity",
-          "fillPrice",
           "executedAt"
         ],
         "title": "FDXBrokerPositionLotFill",
@@ -34682,6 +34742,22 @@
         "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).",
         "operationId": "finaticV1PostRealtimeTicket",
         "parameters": [
+          {
+            "description": "`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.",
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "default": "connect",
+              "description": "`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.",
+              "enum": [
+                "connect",
+                "md_refresh"
+              ],
+              "title": "Purpose",
+              "type": "string"
+            }
+          },
           {
             "in": "header",
             "name": "X-Finatic-Environment",
