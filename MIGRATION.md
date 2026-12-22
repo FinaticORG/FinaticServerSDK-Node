@@ -10,19 +10,19 @@ names come from the OpenAPI spec the SDK is generated from.
 
 | 2.x | 3.0 |
 |-----|-----|
-| `finatic.accountsApi.listOrders({ accountId })` | `finatic.orders.list({ accountId })`: one property per resource group (`accounts`, `accountGrants`, `balances`, `orders`, `fills`, `positions`, `transactions`, `holdings`, `analytics`, `portfolio`, `integrations`, `session`, `sessions`, `users`, `webhooks`) |
-| resolves to the axios response; `successData(response)` gives `success.data` | resolves to **the data itself**: `const orders = await finatic.orders.list({ accountId })` |
+| `finatic.accountsApi.listOrders({ accountId })` | `finatic.orders.list(accountId)`: one property per resource group (`accounts`, `accountGrants`, `balances`, `orders`, `fills`, `positions`, `transactions`, `holdings`, `analytics`, `portfolio`, `integrations`, `session`, `sessions`, `users`, `webhooks`) |
+| resolves to the axios response; `successData(response)` gives `success.data` | resolves to **the data itself**: `const orders = await finatic.orders.list(accountId)` |
 | `successMeta(response)` | `pageMeta(result)` (`has_more`, `next_page_token`, `next_offset`, `limit`); a list result is an array that also carries a non-enumerable `meta` |
 | `successData`, `successMeta`, `readEnvelope`, `envelopeError`, `envelopeTraceId`, `envelopeWarnings` | removed. `pageMeta` and `resultWarnings` are exported |
-| `webhooksApi.createWebhookSubscription({ fDXWebhookSubscriptionCreate })` | `webhooks.create({ body })`: request bodies are always called `body` |
-| `session.startSession({ sessionStartRequest })` | `session.start({ oneTimeToken, body })` |
+| `webhooksApi.createWebhookSubscription({ fDXWebhookSubscriptionCreate })` | `webhooks.create(body)`: request bodies are always called `body` |
+| `sessionApi.startSession({ oneTimeToken, sessionStartRequest })` | `session.start(oneTimeToken, { body })` |
 | `finatic.realtimeApi` | not public; `finatic.realtime()` is the realtime helper |
 | `finatic.userLifecycleApi` | `finatic.users` |
 | `getAccountRiskStatus`, `createAccountOrder`, `modifyAccountOrder`, `cancelAccountOrder`, `iterate*`, `paginate`, `startSession`, `getPortalUrl`, `getSessionUser`, `getToken`, `realtime` | unchanged (hand-written helpers keep their names) |
 
 Errors are unchanged: a non-2xx answer or an `error` envelope rejects with `FinaticApiError`.
 `paginate(fetchPage)` now takes the list call's result (its rows) instead of an envelope:
-`paginate((c) => finatic.orders.list({ accountId, ...c }))`.
+`paginate((c) => finatic.orders.list(accountId, { ...c }))`.
 
 ## Types
 
@@ -34,7 +34,10 @@ part of the SDK surface). The package now ships self-contained type bundles (`in
 
 ## Method table
 
-Every server operation (arguments are unchanged).
+Every server operation. Arguments move to the positional shape: required path ids and other required
+parameters first, then a required body, then one options object (`{ limit, pageToken, idempotencyKey, request }`;
+`request` overrides the axios request). `idempotencyKey` is a required option on the order, grant-batch,
+position and user-offboarding writes.
 
 | 2.x | 3.0 |
 |---|---|

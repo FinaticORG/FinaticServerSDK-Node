@@ -192,25 +192,22 @@ export const FillsApiFactory = function (
   const localVarFp = FillsApiFp(configuration);
   return {
     /**
-     * Account-level fills for history imports; use instead of per-order fills.  Newest first by executedAt. Pass meta.next_page_token as pageToken to fetch the next page. startDate is inclusive, endDate exclusive.
-     * @summary List Account Fills
-     * @param {FillsApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    list(
-      requestParameters: FillsApiListRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<Array<FDXBrokerOrderFill>> {
+         * Account-level fills for history imports; use instead of per-order fills.  Newest first by executedAt. Pass meta.next_page_token as pageToken to fetch the next page. startDate is inclusive, endDate exclusive.
+         * @summary List Account Fills
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(accountId: string, options?: FillsApiListOptions): Promise<Array<FDXBrokerOrderFill>> {
       return localVarFp
         .list(
-          requestParameters.accountId,
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.limit,
-          requestParameters.pageToken,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.startDate,
+          options?.endDate,
+          options?.limit,
+          options?.pageToken,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
@@ -218,14 +215,9 @@ export const FillsApiFactory = function (
 };
 
 /**
- * Request parameters for list operation in FillsApi.
+ * Options of list in FillsApi: everything that is not a required positional argument.
  */
-export interface FillsApiListRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface FillsApiListOptions {
   /**
    * Inclusive ISO-8601 lower bound on executedAt.
    */
@@ -244,6 +236,9 @@ export interface FillsApiListRequest {
   readonly pageToken?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -253,20 +248,21 @@ export class FillsApi extends BaseAPI {
   /**
    * Account-level fills for history imports; use instead of per-order fills.  Newest first by executedAt. Pass meta.next_page_token as pageToken to fetch the next page. startDate is inclusive, endDate exclusive.
    * @summary List Account Fills
-   * @param {FillsApiListRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(requestParameters: FillsApiListRequest, options?: RawAxiosRequestConfig) {
+  public list(accountId: string, options?: FillsApiListOptions) {
     return FillsApiFp(this.configuration)
       .list(
-        requestParameters.accountId,
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.limit,
-        requestParameters.pageToken,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.startDate,
+        options?.endDate,
+        options?.limit,
+        options?.pageToken,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }

@@ -55,7 +55,7 @@ const accountId = accounts[0]?.['accountId'] as string | undefined;
 if (!accountId) {
   throw new Error('No granted accounts yet');
 }
-const orders = await finatic.orders.list({ accountId });
+const orders = await finatic.orders.list(accountId);
 ```
 
 Runnable, compile-checked versions: [`examples/quickstart.ts`](examples/quickstart.ts) and
@@ -68,19 +68,20 @@ group per resource on `FinaticServer`, with the same call shape in every Finatic
 
 ```ts
 await finatic.accounts.list();
-await finatic.orders.list({ accountId });
-await finatic.orders.place({ accountId, idempotencyKey, body: { /* order */ } });
-await finatic.orders.fills({ accountId, orderId });
-await finatic.positions.list({ accountId });
-await finatic.analytics.realizedPnl({ accountId });
-await finatic.webhooks.create({ body: { /* subscription */ } });
-await finatic.users.offboard({ userId });
+await finatic.orders.list(accountId);
+await finatic.orders.place(accountId, { /* order */ }, { idempotencyKey });
+await finatic.orders.fills(accountId, orderId);
+await finatic.positions.list(accountId);
+await finatic.analytics.realizedPnl(accountId);
+await finatic.webhooks.create({ /* subscription */ });
+await finatic.users.offboard(userId, { idempotencyKey });
 ```
 
 Groups: `accounts`, `accountGrants`, `balances`, `orders`, `fills`, `positions`, `transactions`,
 `holdings`, `analytics` (one account), `portfolio` (all accounts), `integrations`, `session`,
-`sessions`, `users`, `webhooks`. Parameters are the generated ones (`{ accountId, limit, pageToken }`;
-a request body is always `body`). The group and method names come from one rename map shared by the
+`sessions`, `users`, `webhooks`. Arguments follow one rule in every Finatic SDK: required ids and a required request body positionally
+(path order, then the body), then one options object for query parameters, paging and `idempotencyKey`
+(`finatic.orders.list(accountId, { limit, pageToken })`). The group and method names come from one rename map shared by the
 Node, Python and client SDKs, and a conformance test fails CI if this SDK drifts from it.
 
 All groups share one transport that sends the company API key, the session id once a session has
@@ -128,7 +129,7 @@ reject with the underlying axios error.
 import { FinaticApiError } from '@finatic/server-node';
 
 try {
-  await finatic.accounts.get({ accountId: 'acct_123' });
+  await finatic.accounts.get('acct_123');
 } catch (error) {
   if (error instanceof FinaticApiError) {
     console.log(error.status, error.code, error.category, error.field, error.traceId);
@@ -222,7 +223,7 @@ page throws `FinaticApiError`, and so does `has_more` with no usable cursor (mis
 import { paginate } from '@finatic/server-node';
 
 for await (const position of paginate((cursor) =>
-  finatic.positions.list({ accountId, ...cursor })
+  finatic.positions.list(accountId, { ...cursor })
 )) {
   console.log(position);
 }
@@ -268,7 +269,7 @@ remain distinct from product-root-only identities, and the SDK does not infer mi
 expiry, venue, provenance, or identity-quality fields.
 
 ```ts
-const orders = await finatic.orders.list({ accountId: 'acct_123' });
+const orders = await finatic.orders.list('acct_123');
 const instrument = (orders?.[0] as FDXBrokerOrder | undefined)?.legs?.[0]?.instrument;
 
 if (instrument?.future?.identityQuality === 'EXACT') {
@@ -306,7 +307,7 @@ closing-only state. One does not imply another.
 ```ts
 import { FDXAssetType } from '@finatic/server-node';
 
-const schema = await finatic.orders.schemas({ accountId, action: 'place' });
+const schema = await finatic.orders.schemas(accountId, 'place');
 const ec = schema?.eventContract;
 
 if (ec?.publicEnabled && ec.accountEntitled === true && ec.closingOnly === false) {

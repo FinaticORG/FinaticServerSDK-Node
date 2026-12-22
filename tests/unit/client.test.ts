@@ -29,7 +29,7 @@ describe('request headers', () => {
   it('reuses a session started elsewhere', async () => {
     const { finatic, requests } = clientFor({ data: ok([]) });
     finatic.setSessionContext('stored/session', 'co');
-    await finatic.sessions.syncStatus({ sessionId: 'stored/session' });
+    await finatic.sessions.syncStatus('stored/session');
     expect(finatic.getSessionId()).toBe('stored/session');
     expect(requests[0]?.path).toBe('/api/v1/sessions/stored%2Fsession/sync-status');
     expect(requests[0]?.headers['x-session-id']).toBe('stored/session');
@@ -242,20 +242,27 @@ describe('account risk status', () => {
     });
     const response = await finatic.getAccountRiskStatus({ accountId: 'acct_1' });
     expect(response).toMatchObject({ status: 'blocked' });
-    expect(requests[0]).toMatchObject({ method: 'GET', path: '/api/v1/accounts/acct_1/risk-status' });
+    expect(requests[0]).toMatchObject({
+      method: 'GET',
+      path: '/api/v1/accounts/acct_1/risk-status',
+    });
   });
 
   it('throws a typed error when the integration does not support it', async () => {
     const { finatic } = clientFor({
       status: 422,
-      data: fail('FEATURE_NOT_SUPPORTED', 'Account risk status is not supported for this integration.', {
-        details: {
-          feature: 'account_risk_status',
-          account_id: 'acct_1',
-          support_level: 'not_supported',
-          notes: 'Not provided by this integration.',
-        },
-      }),
+      data: fail(
+        'FEATURE_NOT_SUPPORTED',
+        'Account risk status is not supported for this integration.',
+        {
+          details: {
+            feature: 'account_risk_status',
+            account_id: 'acct_1',
+            support_level: 'not_supported',
+            notes: 'Not provided by this integration.',
+          },
+        }
+      ),
     });
     const failure = finatic.getAccountRiskStatus({ accountId: 'acct_1' });
     await expect(failure).rejects.toBeInstanceOf(FeatureNotSupportedError);
@@ -281,11 +288,11 @@ describe('account risk status', () => {
 describe('generated operations through the shared transport', () => {
   it('reaches analytics and holdings (previously missing in Node)', async () => {
     const { finatic, requests } = clientFor([{}, {}, {}, {}, {}]);
-    await finatic.analytics.behavior({ accountId: 'a' });
-    await finatic.analytics.riskAdjusted({ accountId: 'a' });
-    await finatic.analytics.concentration({ accountId: 'a' });
-    await finatic.holdings.list({ accountId: 'a' });
-    await finatic.holdings.changes({ accountId: 'a', from: '2026-01-01' });
+    await finatic.analytics.behavior('a');
+    await finatic.analytics.riskAdjusted('a');
+    await finatic.analytics.concentration('a');
+    await finatic.holdings.list('a');
+    await finatic.holdings.changes('a', '2026-01-01');
     expect(requests.map((r) => r.path)).toEqual([
       '/api/v1/accounts/a/analytics/behavior',
       '/api/v1/accounts/a/analytics/risk-adjusted',
@@ -298,9 +305,9 @@ describe('generated operations through the shared transport', () => {
   it('covers grants, webhooks and offboarding routes', async () => {
     const { finatic, requests } = clientFor(Array.from({ length: 5 }, () => ({})));
     await finatic.accountGrants.list();
-    await finatic.accountGrants.revoke({ grantId: 'g1' });
+    await finatic.accountGrants.revoke('g1');
     await finatic.webhooks.list();
-    await finatic.webhooks.revoke({ subscriptionId: 's1' });
+    await finatic.webhooks.revoke('s1');
     await finatic.webhooks.catalog();
     expect(requests.map((r) => `${r.method} ${r.path}`)).toEqual([
       'GET /api/v1/account-grants',

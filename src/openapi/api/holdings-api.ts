@@ -271,86 +271,64 @@ export const HoldingsApiFactory = function (
   const localVarFp = HoldingsApiFp(configuration);
   return {
     /**
-     * Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the as-of read. ``coverage`` describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
-     * @summary Get Account Holding Changes
-     * @param {HoldingsApiChangesRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the as-of read. ``coverage`` describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+         * @summary Get Account Holding Changes
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     changes(
-      requestParameters: HoldingsApiChangesRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      from: string,
+      options?: HoldingsApiChangesOptions
     ): Promise<HoldingChanges> {
       return localVarFp
-        .changes(
-          requestParameters.accountId,
-          requestParameters.from,
-          requestParameters.to,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .changes(accountId, from, options?.to, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (``validFrom``), whether the broker reported it or it was replayed from fills (``source``) and whether ``validFrom`` is a fill or transaction time or the sync that first saw it (``changeTimeBasis``). ``coverage.complete`` is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; ``coverage.reason`` says which. Needs the POSITIONS data cluster.
-     * @summary Get Account Holdings As Of
-     * @param {HoldingsApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    list(
-      requestParameters: HoldingsApiListRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<HoldingsAsOf> {
+         * What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (``validFrom``), whether the broker reported it or it was replayed from fills (``source``) and whether ``validFrom`` is a fill or transaction time or the sync that first saw it (``changeTimeBasis``). ``coverage.complete`` is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; ``coverage.reason`` says which. Needs the POSITIONS data cluster.
+         * @summary Get Account Holdings As Of
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(accountId: string, options?: HoldingsApiListOptions): Promise<HoldingsAsOf> {
       return localVarFp
-        .list(
-          requestParameters.accountId,
-          requestParameters.asOf,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .list(accountId, options?.asOf, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for changes operation in HoldingsApi.
+ * Options of changes in HoldingsApi: everything that is not a required positional argument.
  */
-export interface HoldingsApiChangesRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  /**
-   * Start of the span (exclusive).
-   */
-  readonly from: string;
-
+export interface HoldingsApiChangesOptions {
   /**
    * End of the span (inclusive); defaults to now.
    */
   readonly to?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for list operation in HoldingsApi.
+ * Options of list in HoldingsApi: everything that is not a required positional argument.
  */
-export interface HoldingsApiListRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface HoldingsApiListOptions {
   /**
    * Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.
    */
   readonly asOf?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -360,37 +338,29 @@ export class HoldingsApi extends BaseAPI {
   /**
    * Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the as-of read. ``coverage`` describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
    * @summary Get Account Holding Changes
-   * @param {HoldingsApiChangesRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param from Start of the span (exclusive).
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public changes(requestParameters: HoldingsApiChangesRequest, options?: RawAxiosRequestConfig) {
+  public changes(accountId: string, from: string, options?: HoldingsApiChangesOptions) {
     return HoldingsApiFp(this.configuration)
-      .changes(
-        requestParameters.accountId,
-        requestParameters.from,
-        requestParameters.to,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .changes(accountId, from, options?.to, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (``validFrom``), whether the broker reported it or it was replayed from fills (``source``) and whether ``validFrom`` is a fill or transaction time or the sync that first saw it (``changeTimeBasis``). ``coverage.complete`` is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; ``coverage.reason`` says which. Needs the POSITIONS data cluster.
    * @summary Get Account Holdings As Of
-   * @param {HoldingsApiListRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(requestParameters: HoldingsApiListRequest, options?: RawAxiosRequestConfig) {
+  public list(accountId: string, options?: HoldingsApiListOptions) {
     return HoldingsApiFp(this.configuration)
-      .list(
-        requestParameters.accountId,
-        requestParameters.asOf,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .list(accountId, options?.asOf, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

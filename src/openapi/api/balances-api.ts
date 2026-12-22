@@ -181,24 +181,21 @@ export const BalancesApiFactory = function (
   const localVarFp = BalancesApiFp(configuration);
   return {
     /**
-     * List account-scoped balances.
-     * @summary List Account Balances
-     * @param {BalancesApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    list(
-      requestParameters: BalancesApiListRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<Array<FDXV1Balance>> {
+         * List account-scoped balances.
+         * @summary List Account Balances
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(accountId: string, options?: BalancesApiListOptions): Promise<Array<FDXV1Balance>> {
       return localVarFp
         .list(
-          requestParameters.accountId,
-          requestParameters.limit,
-          requestParameters.offset,
-          requestParameters.pageToken,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.limit,
+          options?.offset,
+          options?.pageToken,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
@@ -206,14 +203,9 @@ export const BalancesApiFactory = function (
 };
 
 /**
- * Request parameters for list operation in BalancesApi.
+ * Options of list in BalancesApi: everything that is not a required positional argument.
  */
-export interface BalancesApiListRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface BalancesApiListOptions {
   readonly limit?: number;
 
   /**
@@ -227,6 +219,9 @@ export interface BalancesApiListRequest {
   readonly pageToken?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -236,19 +231,20 @@ export class BalancesApi extends BaseAPI {
   /**
    * List account-scoped balances.
    * @summary List Account Balances
-   * @param {BalancesApiListRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(requestParameters: BalancesApiListRequest, options?: RawAxiosRequestConfig) {
+  public list(accountId: string, options?: BalancesApiListOptions) {
     return BalancesApiFp(this.configuration)
       .list(
-        requestParameters.accountId,
-        requestParameters.limit,
-        requestParameters.offset,
-        requestParameters.pageToken,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.limit,
+        options?.offset,
+        options?.pageToken,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }

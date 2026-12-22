@@ -62,8 +62,8 @@ export const OrdersApiAxiosParamCreator = function (configuration?: Configuratio
      * @summary Cancel Account Order
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} orderId
-     * @param {string} idempotencyKey
      * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -71,8 +71,8 @@ export const OrdersApiAxiosParamCreator = function (configuration?: Configuratio
     cancel: async (
       accountId: string,
       orderId: string,
-      idempotencyKey: string,
       broker?: string | null,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
@@ -80,7 +80,7 @@ export const OrdersApiAxiosParamCreator = function (configuration?: Configuratio
       assertParamExists('cancel', 'accountId', accountId);
       // verify required parameter 'orderId' is not null or undefined
       assertParamExists('cancel', 'orderId', orderId);
-      // verify required parameter 'idempotencyKey' is not null or undefined
+      // required by the API but passed in the options object (x-finatic-required)
       assertParamExists('cancel', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/accounts/{accountId}/orders/{orderId}`
         .replace(`{${'accountId'}}`, encodeURIComponent(String(accountId)))
@@ -410,8 +410,8 @@ export const OrdersApiAxiosParamCreator = function (configuration?: Configuratio
      * @summary Modify Account Order
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} orderId
-     * @param {string} idempotencyKey
      * @param {AccountOrderCommandRequest} body
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -419,8 +419,8 @@ export const OrdersApiAxiosParamCreator = function (configuration?: Configuratio
     modify: async (
       accountId: string,
       orderId: string,
-      idempotencyKey: string,
       body: AccountOrderCommandRequest,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
@@ -428,10 +428,10 @@ export const OrdersApiAxiosParamCreator = function (configuration?: Configuratio
       assertParamExists('modify', 'accountId', accountId);
       // verify required parameter 'orderId' is not null or undefined
       assertParamExists('modify', 'orderId', orderId);
-      // verify required parameter 'idempotencyKey' is not null or undefined
-      assertParamExists('modify', 'idempotencyKey', idempotencyKey);
       // verify required parameter 'body' is not null or undefined
       assertParamExists('modify', 'body', body);
+      // required by the API but passed in the options object (x-finatic-required)
+      assertParamExists('modify', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/accounts/{accountId}/orders/{orderId}`
         .replace(`{${'accountId'}}`, encodeURIComponent(String(accountId)))
         .replace(`{${'orderId'}}`, encodeURIComponent(String(orderId)));
@@ -484,25 +484,25 @@ export const OrdersApiAxiosParamCreator = function (configuration?: Configuratio
      * Create an account-scoped order with grant and idempotency checks.
      * @summary Create Account Order
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-     * @param {string} idempotencyKey
      * @param {AccountOrderCommandRequest} body
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     place: async (
       accountId: string,
-      idempotencyKey: string,
       body: AccountOrderCommandRequest,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'accountId' is not null or undefined
       assertParamExists('place', 'accountId', accountId);
-      // verify required parameter 'idempotencyKey' is not null or undefined
-      assertParamExists('place', 'idempotencyKey', idempotencyKey);
       // verify required parameter 'body' is not null or undefined
       assertParamExists('place', 'body', body);
+      // required by the API but passed in the options object (x-finatic-required)
+      assertParamExists('place', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/accounts/{accountId}/orders`.replace(
         `{${'accountId'}}`,
         encodeURIComponent(String(accountId))
@@ -635,8 +635,8 @@ export const OrdersApiFp = function (configuration?: Configuration) {
      * @summary Cancel Account Order
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} orderId
-     * @param {string} idempotencyKey
      * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -644,16 +644,16 @@ export const OrdersApiFp = function (configuration?: Configuration) {
     async cancel(
       accountId: string,
       orderId: string,
-      idempotencyKey: string,
       broker?: string | null,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXBrokerOrderCommandResult>> {
       const localVarAxiosArgs = await localVarAxiosParamCreator.cancel(
         accountId,
         orderId,
-        idempotencyKey,
         broker,
+        idempotencyKey,
         xFinaticEnvironment,
         options
       );
@@ -822,8 +822,8 @@ export const OrdersApiFp = function (configuration?: Configuration) {
      * @summary Modify Account Order
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} orderId
-     * @param {string} idempotencyKey
      * @param {AccountOrderCommandRequest} body
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -831,16 +831,16 @@ export const OrdersApiFp = function (configuration?: Configuration) {
     async modify(
       accountId: string,
       orderId: string,
-      idempotencyKey: string,
       body: AccountOrderCommandRequest,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXBrokerOrderCommandResult>> {
       const localVarAxiosArgs = await localVarAxiosParamCreator.modify(
         accountId,
         orderId,
-        idempotencyKey,
         body,
+        idempotencyKey,
         xFinaticEnvironment,
         options
       );
@@ -859,23 +859,23 @@ export const OrdersApiFp = function (configuration?: Configuration) {
      * Create an account-scoped order with grant and idempotency checks.
      * @summary Create Account Order
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-     * @param {string} idempotencyKey
      * @param {AccountOrderCommandRequest} body
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async place(
       accountId: string,
-      idempotencyKey: string,
       body: AccountOrderCommandRequest,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXBrokerOrderCommandResult>> {
       const localVarAxiosArgs = await localVarAxiosParamCreator.place(
         accountId,
-        idempotencyKey,
         body,
+        idempotencyKey,
         xFinaticEnvironment,
         options
       );
@@ -939,227 +939,201 @@ export const OrdersApiFactory = function (
   const localVarFp = OrdersApiFp(configuration);
   return {
     /**
-     * Cancel an account-scoped order.
-     * @summary Cancel Account Order
-     * @param {OrdersApiCancelRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Cancel an account-scoped order.
+         * @summary Cancel Account Order
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     cancel(
-      requestParameters: OrdersApiCancelRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      orderId: string,
+      options: OrdersApiCancelOptions
     ): Promise<FDXBrokerOrderCommandResult> {
       return localVarFp
         .cancel(
-          requestParameters.accountId,
-          requestParameters.orderId,
-          requestParameters.idempotencyKey,
-          requestParameters.broker,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          orderId,
+          options?.broker,
+          options?.idempotencyKey,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * List events for an account order.
-     * @summary Get Account Order Events
-     * @param {OrdersApiEventsRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * List events for an account order.
+         * @summary Get Account Order Events
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     events(
-      requestParameters: OrdersApiEventsRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      orderId: string,
+      options?: OrdersApiEventsOptions
     ): Promise<Array<FDXBrokerOrderEvent>> {
       return localVarFp
-        .events(
-          requestParameters.accountId,
-          requestParameters.orderId,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .events(accountId, orderId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * List fills for an account order.
-     * @summary Get Account Order Fills
-     * @param {OrdersApiFillsRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * List fills for an account order.
+         * @summary Get Account Order Fills
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     fills(
-      requestParameters: OrdersApiFillsRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      orderId: string,
+      options?: OrdersApiFillsOptions
     ): Promise<Array<FDXBrokerOrderFill>> {
       return localVarFp
         .fills(
-          requestParameters.accountId,
-          requestParameters.orderId,
-          requestParameters.limit,
-          requestParameters.offset,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          orderId,
+          options?.limit,
+          options?.offset,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Get one order after account-grant authorization.
-     * @summary Get Account Order
-     * @param {OrdersApiGetRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Get one order after account-grant authorization.
+         * @summary Get Account Order
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     get(
-      requestParameters: OrdersApiGetRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      orderId: string,
+      options?: OrdersApiGetOptions
     ): Promise<FDXBrokerOrder> {
       return localVarFp
-        .get(
-          requestParameters.accountId,
-          requestParameters.orderId,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .get(accountId, orderId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * List account-scoped orders, optionally for one sync batch.
-     * @summary List Account Orders
-     * @param {OrdersApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    list(
-      requestParameters: OrdersApiListRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<Array<FDXBrokerOrder>> {
+         * List account-scoped orders, optionally for one sync batch.
+         * @summary List Account Orders
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(accountId: string, options?: OrdersApiListOptions): Promise<Array<FDXBrokerOrder>> {
       return localVarFp
         .list(
-          requestParameters.accountId,
-          requestParameters.limit,
-          requestParameters.offset,
-          requestParameters.syncBatchId,
-          requestParameters.cursor,
-          requestParameters.pageToken,
-          requestParameters.clientOrderId,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.limit,
+          options?.offset,
+          options?.syncBatchId,
+          options?.cursor,
+          options?.pageToken,
+          options?.clientOrderId,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Modify an account-scoped order.
-     * @summary Modify Account Order
-     * @param {OrdersApiModifyRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Modify an account-scoped order.
+         * @summary Modify Account Order
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     modify(
-      requestParameters: OrdersApiModifyRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      orderId: string,
+      body: AccountOrderCommandRequest,
+      options: OrdersApiModifyOptions
     ): Promise<FDXBrokerOrderCommandResult> {
       return localVarFp
         .modify(
-          requestParameters.accountId,
-          requestParameters.orderId,
-          requestParameters.idempotencyKey,
-          requestParameters.body,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          orderId,
+          body,
+          options?.idempotencyKey,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Create an account-scoped order with grant and idempotency checks.
-     * @summary Create Account Order
-     * @param {OrdersApiPlaceRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Create an account-scoped order with grant and idempotency checks.
+         * @summary Create Account Order
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     place(
-      requestParameters: OrdersApiPlaceRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      body: AccountOrderCommandRequest,
+      options: OrdersApiPlaceOptions
     ): Promise<FDXBrokerOrderCommandResult> {
       return localVarFp
         .place(
-          requestParameters.accountId,
-          requestParameters.idempotencyKey,
-          requestParameters.body,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          body,
+          options?.idempotencyKey,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Return JSON Schema for broker-specific order fields for this account.
-     * @summary Get Account Order Schema
-     * @param {OrdersApiSchemasRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Return JSON Schema for broker-specific order fields for this account.
+         * @summary Get Account Order Schema
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     schemas(
-      requestParameters: OrdersApiSchemasRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      action: string,
+      options?: OrdersApiSchemasOptions
     ): Promise<AccountOrderSchemaResponse> {
       return localVarFp
-        .schemas(
-          requestParameters.accountId,
-          requestParameters.action,
-          requestParameters.broker,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .schemas(accountId, action, options?.broker, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for cancel operation in OrdersApi.
+ * Options of cancel in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiCancelRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  readonly orderId: string;
-
-  readonly idempotencyKey: string;
-
+export interface OrdersApiCancelOptions {
   /**
    * Optional broker id hint; must match account grant if set.
    */
   readonly broker?: string | null;
 
+  readonly idempotencyKey: string;
+
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for events operation in OrdersApi.
+ * Options of events in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiEventsRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  readonly orderId: string;
-
+export interface OrdersApiEventsOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for fills operation in OrdersApi.
+ * Options of fills in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiFillsRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  readonly orderId: string;
-
+export interface OrdersApiFillsOptions {
   readonly limit?: number;
 
   /**
@@ -1168,31 +1142,25 @@ export interface OrdersApiFillsRequest {
   readonly offset?: number;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for get operation in OrdersApi.
+ * Options of get in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiGetRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  readonly orderId: string;
-
+export interface OrdersApiGetOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for list operation in OrdersApi.
+ * Options of list in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiListRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface OrdersApiListOptions {
   readonly limit?: number;
 
   /**
@@ -1218,62 +1186,48 @@ export interface OrdersApiListRequest {
   readonly clientOrderId?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for modify operation in OrdersApi.
+ * Options of modify in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiModifyRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  readonly orderId: string;
-
+export interface OrdersApiModifyOptions {
   readonly idempotencyKey: string;
 
-  readonly body: AccountOrderCommandRequest;
-
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for place operation in OrdersApi.
+ * Options of place in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiPlaceRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface OrdersApiPlaceOptions {
   readonly idempotencyKey: string;
 
-  readonly body: AccountOrderCommandRequest;
-
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for schemas operation in OrdersApi.
+ * Options of schemas in OrdersApi: everything that is not a required positional argument.
  */
-export interface OrdersApiSchemasRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  /**
-   * Order command action: place, modify, or cancel.
-   */
-  readonly action: string;
-
+export interface OrdersApiSchemasOptions {
   /**
    * Optional broker id hint; must match account grant if set.
    */
   readonly broker?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -1283,19 +1237,21 @@ export class OrdersApi extends BaseAPI {
   /**
    * Cancel an account-scoped order.
    * @summary Cancel Account Order
-   * @param {OrdersApiCancelRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param orderId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public cancel(requestParameters: OrdersApiCancelRequest, options?: RawAxiosRequestConfig) {
+  public cancel(accountId: string, orderId: string, options: OrdersApiCancelOptions) {
     return OrdersApiFp(this.configuration)
       .cancel(
-        requestParameters.accountId,
-        requestParameters.orderId,
-        requestParameters.idempotencyKey,
-        requestParameters.broker,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        orderId,
+        options?.broker,
+        options?.idempotencyKey,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1303,37 +1259,36 @@ export class OrdersApi extends BaseAPI {
   /**
    * List events for an account order.
    * @summary Get Account Order Events
-   * @param {OrdersApiEventsRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param orderId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public events(requestParameters: OrdersApiEventsRequest, options?: RawAxiosRequestConfig) {
+  public events(accountId: string, orderId: string, options?: OrdersApiEventsOptions) {
     return OrdersApiFp(this.configuration)
-      .events(
-        requestParameters.accountId,
-        requestParameters.orderId,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .events(accountId, orderId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * List fills for an account order.
    * @summary Get Account Order Fills
-   * @param {OrdersApiFillsRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param orderId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public fills(requestParameters: OrdersApiFillsRequest, options?: RawAxiosRequestConfig) {
+  public fills(accountId: string, orderId: string, options?: OrdersApiFillsOptions) {
     return OrdersApiFp(this.configuration)
       .fills(
-        requestParameters.accountId,
-        requestParameters.orderId,
-        requestParameters.limit,
-        requestParameters.offset,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        orderId,
+        options?.limit,
+        options?.offset,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1341,40 +1296,38 @@ export class OrdersApi extends BaseAPI {
   /**
    * Get one order after account-grant authorization.
    * @summary Get Account Order
-   * @param {OrdersApiGetRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param orderId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public get(requestParameters: OrdersApiGetRequest, options?: RawAxiosRequestConfig) {
+  public get(accountId: string, orderId: string, options?: OrdersApiGetOptions) {
     return OrdersApiFp(this.configuration)
-      .get(
-        requestParameters.accountId,
-        requestParameters.orderId,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .get(accountId, orderId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * List account-scoped orders, optionally for one sync batch.
    * @summary List Account Orders
-   * @param {OrdersApiListRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(requestParameters: OrdersApiListRequest, options?: RawAxiosRequestConfig) {
+  public list(accountId: string, options?: OrdersApiListOptions) {
     return OrdersApiFp(this.configuration)
       .list(
-        requestParameters.accountId,
-        requestParameters.limit,
-        requestParameters.offset,
-        requestParameters.syncBatchId,
-        requestParameters.cursor,
-        requestParameters.pageToken,
-        requestParameters.clientOrderId,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.limit,
+        options?.offset,
+        options?.syncBatchId,
+        options?.cursor,
+        options?.pageToken,
+        options?.clientOrderId,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1382,19 +1335,27 @@ export class OrdersApi extends BaseAPI {
   /**
    * Modify an account-scoped order.
    * @summary Modify Account Order
-   * @param {OrdersApiModifyRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param orderId
+   * @param body
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public modify(requestParameters: OrdersApiModifyRequest, options?: RawAxiosRequestConfig) {
+  public modify(
+    accountId: string,
+    orderId: string,
+    body: AccountOrderCommandRequest,
+    options: OrdersApiModifyOptions
+  ) {
     return OrdersApiFp(this.configuration)
       .modify(
-        requestParameters.accountId,
-        requestParameters.orderId,
-        requestParameters.idempotencyKey,
-        requestParameters.body,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        orderId,
+        body,
+        options?.idempotencyKey,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1402,18 +1363,24 @@ export class OrdersApi extends BaseAPI {
   /**
    * Create an account-scoped order with grant and idempotency checks.
    * @summary Create Account Order
-   * @param {OrdersApiPlaceRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param body
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public place(requestParameters: OrdersApiPlaceRequest, options?: RawAxiosRequestConfig) {
+  public place(
+    accountId: string,
+    body: AccountOrderCommandRequest,
+    options: OrdersApiPlaceOptions
+  ) {
     return OrdersApiFp(this.configuration)
       .place(
-        requestParameters.accountId,
-        requestParameters.idempotencyKey,
-        requestParameters.body,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        body,
+        options?.idempotencyKey,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1421,19 +1388,15 @@ export class OrdersApi extends BaseAPI {
   /**
    * Return JSON Schema for broker-specific order fields for this account.
    * @summary Get Account Order Schema
-   * @param {OrdersApiSchemasRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param action Order command action: place, modify, or cancel.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public schemas(requestParameters: OrdersApiSchemasRequest, options?: RawAxiosRequestConfig) {
+  public schemas(accountId: string, action: string, options?: OrdersApiSchemasOptions) {
     return OrdersApiFp(this.configuration)
-      .schemas(
-        requestParameters.accountId,
-        requestParameters.action,
-        requestParameters.broker,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .schemas(accountId, action, options?.broker, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

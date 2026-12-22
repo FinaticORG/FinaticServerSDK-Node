@@ -70,7 +70,10 @@ describe('paginate', () => {
   ])('throws when has_more but the token is %s', async (_n, token) => {
     await expect(
       collect(paginate<number>(async () => page([9], { has_more: true, next_page_token: token })))
-    ).rejects.toMatchObject({ code: 'PAGINATION_STALLED', message: expect.stringContaining('missing') });
+    ).rejects.toMatchObject({
+      code: 'PAGINATION_STALLED',
+      message: expect.stringContaining('missing'),
+    });
   });
 
   it('throws on a token repeated on any earlier page (A, B, A) and on the start token', async () => {
@@ -79,7 +82,10 @@ describe('paginate', () => {
       collect(
         paginate<number>(async () => page([1], { has_more: true, next_page_token: tokens.shift() }))
       )
-    ).rejects.toMatchObject({ code: 'PAGINATION_STALLED', message: expect.stringContaining('repeats') });
+    ).rejects.toMatchObject({
+      code: 'PAGINATION_STALLED',
+      message: expect.stringContaining('repeats'),
+    });
     await expect(
       collect(
         paginate<number>(async () => page([1], { has_more: true, next_page_token: 'S' }), {
@@ -116,9 +122,7 @@ describe('paginate', () => {
       { data: page(['y'], { has_more: false }) },
     ]);
     const rows = await collect(
-      finatic.paginate<string>((cursor) =>
-        finatic.positions.list({ accountId: 'acct', ...cursor })
-      )
+      finatic.paginate<string>((cursor) => finatic.positions.list('acct', { ...cursor }))
     );
     expect(rows).toEqual(['x', 'y']);
     expect(requests[1]?.query.get('pageToken')).toBe('p2');

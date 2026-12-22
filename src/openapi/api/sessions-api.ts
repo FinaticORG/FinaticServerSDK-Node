@@ -573,166 +573,167 @@ export const SessionsApiFactory = function (
   const localVarFp = SessionsApiFp(configuration);
   return {
     /**
-     * Personal API key: get a Connect link for the key\'s own owner.  The link opens the owner\'s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner\'s own workspace only, on the owner\'s own consent choices (whether the key may trade is the key\'s setting): it cannot grant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status`` with the key for the result. Needs the ``connect.links`` ability.
-     * @summary Create Connect Link
-     * @param {SessionsApiConnectLinkRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    connectLink(
-      requestParameters: SessionsApiConnectLinkRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<ConnectLinkResponseData> {
+         * Personal API key: get a Connect link for the key\'s own owner.  The link opens the owner\'s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner\'s own workspace only, on the owner\'s own consent choices (whether the key may trade is the key\'s setting): it cannot grant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status`` with the key for the result. Needs the ``connect.links`` ability.
+         * @summary Create Connect Link
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    connectLink(options?: SessionsApiConnectLinkOptions): Promise<ConnectLinkResponseData> {
       return localVarFp
-        .connectLink(requestParameters.xFinaticEnvironment, options)
+        .connectLink(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Create an account-first v1 session from a company or personal API key.  A personal API key opens a session over its owner\'s own accounts only (``userId`` may be omitted or must be the owner). Every request on that session re-checks the key, and order routes apply its trading settings.
-     * @summary Create Session
-     * @param {SessionsApiCreateRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    create(
-      requestParameters: SessionsApiCreateRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<SessionResponseData> {
+         * Create an account-first v1 session from a company or personal API key.  A personal API key opens a session over its owner\'s own accounts only (``userId`` may be omitted or must be the owner). Every request on that session re-checks the key, and order routes apply its trading settings.
+         * @summary Create Session
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    create(options?: SessionsApiCreateOptions): Promise<SessionResponseData> {
       return localVarFp
-        .create(requestParameters.xFinaticEnvironment, requestParameters.body, options)
+        .create(options?.xFinaticEnvironment, options?.body, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Get a v1 session by id.
-     * @summary Get Session
-     * @param {SessionsApiGetRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    get(
-      requestParameters: SessionsApiGetRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<SessionResponseData> {
+         * Get a v1 session by id.
+         * @summary Get Session
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    get(sessionId: string, options?: SessionsApiGetOptions): Promise<SessionResponseData> {
       return localVarFp
-        .get(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+        .get(sessionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Create a one-time portal link token for a v1 session.
-     * @summary Create Portal Link
-     * @param {SessionsApiPortalLinkRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Create a one-time portal link token for a v1 session.
+         * @summary Create Portal Link
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     portalLink(
-      requestParameters: SessionsApiPortalLinkRequest,
-      options?: RawAxiosRequestConfig
+      sessionId: string,
+      options?: SessionsApiPortalLinkOptions
     ): Promise<TokenResponseData> {
       return localVarFp
-        .portalLink(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+        .portalLink(sessionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Poll selected-account sync readiness for a v1 session.
-     * @summary Get Session Sync Status
-     * @param {SessionsApiSyncStatusRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Poll selected-account sync readiness for a v1 session.
+         * @summary Get Session Sync Status
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     syncStatus(
-      requestParameters: SessionsApiSyncStatusRequest,
-      options?: RawAxiosRequestConfig
+      sessionId: string,
+      options?: SessionsApiSyncStatusOptions
     ): Promise<SessionSyncStatusResponse> {
       return localVarFp
-        .syncStatus(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+        .syncStatus(sessionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Compatibility user polling route for plural sessions.
-     * @summary Get Session User
-     * @param {SessionsApiUserRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Compatibility user polling route for plural sessions.
+         * @summary Get Session User
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     user(
-      requestParameters: SessionsApiUserRequest,
-      options?: RawAxiosRequestConfig
+      sessionId: string,
+      options?: SessionsApiUserOptions
     ): Promise<{ [key: string]: User200ResponseValue }> {
       return localVarFp
-        .user(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+        .user(sessionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for connectLink operation in SessionsApi.
+ * Options of connectLink in SessionsApi: everything that is not a required positional argument.
  */
-export interface SessionsApiConnectLinkRequest {
+export interface SessionsApiConnectLinkOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for create operation in SessionsApi.
+ * Options of create in SessionsApi: everything that is not a required positional argument.
  */
-export interface SessionsApiCreateRequest {
+export interface SessionsApiCreateOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
 
   readonly body?: CreateSessionRequest | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for get operation in SessionsApi.
+ * Options of get in SessionsApi: everything that is not a required positional argument.
  */
-export interface SessionsApiGetRequest {
-  readonly sessionId: string;
-
+export interface SessionsApiGetOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for portalLink operation in SessionsApi.
+ * Options of portalLink in SessionsApi: everything that is not a required positional argument.
  */
-export interface SessionsApiPortalLinkRequest {
-  readonly sessionId: string;
-
+export interface SessionsApiPortalLinkOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for syncStatus operation in SessionsApi.
+ * Options of syncStatus in SessionsApi: everything that is not a required positional argument.
  */
-export interface SessionsApiSyncStatusRequest {
-  readonly sessionId: string;
-
+export interface SessionsApiSyncStatusOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for user operation in SessionsApi.
+ * Options of user in SessionsApi: everything that is not a required positional argument.
  */
-export interface SessionsApiUserRequest {
-  readonly sessionId: string;
-
+export interface SessionsApiUserOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -742,87 +743,82 @@ export class SessionsApi extends BaseAPI {
   /**
    * Personal API key: get a Connect link for the key\'s own owner.  The link opens the owner\'s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner\'s own workspace only, on the owner\'s own consent choices (whether the key may trade is the key\'s setting): it cannot grant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status`` with the key for the result. Needs the ``connect.links`` ability.
    * @summary Create Connect Link
-   * @param {SessionsApiConnectLinkRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public connectLink(
-    requestParameters: SessionsApiConnectLinkRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public connectLink(options?: SessionsApiConnectLinkOptions) {
     return SessionsApiFp(this.configuration)
-      .connectLink(requestParameters.xFinaticEnvironment, options)
+      .connectLink(options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Create an account-first v1 session from a company or personal API key.  A personal API key opens a session over its owner\'s own accounts only (``userId`` may be omitted or must be the owner). Every request on that session re-checks the key, and order routes apply its trading settings.
    * @summary Create Session
-   * @param {SessionsApiCreateRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public create(requestParameters: SessionsApiCreateRequest = {}, options?: RawAxiosRequestConfig) {
+  public create(options?: SessionsApiCreateOptions) {
     return SessionsApiFp(this.configuration)
-      .create(requestParameters.xFinaticEnvironment, requestParameters.body, options)
+      .create(options?.xFinaticEnvironment, options?.body, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Get a v1 session by id.
    * @summary Get Session
-   * @param {SessionsApiGetRequest} requestParameters Request parameters.
+   * @param sessionId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public get(requestParameters: SessionsApiGetRequest, options?: RawAxiosRequestConfig) {
+  public get(sessionId: string, options?: SessionsApiGetOptions) {
     return SessionsApiFp(this.configuration)
-      .get(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+      .get(sessionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Create a one-time portal link token for a v1 session.
    * @summary Create Portal Link
-   * @param {SessionsApiPortalLinkRequest} requestParameters Request parameters.
+   * @param sessionId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public portalLink(
-    requestParameters: SessionsApiPortalLinkRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public portalLink(sessionId: string, options?: SessionsApiPortalLinkOptions) {
     return SessionsApiFp(this.configuration)
-      .portalLink(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+      .portalLink(sessionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Poll selected-account sync readiness for a v1 session.
    * @summary Get Session Sync Status
-   * @param {SessionsApiSyncStatusRequest} requestParameters Request parameters.
+   * @param sessionId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public syncStatus(
-    requestParameters: SessionsApiSyncStatusRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public syncStatus(sessionId: string, options?: SessionsApiSyncStatusOptions) {
     return SessionsApiFp(this.configuration)
-      .syncStatus(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+      .syncStatus(sessionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Compatibility user polling route for plural sessions.
    * @summary Get Session User
-   * @param {SessionsApiUserRequest} requestParameters Request parameters.
+   * @param sessionId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public user(requestParameters: SessionsApiUserRequest, options?: RawAxiosRequestConfig) {
+  public user(sessionId: string, options?: SessionsApiUserOptions) {
     return SessionsApiFp(this.configuration)
-      .user(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+      .user(sessionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

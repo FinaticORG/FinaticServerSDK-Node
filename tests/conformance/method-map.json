@@ -1,10 +1,15 @@
 {
-  "description": "The ONE rename map. FinaticAPI operationId -> SDK group + method (camelCase; Python snakes both). Consumed by curate_spec.py (curate.clean_names) and by every SDK's conformance test. A new SDK operation needs an entry here.",
+  "description": "The ONE rename map. FinaticAPI operationId -> SDK group + method (camelCase; Python snakes both). Consumed by curate_spec.py (curate.clean_names) and by every SDK's conformance test. A new SDK operation needs an entry here. `positional` is the leading argument list (required path ids in path order, other required params, the required body); everything else is the trailing options (TS: one object; Python: keyword arguments). optionsRequired: the options carry a required idempotencyKey.",
   "operations": {
     "finaticV1DeleteAccountsAccountIdOrdersOrderId": {
       "group": "orders",
       "legacy": "cancelOrder",
       "method": "cancel",
+      "optionsRequired": true,
+      "positional": [
+        "accountId",
+        "orderId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -14,6 +19,8 @@
       "group": "account-grants",
       "legacy": "listAccountGrants",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -23,6 +30,10 @@
       "group": "account-grants",
       "legacy": "getAccountGrant",
       "method": "get",
+      "optionsRequired": false,
+      "positional": [
+        "grantId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -32,6 +43,8 @@
       "group": "accounts",
       "legacy": "listAccounts",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -41,6 +54,10 @@
       "group": "accounts",
       "legacy": "getAccount",
       "method": "get",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -50,6 +67,10 @@
       "group": "analytics",
       "legacy": "getAccountAllocation",
       "method": "allocation",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -59,6 +80,10 @@
       "group": "analytics",
       "legacy": "getAccountBehaviorAnalytics",
       "method": "behavior",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -68,6 +93,10 @@
       "group": "analytics",
       "legacy": "getAccountConcentrationAnalytics",
       "method": "concentration",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -77,6 +106,10 @@
       "group": "analytics",
       "legacy": "getAccountRiskAdjustedAnalytics",
       "method": "riskAdjusted",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -86,6 +119,10 @@
       "group": "balances",
       "legacy": "listBalances",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -95,6 +132,10 @@
       "group": "fills",
       "legacy": "listFills",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -104,6 +145,10 @@
       "group": "analytics",
       "legacy": "getAccountValueHistory",
       "method": "valueHistory",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -113,6 +158,10 @@
       "group": "holdings",
       "legacy": "listAccountHoldings",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -122,6 +171,11 @@
       "group": "holdings",
       "legacy": "listAccountHoldingsChanges",
       "method": "changes",
+      "optionsRequired": false,
+      "positional": [
+        "accountId",
+        "from"
+      ],
       "profiles": [
         "server",
         "client"
@@ -131,6 +185,11 @@
       "group": "orders",
       "legacy": "getOrderSchemas",
       "method": "schemas",
+      "optionsRequired": false,
+      "positional": [
+        "accountId",
+        "action"
+      ],
       "profiles": [
         "server",
         "client"
@@ -140,6 +199,10 @@
       "group": "orders",
       "legacy": "listOrders",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -149,6 +212,11 @@
       "group": "orders",
       "legacy": "getOrder",
       "method": "get",
+      "optionsRequired": false,
+      "positional": [
+        "accountId",
+        "orderId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -158,6 +226,11 @@
       "group": "orders",
       "legacy": "listOrderEvents",
       "method": "events",
+      "optionsRequired": false,
+      "positional": [
+        "accountId",
+        "orderId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -167,6 +240,11 @@
       "group": "orders",
       "legacy": "listOrderFills",
       "method": "fills",
+      "optionsRequired": false,
+      "positional": [
+        "accountId",
+        "orderId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -176,6 +254,10 @@
       "group": "positions",
       "legacy": "listPositions",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -185,6 +267,10 @@
       "group": "analytics",
       "legacy": "getAccountRealizedPnl",
       "method": "realizedPnl",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -194,6 +280,10 @@
       "group": "accounts",
       "legacy": "getRiskStatus",
       "method": "riskStatus",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -203,6 +293,10 @@
       "group": "transactions",
       "legacy": "listTransactions",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [
+        "accountId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -212,6 +306,8 @@
       "group": "portfolio",
       "legacy": "getAllocation",
       "method": "allocation",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -221,6 +317,8 @@
       "group": "portfolio",
       "legacy": "getBehaviorAnalytics",
       "method": "behavior",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -230,6 +328,8 @@
       "group": "portfolio",
       "legacy": "getConcentrationAnalytics",
       "method": "concentration",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -239,6 +339,8 @@
       "group": "portfolio",
       "legacy": "getRiskAdjustedAnalytics",
       "method": "riskAdjusted",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -248,6 +350,8 @@
       "group": "portfolio",
       "legacy": "getValueHistory",
       "method": "valueHistory",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -257,6 +361,8 @@
       "group": "portfolio",
       "legacy": "getRealizedPnl",
       "method": "realizedPnl",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -266,6 +372,8 @@
       "group": "integrations",
       "legacy": "listIntegrations",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -275,6 +383,10 @@
       "group": "integrations",
       "legacy": "getPublicOrderSchema",
       "method": "orderSchema",
+      "optionsRequired": false,
+      "positional": [
+        "broker"
+      ],
       "profiles": [
         "server",
         "client"
@@ -284,6 +396,10 @@
       "group": "session",
       "legacy": "getPortalUrl",
       "method": "portalUrl",
+      "optionsRequired": false,
+      "positional": [
+        "sessionId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -293,6 +409,10 @@
       "group": "session",
       "legacy": "getSessionUser",
       "method": "user",
+      "optionsRequired": false,
+      "positional": [
+        "sessionId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -302,6 +422,10 @@
       "group": "sessions",
       "legacy": "getSession",
       "method": "get",
+      "optionsRequired": false,
+      "positional": [
+        "sessionId"
+      ],
       "profiles": [
         "server"
       ]
@@ -310,6 +434,10 @@
       "group": "sessions",
       "legacy": "getSessionSyncStatus",
       "method": "syncStatus",
+      "optionsRequired": false,
+      "positional": [
+        "sessionId"
+      ],
       "profiles": [
         "server"
       ]
@@ -318,6 +446,10 @@
       "group": "sessions",
       "legacy": "getSessionUserForCompany",
       "method": "user",
+      "optionsRequired": false,
+      "positional": [
+        "sessionId"
+      ],
       "profiles": [
         "server"
       ]
@@ -326,6 +458,8 @@
       "group": "webhooks",
       "legacy": "getWebhookCatalog",
       "method": "catalog",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server"
       ]
@@ -334,6 +468,8 @@
       "group": "webhooks",
       "legacy": "getWebhookPayloadSchema",
       "method": "payloadSchema",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server"
       ]
@@ -342,6 +478,8 @@
       "group": "webhooks",
       "legacy": "listWebhookSubscriptions",
       "method": "list",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server"
       ]
@@ -350,6 +488,10 @@
       "group": "webhooks",
       "legacy": "listWebhookRedeliveries",
       "method": "listRedeliveries",
+      "optionsRequired": false,
+      "positional": [
+        "subscriptionId"
+      ],
       "profiles": [
         "server"
       ]
@@ -358,6 +500,11 @@
       "group": "webhooks",
       "legacy": "getWebhookRedelivery",
       "method": "getRedelivery",
+      "optionsRequired": false,
+      "positional": [
+        "subscriptionId",
+        "redeliveryId"
+      ],
       "profiles": [
         "server"
       ]
@@ -366,6 +513,11 @@
       "group": "account-grants",
       "legacy": "updateAccountGrant",
       "method": "update",
+      "optionsRequired": false,
+      "positional": [
+        "grantId",
+        "body"
+      ],
       "profiles": [
         "server",
         "client"
@@ -375,6 +527,12 @@
       "group": "orders",
       "legacy": "modifyOrder",
       "method": "modify",
+      "optionsRequired": true,
+      "positional": [
+        "accountId",
+        "orderId",
+        "body"
+      ],
       "profiles": [
         "server",
         "client"
@@ -384,6 +542,11 @@
       "group": "webhooks",
       "legacy": "updateWebhookSubscription",
       "method": "update",
+      "optionsRequired": false,
+      "positional": [
+        "subscriptionId",
+        "body"
+      ],
       "profiles": [
         "server"
       ]
@@ -392,6 +555,10 @@
       "group": "account-grants",
       "legacy": "batchRevokeAccountGrants",
       "method": "batchRevoke",
+      "optionsRequired": true,
+      "positional": [
+        "body"
+      ],
       "profiles": [
         "server",
         "client"
@@ -401,6 +568,10 @@
       "group": "account-grants",
       "legacy": "revokeAccountGrant",
       "method": "revoke",
+      "optionsRequired": false,
+      "positional": [
+        "grantId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -410,6 +581,11 @@
       "group": "orders",
       "legacy": "placeOrder",
       "method": "place",
+      "optionsRequired": true,
+      "positional": [
+        "accountId",
+        "body"
+      ],
       "profiles": [
         "server",
         "client"
@@ -419,6 +595,11 @@
       "group": "positions",
       "legacy": "doNotExercisePosition",
       "method": "doNotExercise",
+      "optionsRequired": true,
+      "positional": [
+        "accountId",
+        "positionId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -428,6 +609,11 @@
       "group": "positions",
       "legacy": "exercisePosition",
       "method": "exercise",
+      "optionsRequired": true,
+      "positional": [
+        "accountId",
+        "positionId"
+      ],
       "profiles": [
         "server",
         "client"
@@ -437,6 +623,8 @@
       "group": "realtime",
       "legacy": "createRealtimeTicket",
       "method": "createTicket",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server",
         "client"
@@ -446,6 +634,8 @@
       "group": "session",
       "legacy": "initSession",
       "method": "init",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server"
       ]
@@ -454,6 +644,10 @@
       "group": "session",
       "legacy": "startSession",
       "method": "start",
+      "optionsRequired": false,
+      "positional": [
+        "oneTimeToken"
+      ],
       "profiles": [
         "server",
         "client"
@@ -463,6 +657,8 @@
       "group": "sessions",
       "legacy": "createSession",
       "method": "create",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server"
       ]
@@ -471,6 +667,8 @@
       "group": "sessions",
       "legacy": "createConnectLink",
       "method": "connectLink",
+      "optionsRequired": false,
+      "positional": [],
       "profiles": [
         "server"
       ]
@@ -479,6 +677,10 @@
       "group": "sessions",
       "legacy": "createPortalLink",
       "method": "portalLink",
+      "optionsRequired": false,
+      "positional": [
+        "sessionId"
+      ],
       "profiles": [
         "server"
       ]
@@ -487,6 +689,11 @@
       "group": "users",
       "legacy": "offboardUserBrokerConnections",
       "method": "offboardBrokerConnections",
+      "optionsRequired": true,
+      "positional": [
+        "userId",
+        "body"
+      ],
       "profiles": [
         "server"
       ]
@@ -495,6 +702,10 @@
       "group": "users",
       "legacy": "offboardUser",
       "method": "offboard",
+      "optionsRequired": true,
+      "positional": [
+        "userId"
+      ],
       "profiles": [
         "server"
       ]
@@ -503,6 +714,10 @@
       "group": "webhooks",
       "legacy": "createWebhookSubscription",
       "method": "create",
+      "optionsRequired": false,
+      "positional": [
+        "body"
+      ],
       "profiles": [
         "server"
       ]
@@ -511,6 +726,11 @@
       "group": "webhooks",
       "legacy": "createWebhookRedelivery",
       "method": "redeliver",
+      "optionsRequired": false,
+      "positional": [
+        "subscriptionId",
+        "body"
+      ],
       "profiles": [
         "server"
       ]
@@ -519,6 +739,10 @@
       "group": "webhooks",
       "legacy": "resumeWebhookSubscription",
       "method": "resume",
+      "optionsRequired": false,
+      "positional": [
+        "subscriptionId"
+      ],
       "profiles": [
         "server"
       ]
@@ -527,6 +751,10 @@
       "group": "webhooks",
       "legacy": "revokeWebhookSubscription",
       "method": "revoke",
+      "optionsRequired": false,
+      "positional": [
+        "subscriptionId"
+      ],
       "profiles": [
         "server"
       ]
@@ -535,6 +763,10 @@
       "group": "webhooks",
       "legacy": "rotateWebhookSecret",
       "method": "rotateSecret",
+      "optionsRequired": false,
+      "positional": [
+        "subscriptionId"
+      ],
       "profiles": [
         "server"
       ]

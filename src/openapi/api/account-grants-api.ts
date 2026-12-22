@@ -56,8 +56,8 @@ export const AccountGrantsApiAxiosParamCreator = function (configuration?: Confi
     /**
      * Revoke an exact, bounded grant set in one audited transaction.
      * @summary Revoke Account Grants Batch
-     * @param {string} idempotencyKey
      * @param {FDXAccountGrantBatchRevoke} body
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xCorrelationID]
      * @param {string | null} [xOperationID]
      * @param {string | null} [xFinaticEnvironment]
@@ -65,17 +65,17 @@ export const AccountGrantsApiAxiosParamCreator = function (configuration?: Confi
      * @throws {RequiredError}
      */
     batchRevoke: async (
-      idempotencyKey: string,
       body: FDXAccountGrantBatchRevoke,
+      idempotencyKey?: string,
       xCorrelationID?: string | null,
       xOperationID?: string | null,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
-      // verify required parameter 'idempotencyKey' is not null or undefined
-      assertParamExists('batchRevoke', 'idempotencyKey', idempotencyKey);
       // verify required parameter 'body' is not null or undefined
       assertParamExists('batchRevoke', 'body', body);
+      // required by the API but passed in the options object (x-finatic-required)
+      assertParamExists('batchRevoke', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/account-grants/batch-revoke`;
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -378,8 +378,8 @@ export const AccountGrantsApiFp = function (configuration?: Configuration) {
     /**
      * Revoke an exact, bounded grant set in one audited transaction.
      * @summary Revoke Account Grants Batch
-     * @param {string} idempotencyKey
      * @param {FDXAccountGrantBatchRevoke} body
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xCorrelationID]
      * @param {string | null} [xOperationID]
      * @param {string | null} [xFinaticEnvironment]
@@ -387,8 +387,8 @@ export const AccountGrantsApiFp = function (configuration?: Configuration) {
      * @throws {RequiredError}
      */
     async batchRevoke(
-      idempotencyKey: string,
       body: FDXAccountGrantBatchRevoke,
+      idempotencyKey?: string,
       xCorrelationID?: string | null,
       xOperationID?: string | null,
       xFinaticEnvironment?: string | null,
@@ -397,8 +397,8 @@ export const AccountGrantsApiFp = function (configuration?: Configuration) {
       (axios?: AxiosInstance, basePath?: string) => Promise<FDXAccountGrantBatchRevokeResult>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.batchRevoke(
-        idempotencyKey,
         body,
+        idempotencyKey,
         xCorrelationID,
         xOperationID,
         xFinaticEnvironment,
@@ -551,139 +551,129 @@ export const AccountGrantsApiFactory = function (
   const localVarFp = AccountGrantsApiFp(configuration);
   return {
     /**
-     * Revoke an exact, bounded grant set in one audited transaction.
-     * @summary Revoke Account Grants Batch
-     * @param {AccountGrantsApiBatchRevokeRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Revoke an exact, bounded grant set in one audited transaction.
+         * @summary Revoke Account Grants Batch
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     batchRevoke(
-      requestParameters: AccountGrantsApiBatchRevokeRequest,
-      options?: RawAxiosRequestConfig
+      body: FDXAccountGrantBatchRevoke,
+      options: AccountGrantsApiBatchRevokeOptions
     ): Promise<FDXAccountGrantBatchRevokeResult> {
       return localVarFp
         .batchRevoke(
-          requestParameters.idempotencyKey,
-          requestParameters.body,
-          requestParameters.xCorrelationID,
-          requestParameters.xOperationID,
-          requestParameters.xFinaticEnvironment,
-          options
+          body,
+          options?.idempotencyKey,
+          options?.xCorrelationID,
+          options?.xOperationID,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Get one account grant for the current company account.
-     * @summary Get Account Grant
-     * @param {AccountGrantsApiGetRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    get(
-      requestParameters: AccountGrantsApiGetRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<FDXAccountGrant> {
+         * Get one account grant for the current company account.
+         * @summary Get Account Grant
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    get(grantId: string, options?: AccountGrantsApiGetOptions): Promise<FDXAccountGrant> {
       return localVarFp
-        .get(requestParameters.grantId, requestParameters.xFinaticEnvironment, options)
+        .get(grantId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * List account grants for the current company account.
-     * @summary List Account Grants
-     * @param {AccountGrantsApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    list(
-      requestParameters: AccountGrantsApiListRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<Array<FDXAccountGrant>> {
+         * List account grants for the current company account.
+         * @summary List Account Grants
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(options?: AccountGrantsApiListOptions): Promise<Array<FDXAccountGrant>> {
       return localVarFp
-        .list(requestParameters.xFinaticEnvironment, options)
+        .list(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Revoke one account grant for the current company account.  Callers that omit ``Idempotency-Key`` receive a stable server-managed grant scope, while explicit keys retain the stricter replay contract.
-     * @summary Revoke Account Grant
-     * @param {AccountGrantsApiRevokeRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    revoke(
-      requestParameters: AccountGrantsApiRevokeRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<FDXAccountGrant> {
+         * Revoke one account grant for the current company account.  Callers that omit ``Idempotency-Key`` receive a stable server-managed grant scope, while explicit keys retain the stricter replay contract.
+         * @summary Revoke Account Grant
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    revoke(grantId: string, options?: AccountGrantsApiRevokeOptions): Promise<FDXAccountGrant> {
       return localVarFp
         .revoke(
-          requestParameters.grantId,
-          requestParameters.idempotencyKey,
-          requestParameters.xCorrelationID,
-          requestParameters.xOperationID,
-          requestParameters.xFinaticEnvironment,
-          options
+          grantId,
+          options?.idempotencyKey,
+          options?.xCorrelationID,
+          options?.xOperationID,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Update mutable account grant fields.
-     * @summary Update Account Grant
-     * @param {AccountGrantsApiUpdateRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Update mutable account grant fields.
+         * @summary Update Account Grant
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     update(
-      requestParameters: AccountGrantsApiUpdateRequest,
-      options?: RawAxiosRequestConfig
+      grantId: string,
+      body: FDXAccountGrantUpdate,
+      options?: AccountGrantsApiUpdateOptions
     ): Promise<FDXAccountGrant> {
       return localVarFp
-        .update(
-          requestParameters.grantId,
-          requestParameters.body,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .update(grantId, body, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for batchRevoke operation in AccountGrantsApi.
+ * Options of batchRevoke in AccountGrantsApi: everything that is not a required positional argument.
  */
-export interface AccountGrantsApiBatchRevokeRequest {
+export interface AccountGrantsApiBatchRevokeOptions {
   readonly idempotencyKey: string;
-
-  readonly body: FDXAccountGrantBatchRevoke;
 
   readonly xCorrelationID?: string | null;
 
   readonly xOperationID?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for get operation in AccountGrantsApi.
+ * Options of get in AccountGrantsApi: everything that is not a required positional argument.
  */
-export interface AccountGrantsApiGetRequest {
-  readonly grantId: string;
-
+export interface AccountGrantsApiGetOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for list operation in AccountGrantsApi.
+ * Options of list in AccountGrantsApi: everything that is not a required positional argument.
  */
-export interface AccountGrantsApiListRequest {
+export interface AccountGrantsApiListOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for revoke operation in AccountGrantsApi.
+ * Options of revoke in AccountGrantsApi: everything that is not a required positional argument.
  */
-export interface AccountGrantsApiRevokeRequest {
-  readonly grantId: string;
-
+export interface AccountGrantsApiRevokeOptions {
   readonly idempotencyKey?: string | null;
 
   readonly xCorrelationID?: string | null;
@@ -691,17 +681,19 @@ export interface AccountGrantsApiRevokeRequest {
   readonly xOperationID?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for update operation in AccountGrantsApi.
+ * Options of update in AccountGrantsApi: everything that is not a required positional argument.
  */
-export interface AccountGrantsApiUpdateRequest {
-  readonly grantId: string;
-
-  readonly body: FDXAccountGrantUpdate;
-
+export interface AccountGrantsApiUpdateOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -711,22 +703,23 @@ export class AccountGrantsApi extends BaseAPI {
   /**
    * Revoke an exact, bounded grant set in one audited transaction.
    * @summary Revoke Account Grants Batch
-   * @param {AccountGrantsApiBatchRevokeRequest} requestParameters Request parameters.
+   * @param body
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
   public batchRevoke(
-    requestParameters: AccountGrantsApiBatchRevokeRequest,
-    options?: RawAxiosRequestConfig
+    body: FDXAccountGrantBatchRevoke,
+    options: AccountGrantsApiBatchRevokeOptions
   ) {
     return AccountGrantsApiFp(this.configuration)
       .batchRevoke(
-        requestParameters.idempotencyKey,
-        requestParameters.body,
-        requestParameters.xCorrelationID,
-        requestParameters.xOperationID,
-        requestParameters.xFinaticEnvironment,
-        options
+        body,
+        options?.idempotencyKey,
+        options?.xCorrelationID,
+        options?.xOperationID,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -734,48 +727,47 @@ export class AccountGrantsApi extends BaseAPI {
   /**
    * Get one account grant for the current company account.
    * @summary Get Account Grant
-   * @param {AccountGrantsApiGetRequest} requestParameters Request parameters.
+   * @param grantId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public get(requestParameters: AccountGrantsApiGetRequest, options?: RawAxiosRequestConfig) {
+  public get(grantId: string, options?: AccountGrantsApiGetOptions) {
     return AccountGrantsApiFp(this.configuration)
-      .get(requestParameters.grantId, requestParameters.xFinaticEnvironment, options)
+      .get(grantId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * List account grants for the current company account.
    * @summary List Account Grants
-   * @param {AccountGrantsApiListRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(
-    requestParameters: AccountGrantsApiListRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public list(options?: AccountGrantsApiListOptions) {
     return AccountGrantsApiFp(this.configuration)
-      .list(requestParameters.xFinaticEnvironment, options)
+      .list(options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Revoke one account grant for the current company account.  Callers that omit ``Idempotency-Key`` receive a stable server-managed grant scope, while explicit keys retain the stricter replay contract.
    * @summary Revoke Account Grant
-   * @param {AccountGrantsApiRevokeRequest} requestParameters Request parameters.
+   * @param grantId
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public revoke(requestParameters: AccountGrantsApiRevokeRequest, options?: RawAxiosRequestConfig) {
+  public revoke(grantId: string, options?: AccountGrantsApiRevokeOptions) {
     return AccountGrantsApiFp(this.configuration)
       .revoke(
-        requestParameters.grantId,
-        requestParameters.idempotencyKey,
-        requestParameters.xCorrelationID,
-        requestParameters.xOperationID,
-        requestParameters.xFinaticEnvironment,
-        options
+        grantId,
+        options?.idempotencyKey,
+        options?.xCorrelationID,
+        options?.xOperationID,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -783,18 +775,19 @@ export class AccountGrantsApi extends BaseAPI {
   /**
    * Update mutable account grant fields.
    * @summary Update Account Grant
-   * @param {AccountGrantsApiUpdateRequest} requestParameters Request parameters.
+   * @param grantId
+   * @param body
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public update(requestParameters: AccountGrantsApiUpdateRequest, options?: RawAxiosRequestConfig) {
+  public update(
+    grantId: string,
+    body: FDXAccountGrantUpdate,
+    options?: AccountGrantsApiUpdateOptions
+  ) {
     return AccountGrantsApiFp(this.configuration)
-      .update(
-        requestParameters.grantId,
-        requestParameters.body,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .update(grantId, body, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

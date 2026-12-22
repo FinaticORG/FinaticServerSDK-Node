@@ -748,132 +748,114 @@ export const PortfolioApiFactory = function (
   const localVarFp = PortfolioApiFp(configuration);
   return {
     /**
-     * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
-     * @summary Get Accounts Allocation
-     * @param {PortfolioApiAllocationRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    allocation(
-      requestParameters: PortfolioApiAllocationRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<AccountAllocation> {
+         * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+         * @summary Get Accounts Allocation
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    allocation(options?: PortfolioApiAllocationOptions): Promise<AccountAllocation> {
       return localVarFp
         .allocation(
-          requestParameters.asOf,
-          requestParameters.accountMode,
-          requestParameters.baseCurrency,
-          requestParameters.xFinaticEnvironment,
-          options
+          options?.asOf,
+          options?.accountMode,
+          options?.baseCurrency,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     *
-     * @summary Get Accounts Trading Behavior
-     * @param {PortfolioApiBehaviorRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    behavior(
-      requestParameters: PortfolioApiBehaviorRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<TradingBehavior> {
+         * 
+         * @summary Get Accounts Trading Behavior
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    behavior(options?: PortfolioApiBehaviorOptions): Promise<TradingBehavior> {
       return localVarFp
         .behavior(
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.accountMode,
-          requestParameters.xFinaticEnvironment,
-          options
+          options?.startDate,
+          options?.endDate,
+          options?.accountMode,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     *
-     * @summary Get Accounts Concentration
-     * @param {PortfolioApiConcentrationRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    concentration(
-      requestParameters: PortfolioApiConcentrationRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<PositionConcentration> {
+         * 
+         * @summary Get Accounts Concentration
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    concentration(options?: PortfolioApiConcentrationOptions): Promise<PositionConcentration> {
       return localVarFp
         .concentration(
-          requestParameters.asOf,
-          requestParameters.top,
-          requestParameters.accountMode,
-          requestParameters.xFinaticEnvironment,
-          options
+          options?.asOf,
+          options?.top,
+          options?.accountMode,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Realized P&L and trade statistics of every account the session can read.  An ESTIMATE (``basis: estimated_from_fills``): FIFO over each account\'s stored fills of equities, crypto and equity options, per currency, never converted. ``coverage`` says how many fills and instruments are included, the date range covered, whether coverage is ``sufficient`` for a headline, and lists ``unreconciledInstruments`` (fills-derived quantity or cost basis does not match the broker\'s): they are excluded from the totals and reported separately. ``realizedPnl`` is set only for a single currency, otherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
-     * @summary Get Accounts Realized Pnl
-     * @param {PortfolioApiRealizedPnlRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    realizedPnl(
-      requestParameters: PortfolioApiRealizedPnlRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<AccountRealizedPnl> {
+         * Realized P&L and trade statistics of every account the session can read.  An ESTIMATE (``basis: estimated_from_fills``): FIFO over each account\'s stored fills of equities, crypto and equity options, per currency, never converted. ``coverage`` says how many fills and instruments are included, the date range covered, whether coverage is ``sufficient`` for a headline, and lists ``unreconciledInstruments`` (fills-derived quantity or cost basis does not match the broker\'s): they are excluded from the totals and reported separately. ``realizedPnl`` is set only for a single currency, otherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+         * @summary Get Accounts Realized Pnl
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    realizedPnl(options?: PortfolioApiRealizedPnlOptions): Promise<AccountRealizedPnl> {
       return localVarFp
         .realizedPnl(
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.accountMode,
-          requestParameters.baseCurrency,
-          requestParameters.xFinaticEnvironment,
-          options
+          options?.startDate,
+          options?.endDate,
+          options?.accountMode,
+          options?.baseCurrency,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     *
-     * @summary Get Accounts Risk Adjusted Returns
-     * @param {PortfolioApiRiskAdjustedRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    riskAdjusted(
-      requestParameters: PortfolioApiRiskAdjustedRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<RiskAdjustedReturns> {
+         * 
+         * @summary Get Accounts Risk Adjusted Returns
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    riskAdjusted(options?: PortfolioApiRiskAdjustedOptions): Promise<RiskAdjustedReturns> {
       return localVarFp
         .riskAdjusted(
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.riskFreeRate,
-          requestParameters.accountMode,
-          requestParameters.xFinaticEnvironment,
-          options
+          options?.startDate,
+          options?.endDate,
+          options?.riskFreeRate,
+          options?.accountMode,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with ``baseCurrency``, which adds ``converted``: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: ``latestValueByCurrency`` has each currency\'s latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker\'s own history and proven to match the broker\'s balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account\'s grant.
-     * @summary Get Accounts Value History
-     * @param {PortfolioApiValueHistoryRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    valueHistory(
-      requestParameters: PortfolioApiValueHistoryRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<AccountValueHistory> {
+         * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with ``baseCurrency``, which adds ``converted``: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: ``latestValueByCurrency`` has each currency\'s latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker\'s own history and proven to match the broker\'s balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account\'s grant.
+         * @summary Get Accounts Value History
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    valueHistory(options?: PortfolioApiValueHistoryOptions): Promise<AccountValueHistory> {
       return localVarFp
         .valueHistory(
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.groupBy,
-          requestParameters.accountMode,
-          requestParameters.baseCurrency,
-          requestParameters.xFinaticEnvironment,
-          options
+          options?.startDate,
+          options?.endDate,
+          options?.groupBy,
+          options?.accountMode,
+          options?.baseCurrency,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
@@ -881,9 +863,9 @@ export const PortfolioApiFactory = function (
 };
 
 /**
- * Request parameters for allocation operation in PortfolioApi.
+ * Options of allocation in PortfolioApi: everything that is not a required positional argument.
  */
-export interface PortfolioApiAllocationRequest {
+export interface PortfolioApiAllocationOptions {
   /**
    * Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
    */
@@ -900,12 +882,15 @@ export interface PortfolioApiAllocationRequest {
   readonly baseCurrency?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for behavior operation in PortfolioApi.
+ * Options of behavior in PortfolioApi: everything that is not a required positional argument.
  */
-export interface PortfolioApiBehaviorRequest {
+export interface PortfolioApiBehaviorOptions {
   /**
    * Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
    */
@@ -922,12 +907,15 @@ export interface PortfolioApiBehaviorRequest {
   readonly accountMode?: BehaviorAccountModeEnum;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for concentration operation in PortfolioApi.
+ * Options of concentration in PortfolioApi: everything that is not a required positional argument.
  */
-export interface PortfolioApiConcentrationRequest {
+export interface PortfolioApiConcentrationOptions {
   /**
    * Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
    */
@@ -944,12 +932,15 @@ export interface PortfolioApiConcentrationRequest {
   readonly accountMode?: ConcentrationAccountModeEnum;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for realizedPnl operation in PortfolioApi.
+ * Options of realizedPnl in PortfolioApi: everything that is not a required positional argument.
  */
-export interface PortfolioApiRealizedPnlRequest {
+export interface PortfolioApiRealizedPnlOptions {
   /**
    * Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
    */
@@ -971,12 +962,15 @@ export interface PortfolioApiRealizedPnlRequest {
   readonly baseCurrency?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for riskAdjusted operation in PortfolioApi.
+ * Options of riskAdjusted in PortfolioApi: everything that is not a required positional argument.
  */
-export interface PortfolioApiRiskAdjustedRequest {
+export interface PortfolioApiRiskAdjustedOptions {
   /**
    * First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
    */
@@ -998,12 +992,15 @@ export interface PortfolioApiRiskAdjustedRequest {
   readonly accountMode?: RiskAdjustedAccountModeEnum;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for valueHistory operation in PortfolioApi.
+ * Options of valueHistory in PortfolioApi: everything that is not a required positional argument.
  */
-export interface PortfolioApiValueHistoryRequest {
+export interface PortfolioApiValueHistoryOptions {
   /**
    * First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
    */
@@ -1030,6 +1027,9 @@ export interface PortfolioApiValueHistoryRequest {
   readonly baseCurrency?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -1039,21 +1039,18 @@ export class PortfolioApi extends BaseAPI {
   /**
    * Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
    * @summary Get Accounts Allocation
-   * @param {PortfolioApiAllocationRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public allocation(
-    requestParameters: PortfolioApiAllocationRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public allocation(options?: PortfolioApiAllocationOptions) {
     return PortfolioApiFp(this.configuration)
       .allocation(
-        requestParameters.asOf,
-        requestParameters.accountMode,
-        requestParameters.baseCurrency,
-        requestParameters.xFinaticEnvironment,
-        options
+        options?.asOf,
+        options?.accountMode,
+        options?.baseCurrency,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1061,21 +1058,18 @@ export class PortfolioApi extends BaseAPI {
   /**
    *
    * @summary Get Accounts Trading Behavior
-   * @param {PortfolioApiBehaviorRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public behavior(
-    requestParameters: PortfolioApiBehaviorRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public behavior(options?: PortfolioApiBehaviorOptions) {
     return PortfolioApiFp(this.configuration)
       .behavior(
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.accountMode,
-        requestParameters.xFinaticEnvironment,
-        options
+        options?.startDate,
+        options?.endDate,
+        options?.accountMode,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1083,21 +1077,18 @@ export class PortfolioApi extends BaseAPI {
   /**
    *
    * @summary Get Accounts Concentration
-   * @param {PortfolioApiConcentrationRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public concentration(
-    requestParameters: PortfolioApiConcentrationRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public concentration(options?: PortfolioApiConcentrationOptions) {
     return PortfolioApiFp(this.configuration)
       .concentration(
-        requestParameters.asOf,
-        requestParameters.top,
-        requestParameters.accountMode,
-        requestParameters.xFinaticEnvironment,
-        options
+        options?.asOf,
+        options?.top,
+        options?.accountMode,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1105,22 +1096,19 @@ export class PortfolioApi extends BaseAPI {
   /**
    * Realized P&L and trade statistics of every account the session can read.  An ESTIMATE (``basis: estimated_from_fills``): FIFO over each account\'s stored fills of equities, crypto and equity options, per currency, never converted. ``coverage`` says how many fills and instruments are included, the date range covered, whether coverage is ``sufficient`` for a headline, and lists ``unreconciledInstruments`` (fills-derived quantity or cost basis does not match the broker\'s): they are excluded from the totals and reported separately. ``realizedPnl`` is set only for a single currency, otherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
    * @summary Get Accounts Realized Pnl
-   * @param {PortfolioApiRealizedPnlRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public realizedPnl(
-    requestParameters: PortfolioApiRealizedPnlRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public realizedPnl(options?: PortfolioApiRealizedPnlOptions) {
     return PortfolioApiFp(this.configuration)
       .realizedPnl(
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.accountMode,
-        requestParameters.baseCurrency,
-        requestParameters.xFinaticEnvironment,
-        options
+        options?.startDate,
+        options?.endDate,
+        options?.accountMode,
+        options?.baseCurrency,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1128,22 +1116,19 @@ export class PortfolioApi extends BaseAPI {
   /**
    *
    * @summary Get Accounts Risk Adjusted Returns
-   * @param {PortfolioApiRiskAdjustedRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public riskAdjusted(
-    requestParameters: PortfolioApiRiskAdjustedRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public riskAdjusted(options?: PortfolioApiRiskAdjustedOptions) {
     return PortfolioApiFp(this.configuration)
       .riskAdjusted(
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.riskFreeRate,
-        requestParameters.accountMode,
-        requestParameters.xFinaticEnvironment,
-        options
+        options?.startDate,
+        options?.endDate,
+        options?.riskFreeRate,
+        options?.accountMode,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1151,23 +1136,20 @@ export class PortfolioApi extends BaseAPI {
   /**
    * Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with ``baseCurrency``, which adds ``converted``: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: ``latestValueByCurrency`` has each currency\'s latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker\'s own history and proven to match the broker\'s balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account\'s grant.
    * @summary Get Accounts Value History
-   * @param {PortfolioApiValueHistoryRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public valueHistory(
-    requestParameters: PortfolioApiValueHistoryRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public valueHistory(options?: PortfolioApiValueHistoryOptions) {
     return PortfolioApiFp(this.configuration)
       .valueHistory(
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.groupBy,
-        requestParameters.accountMode,
-        requestParameters.baseCurrency,
-        requestParameters.xFinaticEnvironment,
-        options
+        options?.startDate,
+        options?.endDate,
+        options?.groupBy,
+        options?.accountMode,
+        options?.baseCurrency,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }

@@ -311,82 +311,75 @@ export const AccountsApiFactory = function (
   const localVarFp = AccountsApiFp(configuration);
   return {
     /**
-     * Get one broker account visible through an active account grant.
-     * @summary Get Account
-     * @param {AccountsApiGetRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    get(
-      requestParameters: AccountsApiGetRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<FDXV1Account> {
+         * Get one broker account visible through an active account grant.
+         * @summary Get Account
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    get(accountId: string, options?: AccountsApiGetOptions): Promise<FDXV1Account> {
       return localVarFp
-        .get(requestParameters.accountId, requestParameters.xFinaticEnvironment, options)
+        .get(accountId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * List broker accounts visible through active account grants.
-     * @summary List Accounts
-     * @param {AccountsApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    list(
-      requestParameters: AccountsApiListRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<Array<FDXV1Account>> {
+         * List broker accounts visible through active account grants.
+         * @summary List Accounts
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(options?: AccountsApiListOptions): Promise<Array<FDXV1Account>> {
       return localVarFp
-        .list(requestParameters.xFinaticEnvironment, options)
+        .list(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Get the account\'s broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog\'s ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
-     * @summary Get Account Risk Status
-     * @param {AccountsApiRiskStatusRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Get the account\'s broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog\'s ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
+         * @summary Get Account Risk Status
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     riskStatus(
-      requestParameters: AccountsApiRiskStatusRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      options?: AccountsApiRiskStatusOptions
     ): Promise<AccountRiskStatusResponse> {
       return localVarFp
-        .riskStatus(requestParameters.accountId, requestParameters.xFinaticEnvironment, options)
+        .riskStatus(accountId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for get operation in AccountsApi.
+ * Options of get in AccountsApi: everything that is not a required positional argument.
  */
-export interface AccountsApiGetRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AccountsApiGetOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for list operation in AccountsApi.
+ * Options of list in AccountsApi: everything that is not a required positional argument.
  */
-export interface AccountsApiListRequest {
+export interface AccountsApiListOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for riskStatus operation in AccountsApi.
+ * Options of riskStatus in AccountsApi: everything that is not a required positional argument.
  */
-export interface AccountsApiRiskStatusRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AccountsApiRiskStatusOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -396,42 +389,41 @@ export class AccountsApi extends BaseAPI {
   /**
    * Get one broker account visible through an active account grant.
    * @summary Get Account
-   * @param {AccountsApiGetRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public get(requestParameters: AccountsApiGetRequest, options?: RawAxiosRequestConfig) {
+  public get(accountId: string, options?: AccountsApiGetOptions) {
     return AccountsApiFp(this.configuration)
-      .get(requestParameters.accountId, requestParameters.xFinaticEnvironment, options)
+      .get(accountId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * List broker accounts visible through active account grants.
    * @summary List Accounts
-   * @param {AccountsApiListRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(requestParameters: AccountsApiListRequest = {}, options?: RawAxiosRequestConfig) {
+  public list(options?: AccountsApiListOptions) {
     return AccountsApiFp(this.configuration)
-      .list(requestParameters.xFinaticEnvironment, options)
+      .list(options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Get the account\'s broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog\'s ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
    * @summary Get Account Risk Status
-   * @param {AccountsApiRiskStatusRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public riskStatus(
-    requestParameters: AccountsApiRiskStatusRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public riskStatus(accountId: string, options?: AccountsApiRiskStatusOptions) {
     return AccountsApiFp(this.configuration)
-      .riskStatus(requestParameters.accountId, requestParameters.xFinaticEnvironment, options)
+      .riskStatus(accountId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

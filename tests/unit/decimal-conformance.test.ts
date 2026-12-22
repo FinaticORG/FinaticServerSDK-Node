@@ -138,7 +138,14 @@ describe('decimal vectors: serialize', () => {
     await finatic.createAccountOrder({
       accountId: 'a1',
       idempotencyKey: 'k1',
-      body: { order: { symbol: 'X', quantity: Number(c.double), price: Number(c.double), orderQty: Number(c.double) } },
+      body: {
+        order: {
+          symbol: 'X',
+          quantity: Number(c.double),
+          price: Number(c.double),
+          orderQty: Number(c.double),
+        },
+      },
     });
     const raw = String(requests[0]!.rawBody);
     expect(raw).toContain(`"price":${c.expect_wire_number},`);

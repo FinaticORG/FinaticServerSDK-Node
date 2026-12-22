@@ -1,4 +1,4 @@
-{{! Upstream openapi-generator v7.18.0 typescript-axios apiInner.mustache. The ONLY delta: operations return Promise<Data> instead of AxiosPromise<Data>;
+{{! Upstream openapi-generator v7.18.0 typescript-axios apiInner.mustache. Deltas: (1) operations return Promise<Data> instead of AxiosPromise<Data>; (2) the class methods take the one call shape every Finatic SDK shares: required params positionally (path ids, other required params, required body), then one options object with the rest (see FinaticORG/.github sdk-conformance/method-map.json);
     the SDK transport resolves each call to the unwrapped envelope data (src/utils/transport.ts). Re-extract and re-apply when the generator version changes. }}
 {{#withSeparateModelsAndApi}}
 /* tslint:disable */
@@ -54,6 +54,12 @@ export const {{classname}}AxiosParamCreator = function (configuration?: Configur
     {{#required}}
             // verify required parameter '{{paramName}}' is not null or undefined
             assertParamExists('{{nickname}}', '{{paramName}}', {{paramName}})
+    {{/required}}
+    {{^required}}
+    {{#vendorExtensions.x-finatic-required}}
+            // required by the API but passed in the options object (x-finatic-required)
+            assertParamExists('{{nickname}}', '{{paramName}}', {{paramName}})
+    {{/vendorExtensions.x-finatic-required}}
     {{/required}}
     {{/allParams}}
             const localVarPath = `{{{path}}}`{{#pathParams}}
@@ -302,9 +308,7 @@ export const {{classname}}Factory = function (configuration?: Configuration, bas
          * @summary {{&summary}}
          {{/summary}}
         {{#useSingleRequestParameter}}
-         {{#allParams.0}}
-         * @param {{=<% %>=}}{<%& classname %><%& operationIdCamelCase %>Request}<%={{ }}=%> requestParameters Request parameters.
-         {{/allParams.0}}
+         
         {{/useSingleRequestParameter}}
         {{^useSingleRequestParameter}}
          {{#allParams}}
@@ -316,8 +320,8 @@ export const {{classname}}Factory = function (configuration?: Configuration, bas
          * @throws {RequiredError}
          */
         {{#useSingleRequestParameter}}
-        {{nickname}}({{#allParams.0}}requestParameters: {{classname}}{{operationIdCamelCase}}Request{{^hasRequiredParams}} = {}{{/hasRequiredParams}}, {{/allParams.0}}options?: RawAxiosRequestConfig): Promise<{{{returnType}}}{{^returnType}}void{{/returnType}}> {
-            return localVarFp.{{nickname}}({{#allParams.0}}{{#allParams}}requestParameters.{{paramName}}, {{/allParams}}{{/allParams.0}}options).then((request) => request(axios, basePath));
+        {{nickname}}({{#allParams}}{{#required}}{{paramName}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{#isNullable}} | null{{/isNullable}}{{/isEnum}}, {{/required}}{{/allParams}}options{{^vendorExtensions.x-finatic-options-required}}?{{/vendorExtensions.x-finatic-options-required}}: {{classname}}{{operationIdCamelCase}}Options): Promise<{{{returnType}}}{{^returnType}}void{{/returnType}}> {
+            return localVarFp.{{nickname}}({{#allParams}}{{#required}}{{paramName}}{{/required}}{{^required}}options?.{{paramName}}{{/required}}, {{/allParams}}options?.request).then((request) => request(axios, basePath));
         },
         {{/useSingleRequestParameter}}
         {{^useSingleRequestParameter}}
@@ -342,9 +346,12 @@ export interface {{classname}}Interface {
      * @summary {{&summary}}
      {{/summary}}
      {{#useSingleRequestParameter}}
-     {{#allParams.0}}
-     * @param {{=<% %>=}}{<%& classname %><%& operationIdCamelCase %>Request}<%={{ }}=%> requestParameters Request parameters.
-     {{/allParams.0}}
+     {{#allParams}}
+     {{#required}}
+     * @param {{paramName}} {{description}}
+     {{/required}}
+     {{/allParams}}
+     * @param options Optional parameters and request overrides.
      {{/useSingleRequestParameter}}
      {{^useSingleRequestParameter}}
      {{#allParams}}
@@ -356,7 +363,7 @@ export interface {{classname}}Interface {
      * @throws {RequiredError}
      */
     {{#useSingleRequestParameter}}
-    {{nickname}}({{#allParams.0}}requestParameters{{^hasRequiredParams}}?{{/hasRequiredParams}}: {{classname}}{{operationIdCamelCase}}Request, {{/allParams.0}}options?: RawAxiosRequestConfig): Promise<{{{returnType}}}{{^returnType}}void{{/returnType}}>;
+    {{nickname}}({{#allParams}}{{#required}}{{paramName}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{#isNullable}} | null{{/isNullable}}{{/isEnum}}, {{/required}}{{/allParams}}options{{^vendorExtensions.x-finatic-options-required}}?{{/vendorExtensions.x-finatic-options-required}}: {{classname}}{{operationIdCamelCase}}Options): Promise<{{{returnType}}}{{^returnType}}void{{/returnType}}>;
     {{/useSingleRequestParameter}}
     {{^useSingleRequestParameter}}
     {{nickname}}({{#allParams}}{{paramName}}{{^required}}?{{/required}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{#isNullable}} | null{{/isNullable}}{{/isEnum}}, {{/allParams}}options?: RawAxiosRequestConfig): Promise<{{{returnType}}}{{^returnType}}void{{/returnType}}>;
@@ -368,25 +375,25 @@ export interface {{classname}}Interface {
 {{/withInterfaces}}
 {{#useSingleRequestParameter}}
 {{#operation}}
-{{#allParams.0}}
 /**
- * Request parameters for {{nickname}} operation in {{classname}}.
+ * Options of {{nickname}} in {{classname}}: everything that is not a required positional argument.
  */
-export interface {{classname}}{{operationIdCamelCase}}Request {
+export interface {{classname}}{{operationIdCamelCase}}Options {
     {{#allParams}}
+    {{^required}}
     {{#description}}
     /**
      * {{description}}
      */
     {{/description}}
-    readonly {{paramName}}{{^required}}?{{/required}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{#isNullable}} | null{{/isNullable}}{{/isEnum}}
-    {{^-last}}
+    readonly {{paramName}}{{^vendorExtensions.x-finatic-required}}?{{/vendorExtensions.x-finatic-required}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{#isNullable}} | null{{/isNullable}}{{/isEnum}}
 
-    {{/-last}}
+    {{/required}}
     {{/allParams}}
+    /** Override http request option. */
+    readonly request?: RawAxiosRequestConfig
 }
 
-{{/allParams.0}}
 {{/operation}}
 {{/useSingleRequestParameter}}
 /**
@@ -406,9 +413,12 @@ export class {{classname}} extends BaseAPI {
      * @summary {{&summary}}
      {{/summary}}
      {{#useSingleRequestParameter}}
-     {{#allParams.0}}
-     * @param {{=<% %>=}}{<%& classname %><%& operationIdCamelCase %>Request}<%={{ }}=%> requestParameters Request parameters.
-     {{/allParams.0}}
+     {{#allParams}}
+     {{#required}}
+     * @param {{paramName}} {{description}}
+     {{/required}}
+     {{/allParams}}
+     * @param options Optional parameters and request overrides.
      {{/useSingleRequestParameter}}
      {{^useSingleRequestParameter}}
      {{#allParams}}
@@ -420,8 +430,8 @@ export class {{classname}} extends BaseAPI {
      * @throws {RequiredError}
      */
     {{#useSingleRequestParameter}}
-    public {{nickname}}({{#allParams.0}}requestParameters: {{classname}}{{operationIdCamelCase}}Request{{^hasRequiredParams}} = {}{{/hasRequiredParams}}, {{/allParams.0}}options?: RawAxiosRequestConfig) {
-        return {{classname}}Fp(this.configuration).{{nickname}}({{#allParams.0}}{{#allParams}}requestParameters.{{paramName}}, {{/allParams}}{{/allParams.0}}options).then((request) => request(this.axios, this.basePath));
+    public {{nickname}}({{#allParams}}{{#required}}{{paramName}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{#isNullable}} | null{{/isNullable}}{{/isEnum}}, {{/required}}{{/allParams}}options{{^vendorExtensions.x-finatic-options-required}}?{{/vendorExtensions.x-finatic-options-required}}: {{classname}}{{operationIdCamelCase}}Options) {
+        return {{classname}}Fp(this.configuration).{{nickname}}({{#allParams}}{{#required}}{{paramName}}{{/required}}{{^required}}options?.{{paramName}}{{/required}}, {{/allParams}}options?.request).then((request) => request(this.axios, this.basePath));
     }
     {{/useSingleRequestParameter}}
     {{^useSingleRequestParameter}}

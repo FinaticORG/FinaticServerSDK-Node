@@ -54,8 +54,8 @@ export const PositionsApiAxiosParamCreator = function (configuration?: Configura
      * @summary Do Not Exercise Account Position
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} positionId Broker position or contract id from GET positions.
-     * @param {string} idempotencyKey
      * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -63,8 +63,8 @@ export const PositionsApiAxiosParamCreator = function (configuration?: Configura
     doNotExercise: async (
       accountId: string,
       positionId: string,
-      idempotencyKey: string,
       broker?: string | null,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
@@ -72,7 +72,7 @@ export const PositionsApiAxiosParamCreator = function (configuration?: Configura
       assertParamExists('doNotExercise', 'accountId', accountId);
       // verify required parameter 'positionId' is not null or undefined
       assertParamExists('doNotExercise', 'positionId', positionId);
-      // verify required parameter 'idempotencyKey' is not null or undefined
+      // required by the API but passed in the options object (x-finatic-required)
       assertParamExists('doNotExercise', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise`
         .replace(`{${'accountId'}}`, encodeURIComponent(String(accountId)))
@@ -125,8 +125,8 @@ export const PositionsApiAxiosParamCreator = function (configuration?: Configura
      * @summary Exercise Account Position
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} positionId Broker position or contract id from GET positions.
-     * @param {string} idempotencyKey
      * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -134,8 +134,8 @@ export const PositionsApiAxiosParamCreator = function (configuration?: Configura
     exercise: async (
       accountId: string,
       positionId: string,
-      idempotencyKey: string,
       broker?: string | null,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
@@ -143,7 +143,7 @@ export const PositionsApiAxiosParamCreator = function (configuration?: Configura
       assertParamExists('exercise', 'accountId', accountId);
       // verify required parameter 'positionId' is not null or undefined
       assertParamExists('exercise', 'positionId', positionId);
-      // verify required parameter 'idempotencyKey' is not null or undefined
+      // required by the API but passed in the options object (x-finatic-required)
       assertParamExists('exercise', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/accounts/{accountId}/positions/{position_id}/exercise`
         .replace(`{${'accountId'}}`, encodeURIComponent(String(accountId)))
@@ -278,8 +278,8 @@ export const PositionsApiFp = function (configuration?: Configuration) {
      * @summary Do Not Exercise Account Position
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} positionId Broker position or contract id from GET positions.
-     * @param {string} idempotencyKey
      * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -287,16 +287,16 @@ export const PositionsApiFp = function (configuration?: Configuration) {
     async doNotExercise(
       accountId: string,
       positionId: string,
-      idempotencyKey: string,
       broker?: string | null,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXPositionActionResult>> {
       const localVarAxiosArgs = await localVarAxiosParamCreator.doNotExercise(
         accountId,
         positionId,
-        idempotencyKey,
         broker,
+        idempotencyKey,
         xFinaticEnvironment,
         options
       );
@@ -316,8 +316,8 @@ export const PositionsApiFp = function (configuration?: Configuration) {
      * @summary Exercise Account Position
      * @param {string} accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
      * @param {string} positionId Broker position or contract id from GET positions.
-     * @param {string} idempotencyKey
      * @param {string | null} [broker] Optional broker id hint; must match account grant if set.
+     * @param {string} [idempotencyKey]
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -325,16 +325,16 @@ export const PositionsApiFp = function (configuration?: Configuration) {
     async exercise(
       accountId: string,
       positionId: string,
-      idempotencyKey: string,
       broker?: string | null,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<FDXPositionActionResult>> {
       const localVarAxiosArgs = await localVarAxiosParamCreator.exercise(
         accountId,
         positionId,
-        idempotencyKey,
         broker,
+        idempotencyKey,
         xFinaticEnvironment,
         options
       );
@@ -401,68 +401,67 @@ export const PositionsApiFactory = function (
   const localVarFp = PositionsApiFp(configuration);
   return {
     /**
-     * Tell the broker not to auto-exercise an option position.
-     * @summary Do Not Exercise Account Position
-     * @param {PositionsApiDoNotExerciseRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Tell the broker not to auto-exercise an option position.
+         * @summary Do Not Exercise Account Position
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     doNotExercise(
-      requestParameters: PositionsApiDoNotExerciseRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      positionId: string,
+      options: PositionsApiDoNotExerciseOptions
     ): Promise<FDXPositionActionResult> {
       return localVarFp
         .doNotExercise(
-          requestParameters.accountId,
-          requestParameters.positionId,
-          requestParameters.idempotencyKey,
-          requestParameters.broker,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          positionId,
+          options?.broker,
+          options?.idempotencyKey,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * Exercise a long option position (needs trading permission).
-     * @summary Exercise Account Position
-     * @param {PositionsApiExerciseRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Exercise a long option position (needs trading permission).
+         * @summary Exercise Account Position
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     exercise(
-      requestParameters: PositionsApiExerciseRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      positionId: string,
+      options: PositionsApiExerciseOptions
     ): Promise<FDXPositionActionResult> {
       return localVarFp
         .exercise(
-          requestParameters.accountId,
-          requestParameters.positionId,
-          requestParameters.idempotencyKey,
-          requestParameters.broker,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          positionId,
+          options?.broker,
+          options?.idempotencyKey,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * List account-scoped positions.
-     * @summary List Account Positions
-     * @param {PositionsApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    list(
-      requestParameters: PositionsApiListRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<Array<FDXBrokerPosition>> {
+         * List account-scoped positions.
+         * @summary List Account Positions
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    list(accountId: string, options?: PositionsApiListOptions): Promise<Array<FDXBrokerPosition>> {
       return localVarFp
         .list(
-          requestParameters.accountId,
-          requestParameters.limit,
-          requestParameters.offset,
-          requestParameters.pageToken,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.limit,
+          options?.offset,
+          options?.pageToken,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
@@ -470,62 +469,43 @@ export const PositionsApiFactory = function (
 };
 
 /**
- * Request parameters for doNotExercise operation in PositionsApi.
+ * Options of doNotExercise in PositionsApi: everything that is not a required positional argument.
  */
-export interface PositionsApiDoNotExerciseRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  /**
-   * Broker position or contract id from GET positions.
-   */
-  readonly positionId: string;
-
-  readonly idempotencyKey: string;
-
+export interface PositionsApiDoNotExerciseOptions {
   /**
    * Optional broker id hint; must match account grant if set.
    */
   readonly broker?: string | null;
 
+  readonly idempotencyKey: string;
+
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for exercise operation in PositionsApi.
+ * Options of exercise in PositionsApi: everything that is not a required positional argument.
  */
-export interface PositionsApiExerciseRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
-  /**
-   * Broker position or contract id from GET positions.
-   */
-  readonly positionId: string;
-
-  readonly idempotencyKey: string;
-
+export interface PositionsApiExerciseOptions {
   /**
    * Optional broker id hint; must match account grant if set.
    */
   readonly broker?: string | null;
 
+  readonly idempotencyKey: string;
+
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for list operation in PositionsApi.
+ * Options of list in PositionsApi: everything that is not a required positional argument.
  */
-export interface PositionsApiListRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface PositionsApiListOptions {
   readonly limit?: number;
 
   /**
@@ -539,6 +519,9 @@ export interface PositionsApiListRequest {
   readonly pageToken?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -548,22 +531,25 @@ export class PositionsApi extends BaseAPI {
   /**
    * Tell the broker not to auto-exercise an option position.
    * @summary Do Not Exercise Account Position
-   * @param {PositionsApiDoNotExerciseRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param positionId Broker position or contract id from GET positions.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
   public doNotExercise(
-    requestParameters: PositionsApiDoNotExerciseRequest,
-    options?: RawAxiosRequestConfig
+    accountId: string,
+    positionId: string,
+    options: PositionsApiDoNotExerciseOptions
   ) {
     return PositionsApiFp(this.configuration)
       .doNotExercise(
-        requestParameters.accountId,
-        requestParameters.positionId,
-        requestParameters.idempotencyKey,
-        requestParameters.broker,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        positionId,
+        options?.broker,
+        options?.idempotencyKey,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -571,19 +557,21 @@ export class PositionsApi extends BaseAPI {
   /**
    * Exercise a long option position (needs trading permission).
    * @summary Exercise Account Position
-   * @param {PositionsApiExerciseRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param positionId Broker position or contract id from GET positions.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public exercise(requestParameters: PositionsApiExerciseRequest, options?: RawAxiosRequestConfig) {
+  public exercise(accountId: string, positionId: string, options: PositionsApiExerciseOptions) {
     return PositionsApiFp(this.configuration)
       .exercise(
-        requestParameters.accountId,
-        requestParameters.positionId,
-        requestParameters.idempotencyKey,
-        requestParameters.broker,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        positionId,
+        options?.broker,
+        options?.idempotencyKey,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -591,19 +579,20 @@ export class PositionsApi extends BaseAPI {
   /**
    * List account-scoped positions.
    * @summary List Account Positions
-   * @param {PositionsApiListRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(requestParameters: PositionsApiListRequest, options?: RawAxiosRequestConfig) {
+  public list(accountId: string, options?: PositionsApiListOptions) {
     return PositionsApiFp(this.configuration)
       .list(
-        requestParameters.accountId,
-        requestParameters.limit,
-        requestParameters.offset,
-        requestParameters.pageToken,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.limit,
+        options?.offset,
+        options?.pageToken,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }

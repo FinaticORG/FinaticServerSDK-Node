@@ -130,7 +130,9 @@ describe('transport retries', () => {
   });
 
   it('gives up after maxRetries and rejects with the last error', async () => {
-    const { finatic, requests, sleeps } = client(Array.from({ length: 5 }, () => ({ status: 503 })));
+    const { finatic, requests, sleeps } = client(
+      Array.from({ length: 5 }, () => ({ status: 503 }))
+    );
     await expect(finatic.accounts.list()).rejects.toMatchObject({
       name: 'FinaticApiError',
       status: 503,

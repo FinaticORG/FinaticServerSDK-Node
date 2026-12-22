@@ -745,131 +745,128 @@ export const AnalyticsApiFactory = function (
   const localVarFp = AnalyticsApiFp(configuration);
   return {
     /**
-     * One account\'s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
-     * @summary Get Account Allocation
-     * @param {AnalyticsApiAllocationRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * One account\'s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
+         * @summary Get Account Allocation
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     allocation(
-      requestParameters: AnalyticsApiAllocationRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      options?: AnalyticsApiAllocationOptions
     ): Promise<AccountAllocation> {
       return localVarFp
         .allocation(
-          requestParameters.accountId,
-          requestParameters.asOf,
-          requestParameters.baseCurrency,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.asOf,
+          options?.baseCurrency,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     *
-     * @summary Get Account Trading Behavior
-     * @param {AnalyticsApiBehaviorRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    behavior(
-      requestParameters: AnalyticsApiBehaviorRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<TradingBehavior> {
+         * 
+         * @summary Get Account Trading Behavior
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    behavior(accountId: string, options?: AnalyticsApiBehaviorOptions): Promise<TradingBehavior> {
       return localVarFp
         .behavior(
-          requestParameters.accountId,
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.startDate,
+          options?.endDate,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     *
-     * @summary Get Account Concentration
-     * @param {AnalyticsApiConcentrationRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * 
+         * @summary Get Account Concentration
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     concentration(
-      requestParameters: AnalyticsApiConcentrationRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      options?: AnalyticsApiConcentrationOptions
     ): Promise<PositionConcentration> {
       return localVarFp
         .concentration(
-          requestParameters.accountId,
-          requestParameters.asOf,
-          requestParameters.top,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.asOf,
+          options?.top,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * One account\'s ESTIMATED realized P&L and trade statistics (FIFO).  Computed from the fills Finatic holds (``basis: estimated_from_fills``), with ``coverage`` and ``unreconciledInstruments`` as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
-     * @summary Get Account Realized Pnl
-     * @param {AnalyticsApiRealizedPnlRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * One account\'s ESTIMATED realized P&L and trade statistics (FIFO).  Computed from the fills Finatic holds (``basis: estimated_from_fills``), with ``coverage`` and ``unreconciledInstruments`` as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
+         * @summary Get Account Realized Pnl
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     realizedPnl(
-      requestParameters: AnalyticsApiRealizedPnlRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      options?: AnalyticsApiRealizedPnlOptions
     ): Promise<AccountRealizedPnl> {
       return localVarFp
         .realizedPnl(
-          requestParameters.accountId,
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.baseCurrency,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.startDate,
+          options?.endDate,
+          options?.baseCurrency,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     *
-     * @summary Get Account Risk Adjusted Returns
-     * @param {AnalyticsApiRiskAdjustedRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * 
+         * @summary Get Account Risk Adjusted Returns
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     riskAdjusted(
-      requestParameters: AnalyticsApiRiskAdjustedRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      options?: AnalyticsApiRiskAdjustedOptions
     ): Promise<RiskAdjustedReturns> {
       return localVarFp
         .riskAdjusted(
-          requestParameters.accountId,
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.riskFreeRate,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.startDate,
+          options?.endDate,
+          options?.riskFreeRate,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
     /**
-     * One account\'s value over time with time-weighted returns.  Daily snapshots of synced balances in the account\'s reported currency; days without a snapshot are null. Returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals (``netExternalFlows``). Needs the BALANCES data cluster.
-     * @summary Get Account Value History
-     * @param {AnalyticsApiValueHistoryRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * One account\'s value over time with time-weighted returns.  Daily snapshots of synced balances in the account\'s reported currency; days without a snapshot are null. Returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals (``netExternalFlows``). Needs the BALANCES data cluster.
+         * @summary Get Account Value History
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     valueHistory(
-      requestParameters: AnalyticsApiValueHistoryRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      options?: AnalyticsApiValueHistoryOptions
     ): Promise<AccountValueHistory> {
       return localVarFp
         .valueHistory(
-          requestParameters.accountId,
-          requestParameters.startDate,
-          requestParameters.endDate,
-          requestParameters.baseCurrency,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.startDate,
+          options?.endDate,
+          options?.baseCurrency,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
@@ -877,14 +874,9 @@ export const AnalyticsApiFactory = function (
 };
 
 /**
- * Request parameters for allocation operation in AnalyticsApi.
+ * Options of allocation in AnalyticsApi: everything that is not a required positional argument.
  */
-export interface AnalyticsApiAllocationRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AnalyticsApiAllocationOptions {
   /**
    * Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
    */
@@ -896,17 +888,15 @@ export interface AnalyticsApiAllocationRequest {
   readonly baseCurrency?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for behavior operation in AnalyticsApi.
+ * Options of behavior in AnalyticsApi: everything that is not a required positional argument.
  */
-export interface AnalyticsApiBehaviorRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AnalyticsApiBehaviorOptions {
   /**
    * Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
    */
@@ -918,17 +908,15 @@ export interface AnalyticsApiBehaviorRequest {
   readonly endDate?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for concentration operation in AnalyticsApi.
+ * Options of concentration in AnalyticsApi: everything that is not a required positional argument.
  */
-export interface AnalyticsApiConcentrationRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AnalyticsApiConcentrationOptions {
   /**
    * Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
    */
@@ -940,17 +928,15 @@ export interface AnalyticsApiConcentrationRequest {
   readonly top?: number;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for realizedPnl operation in AnalyticsApi.
+ * Options of realizedPnl in AnalyticsApi: everything that is not a required positional argument.
  */
-export interface AnalyticsApiRealizedPnlRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AnalyticsApiRealizedPnlOptions {
   /**
    * Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
    */
@@ -967,17 +953,15 @@ export interface AnalyticsApiRealizedPnlRequest {
   readonly baseCurrency?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for riskAdjusted operation in AnalyticsApi.
+ * Options of riskAdjusted in AnalyticsApi: everything that is not a required positional argument.
  */
-export interface AnalyticsApiRiskAdjustedRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AnalyticsApiRiskAdjustedOptions {
   /**
    * First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
    */
@@ -994,17 +978,15 @@ export interface AnalyticsApiRiskAdjustedRequest {
   readonly riskFreeRate?: number | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for valueHistory operation in AnalyticsApi.
+ * Options of valueHistory in AnalyticsApi: everything that is not a required positional argument.
  */
-export interface AnalyticsApiValueHistoryRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface AnalyticsApiValueHistoryOptions {
   /**
    * First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
    */
@@ -1021,6 +1003,9 @@ export interface AnalyticsApiValueHistoryRequest {
   readonly baseCurrency?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -1030,21 +1015,19 @@ export class AnalyticsApi extends BaseAPI {
   /**
    * One account\'s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
    * @summary Get Account Allocation
-   * @param {AnalyticsApiAllocationRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public allocation(
-    requestParameters: AnalyticsApiAllocationRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public allocation(accountId: string, options?: AnalyticsApiAllocationOptions) {
     return AnalyticsApiFp(this.configuration)
       .allocation(
-        requestParameters.accountId,
-        requestParameters.asOf,
-        requestParameters.baseCurrency,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.asOf,
+        options?.baseCurrency,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1052,18 +1035,19 @@ export class AnalyticsApi extends BaseAPI {
   /**
    *
    * @summary Get Account Trading Behavior
-   * @param {AnalyticsApiBehaviorRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public behavior(requestParameters: AnalyticsApiBehaviorRequest, options?: RawAxiosRequestConfig) {
+  public behavior(accountId: string, options?: AnalyticsApiBehaviorOptions) {
     return AnalyticsApiFp(this.configuration)
       .behavior(
-        requestParameters.accountId,
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.startDate,
+        options?.endDate,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1071,21 +1055,19 @@ export class AnalyticsApi extends BaseAPI {
   /**
    *
    * @summary Get Account Concentration
-   * @param {AnalyticsApiConcentrationRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public concentration(
-    requestParameters: AnalyticsApiConcentrationRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public concentration(accountId: string, options?: AnalyticsApiConcentrationOptions) {
     return AnalyticsApiFp(this.configuration)
       .concentration(
-        requestParameters.accountId,
-        requestParameters.asOf,
-        requestParameters.top,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.asOf,
+        options?.top,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1093,22 +1075,20 @@ export class AnalyticsApi extends BaseAPI {
   /**
    * One account\'s ESTIMATED realized P&L and trade statistics (FIFO).  Computed from the fills Finatic holds (``basis: estimated_from_fills``), with ``coverage`` and ``unreconciledInstruments`` as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
    * @summary Get Account Realized Pnl
-   * @param {AnalyticsApiRealizedPnlRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public realizedPnl(
-    requestParameters: AnalyticsApiRealizedPnlRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public realizedPnl(accountId: string, options?: AnalyticsApiRealizedPnlOptions) {
     return AnalyticsApiFp(this.configuration)
       .realizedPnl(
-        requestParameters.accountId,
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.baseCurrency,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.startDate,
+        options?.endDate,
+        options?.baseCurrency,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1116,22 +1096,20 @@ export class AnalyticsApi extends BaseAPI {
   /**
    *
    * @summary Get Account Risk Adjusted Returns
-   * @param {AnalyticsApiRiskAdjustedRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public riskAdjusted(
-    requestParameters: AnalyticsApiRiskAdjustedRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public riskAdjusted(accountId: string, options?: AnalyticsApiRiskAdjustedOptions) {
     return AnalyticsApiFp(this.configuration)
       .riskAdjusted(
-        requestParameters.accountId,
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.riskFreeRate,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.startDate,
+        options?.endDate,
+        options?.riskFreeRate,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }
@@ -1139,22 +1117,20 @@ export class AnalyticsApi extends BaseAPI {
   /**
    * One account\'s value over time with time-weighted returns.  Daily snapshots of synced balances in the account\'s reported currency; days without a snapshot are null. Returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals (``netExternalFlows``). Needs the BALANCES data cluster.
    * @summary Get Account Value History
-   * @param {AnalyticsApiValueHistoryRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public valueHistory(
-    requestParameters: AnalyticsApiValueHistoryRequest,
-    options?: RawAxiosRequestConfig
-  ) {
+  public valueHistory(accountId: string, options?: AnalyticsApiValueHistoryOptions) {
     return AnalyticsApiFp(this.configuration)
       .valueHistory(
-        requestParameters.accountId,
-        requestParameters.startDate,
-        requestParameters.endDate,
-        requestParameters.baseCurrency,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.startDate,
+        options?.endDate,
+        options?.baseCurrency,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }

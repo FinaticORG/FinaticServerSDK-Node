@@ -55,20 +55,20 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
      * Revoke caller access user-wide and queue orphaned connections.  Requires a device-bound Finatic session established by the calling company. The Finatic/Supabase identity and historical records are always preserved. A sibling company anywhere in the user\'s active grant union prevents all connection cleanup; only the caller\'s grants are then revoked.  The Idempotency-Key is scoped to the caller and environment. A same-key retry for this user replays the original result, while reusing the key for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
      * @summary Offboard User
      * @param {string} userId Stable Finatic end-user UUID
-     * @param {string} idempotencyKey Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
+     * @param {string} [idempotencyKey] Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     offboard: async (
       userId: string,
-      idempotencyKey: string,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'userId' is not null or undefined
       assertParamExists('offboard', 'userId', userId);
-      // verify required parameter 'idempotencyKey' is not null or undefined
+      // required by the API but passed in the options object (x-finatic-required)
       assertParamExists('offboard', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/users/{userId}/offboarding`.replace(
         `{${'userId'}}`,
@@ -117,25 +117,25 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
      * Offboard only the broker connection selected by a public account ID.
      * @summary Offboard Broker Connection
      * @param {string} userId Stable Finatic end-user UUID
-     * @param {string} idempotencyKey Client-generated retry key scoped to the calling company, environment, user, and selected account.
      * @param {BrokerConnectionOffboardingRequest} body
+     * @param {string} [idempotencyKey] Client-generated retry key scoped to the calling company, environment, user, and selected account.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     offboardBrokerConnections: async (
       userId: string,
-      idempotencyKey: string,
       body: BrokerConnectionOffboardingRequest,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
       // verify required parameter 'userId' is not null or undefined
       assertParamExists('offboardBrokerConnections', 'userId', userId);
-      // verify required parameter 'idempotencyKey' is not null or undefined
-      assertParamExists('offboardBrokerConnections', 'idempotencyKey', idempotencyKey);
       // verify required parameter 'body' is not null or undefined
       assertParamExists('offboardBrokerConnections', 'body', body);
+      // required by the API but passed in the options object (x-finatic-required)
+      assertParamExists('offboardBrokerConnections', 'idempotencyKey', idempotencyKey);
       const localVarPath = `/api/v1/users/{userId}/broker-connections/offboarding`.replace(
         `{${'userId'}}`,
         encodeURIComponent(String(userId))
@@ -198,14 +198,14 @@ export const UsersApiFp = function (configuration?: Configuration) {
      * Revoke caller access user-wide and queue orphaned connections.  Requires a device-bound Finatic session established by the calling company. The Finatic/Supabase identity and historical records are always preserved. A sibling company anywhere in the user\'s active grant union prevents all connection cleanup; only the caller\'s grants are then revoked.  The Idempotency-Key is scoped to the caller and environment. A same-key retry for this user replays the original result, while reusing the key for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
      * @summary Offboard User
      * @param {string} userId Stable Finatic end-user UUID
-     * @param {string} idempotencyKey Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
+     * @param {string} [idempotencyKey] Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async offboard(
       userId: string,
-      idempotencyKey: string,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<UserOffboardingResult>> {
@@ -230,16 +230,16 @@ export const UsersApiFp = function (configuration?: Configuration) {
      * Offboard only the broker connection selected by a public account ID.
      * @summary Offboard Broker Connection
      * @param {string} userId Stable Finatic end-user UUID
-     * @param {string} idempotencyKey Client-generated retry key scoped to the calling company, environment, user, and selected account.
      * @param {BrokerConnectionOffboardingRequest} body
+     * @param {string} [idempotencyKey] Client-generated retry key scoped to the calling company, environment, user, and selected account.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async offboardBrokerConnections(
       userId: string,
-      idempotencyKey: string,
       body: BrokerConnectionOffboardingRequest,
+      idempotencyKey?: string,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<
@@ -247,8 +247,8 @@ export const UsersApiFp = function (configuration?: Configuration) {
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.offboardBrokerConnections(
         userId,
-        idempotencyKey,
         body,
+        idempotencyKey,
         xFinaticEnvironment,
         options
       );
@@ -278,43 +278,36 @@ export const UsersApiFactory = function (
   const localVarFp = UsersApiFp(configuration);
   return {
     /**
-     * Revoke caller access user-wide and queue orphaned connections.  Requires a device-bound Finatic session established by the calling company. The Finatic/Supabase identity and historical records are always preserved. A sibling company anywhere in the user\'s active grant union prevents all connection cleanup; only the caller\'s grants are then revoked.  The Idempotency-Key is scoped to the caller and environment. A same-key retry for this user replays the original result, while reusing the key for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
-     * @summary Offboard User
-     * @param {UsersApiOffboardRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    offboard(
-      requestParameters: UsersApiOffboardRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<UserOffboardingResult> {
+         * Revoke caller access user-wide and queue orphaned connections.  Requires a device-bound Finatic session established by the calling company. The Finatic/Supabase identity and historical records are always preserved. A sibling company anywhere in the user\'s active grant union prevents all connection cleanup; only the caller\'s grants are then revoked.  The Idempotency-Key is scoped to the caller and environment. A same-key retry for this user replays the original result, while reusing the key for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
+         * @summary Offboard User
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    offboard(userId: string, options: UsersApiOffboardOptions): Promise<UserOffboardingResult> {
       return localVarFp
-        .offboard(
-          requestParameters.userId,
-          requestParameters.idempotencyKey,
-          requestParameters.xFinaticEnvironment,
-          options
-        )
+        .offboard(userId, options?.idempotencyKey, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Offboard only the broker connection selected by a public account ID.
-     * @summary Offboard Broker Connection
-     * @param {UsersApiOffboardBrokerConnectionsRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * Offboard only the broker connection selected by a public account ID.
+         * @summary Offboard Broker Connection
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     offboardBrokerConnections(
-      requestParameters: UsersApiOffboardBrokerConnectionsRequest,
-      options?: RawAxiosRequestConfig
+      userId: string,
+      body: BrokerConnectionOffboardingRequest,
+      options: UsersApiOffboardBrokerConnectionsOptions
     ): Promise<BrokerConnectionOffboardingResult> {
       return localVarFp
         .offboardBrokerConnections(
-          requestParameters.userId,
-          requestParameters.idempotencyKey,
-          requestParameters.body,
-          requestParameters.xFinaticEnvironment,
-          options
+          userId,
+          body,
+          options?.idempotencyKey,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
@@ -322,39 +315,33 @@ export const UsersApiFactory = function (
 };
 
 /**
- * Request parameters for offboard operation in UsersApi.
+ * Options of offboard in UsersApi: everything that is not a required positional argument.
  */
-export interface UsersApiOffboardRequest {
-  /**
-   * Stable Finatic end-user UUID
-   */
-  readonly userId: string;
-
+export interface UsersApiOffboardOptions {
   /**
    * Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
    */
   readonly idempotencyKey: string;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for offboardBrokerConnections operation in UsersApi.
+ * Options of offboardBrokerConnections in UsersApi: everything that is not a required positional argument.
  */
-export interface UsersApiOffboardBrokerConnectionsRequest {
-  /**
-   * Stable Finatic end-user UUID
-   */
-  readonly userId: string;
-
+export interface UsersApiOffboardBrokerConnectionsOptions {
   /**
    * Client-generated retry key scoped to the calling company, environment, user, and selected account.
    */
   readonly idempotencyKey: string;
 
-  readonly body: BrokerConnectionOffboardingRequest;
-
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -364,39 +351,38 @@ export class UsersApi extends BaseAPI {
   /**
    * Revoke caller access user-wide and queue orphaned connections.  Requires a device-bound Finatic session established by the calling company. The Finatic/Supabase identity and historical records are always preserved. A sibling company anywhere in the user\'s active grant union prevents all connection cleanup; only the caller\'s grants are then revoked.  The Idempotency-Key is scoped to the caller and environment. A same-key retry for this user replays the original result, while reusing the key for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
    * @summary Offboard User
-   * @param {UsersApiOffboardRequest} requestParameters Request parameters.
+   * @param userId Stable Finatic end-user UUID
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public offboard(requestParameters: UsersApiOffboardRequest, options?: RawAxiosRequestConfig) {
+  public offboard(userId: string, options: UsersApiOffboardOptions) {
     return UsersApiFp(this.configuration)
-      .offboard(
-        requestParameters.userId,
-        requestParameters.idempotencyKey,
-        requestParameters.xFinaticEnvironment,
-        options
-      )
+      .offboard(userId, options?.idempotencyKey, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Offboard only the broker connection selected by a public account ID.
    * @summary Offboard Broker Connection
-   * @param {UsersApiOffboardBrokerConnectionsRequest} requestParameters Request parameters.
+   * @param userId Stable Finatic end-user UUID
+   * @param body
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
   public offboardBrokerConnections(
-    requestParameters: UsersApiOffboardBrokerConnectionsRequest,
-    options?: RawAxiosRequestConfig
+    userId: string,
+    body: BrokerConnectionOffboardingRequest,
+    options: UsersApiOffboardBrokerConnectionsOptions
   ) {
     return UsersApiFp(this.configuration)
       .offboardBrokerConnections(
-        requestParameters.userId,
-        requestParameters.idempotencyKey,
-        requestParameters.body,
-        requestParameters.xFinaticEnvironment,
-        options
+        userId,
+        body,
+        options?.idempotencyKey,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }

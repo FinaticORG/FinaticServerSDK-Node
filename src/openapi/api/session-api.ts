@@ -415,107 +415,86 @@ export const SessionApiFactory = function (
   const localVarFp = SessionApiFp(configuration);
   return {
     /**
-     * Initialize a new session with company API key.
-     * @summary Init Session
-     * @param {SessionApiInitRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    init(
-      requestParameters: SessionApiInitRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<TokenResponseData> {
+         * Initialize a new session with company API key.
+         * @summary Init Session
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    init(options?: SessionApiInitOptions): Promise<TokenResponseData> {
       return localVarFp
-        .init(requestParameters.xFinaticEnvironment, options)
+        .init(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Get a portal URL with token for a session.  The session must be in ACTIVE or AUTHENTICATING state and the request must come from the same device that initiated the session. Device info is automatically validated from the request.
-     * @summary Get Portal Url
-     * @param {SessionApiPortalUrlRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    portalUrl(
-      requestParameters: SessionApiPortalUrlRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<PortalUrlResponse> {
+         * Get a portal URL with token for a session.  The session must be in ACTIVE or AUTHENTICATING state and the request must come from the same device that initiated the session. Device info is automatically validated from the request.
+         * @summary Get Portal Url
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    portalUrl(sessionId: string, options?: SessionApiPortalUrlOptions): Promise<PortalUrlResponse> {
       return localVarFp
-        .portalUrl(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+        .portalUrl(sessionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Start a session with a one-time token.
-     * @summary Start Session
-     * @param {SessionApiStartRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    start(
-      requestParameters: SessionApiStartRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<SessionResponseData> {
+         * Start a session with a one-time token.
+         * @summary Start Session
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    start(oneTimeToken: string, options?: SessionApiStartOptions): Promise<SessionResponseData> {
       return localVarFp
-        .start(
-          requestParameters.oneTimeToken,
-          requestParameters.xFinaticEnvironment,
-          requestParameters.body,
-          options
-        )
+        .start(oneTimeToken, options?.xFinaticEnvironment, options?.body, options?.request)
         .then((request) => request(axios, basePath));
     },
     /**
-     * Get user information for a completed session.  This endpoint is designed for server SDKs to retrieve user information after successful OTP verification.   Security: - Requires valid session in ACTIVE state - Validates device fingerprint binding - Only accessible to authenticated sessions with user_id - Validates that header session_id matches path session_id
-     * @summary Get Session User
-     * @param {SessionApiUserRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    user(
-      requestParameters: SessionApiUserRequest,
-      options?: RawAxiosRequestConfig
-    ): Promise<SessionUserResponse> {
+         * Get user information for a completed session.  This endpoint is designed for server SDKs to retrieve user information after successful OTP verification.   Security: - Requires valid session in ACTIVE state - Validates device fingerprint binding - Only accessible to authenticated sessions with user_id - Validates that header session_id matches path session_id
+         * @summary Get Session User
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    user(sessionId: string, options?: SessionApiUserOptions): Promise<SessionUserResponse> {
       return localVarFp
-        .user(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+        .user(sessionId, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for init operation in SessionApi.
+ * Options of init in SessionApi: everything that is not a required positional argument.
  */
-export interface SessionApiInitRequest {
+export interface SessionApiInitOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for portalUrl operation in SessionApi.
+ * Options of portalUrl in SessionApi: everything that is not a required positional argument.
  */
-export interface SessionApiPortalUrlRequest {
-  /**
-   * Session ID
-   */
-  readonly sessionId: string;
-
+export interface SessionApiPortalUrlOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for start operation in SessionApi.
+ * Options of start in SessionApi: everything that is not a required positional argument.
  */
-export interface SessionApiStartRequest {
-  /**
-   * One-time use token obtained from init_session endpoint to authenticate and start the session
-   */
-  readonly oneTimeToken: string;
-
+export interface SessionApiStartOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
@@ -525,21 +504,22 @@ export interface SessionApiStartRequest {
    * Session start request containing optional user ID to associate with the session
    */
   readonly body?: SessionStartRequest | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
- * Request parameters for user operation in SessionApi.
+ * Options of user in SessionApi: everything that is not a required positional argument.
  */
-export interface SessionApiUserRequest {
-  /**
-   * Session ID
-   */
-  readonly sessionId: string;
-
+export interface SessionApiUserOptions {
   /**
    * Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
    */
   readonly xFinaticEnvironment?: FinaticEnvironment;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -549,57 +529,55 @@ export class SessionApi extends BaseAPI {
   /**
    * Initialize a new session with company API key.
    * @summary Init Session
-   * @param {SessionApiInitRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public init(requestParameters: SessionApiInitRequest = {}, options?: RawAxiosRequestConfig) {
+  public init(options?: SessionApiInitOptions) {
     return SessionApiFp(this.configuration)
-      .init(requestParameters.xFinaticEnvironment, options)
+      .init(options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Get a portal URL with token for a session.  The session must be in ACTIVE or AUTHENTICATING state and the request must come from the same device that initiated the session. Device info is automatically validated from the request.
    * @summary Get Portal Url
-   * @param {SessionApiPortalUrlRequest} requestParameters Request parameters.
+   * @param sessionId Session ID
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public portalUrl(requestParameters: SessionApiPortalUrlRequest, options?: RawAxiosRequestConfig) {
+  public portalUrl(sessionId: string, options?: SessionApiPortalUrlOptions) {
     return SessionApiFp(this.configuration)
-      .portalUrl(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+      .portalUrl(sessionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Start a session with a one-time token.
    * @summary Start Session
-   * @param {SessionApiStartRequest} requestParameters Request parameters.
+   * @param oneTimeToken One-time use token obtained from init_session endpoint to authenticate and start the session
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public start(requestParameters: SessionApiStartRequest, options?: RawAxiosRequestConfig) {
+  public start(oneTimeToken: string, options?: SessionApiStartOptions) {
     return SessionApiFp(this.configuration)
-      .start(
-        requestParameters.oneTimeToken,
-        requestParameters.xFinaticEnvironment,
-        requestParameters.body,
-        options
-      )
+      .start(oneTimeToken, options?.xFinaticEnvironment, options?.body, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * Get user information for a completed session.  This endpoint is designed for server SDKs to retrieve user information after successful OTP verification.   Security: - Requires valid session in ACTIVE state - Validates device fingerprint binding - Only accessible to authenticated sessions with user_id - Validates that header session_id matches path session_id
    * @summary Get Session User
-   * @param {SessionApiUserRequest} requestParameters Request parameters.
+   * @param sessionId Session ID
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public user(requestParameters: SessionApiUserRequest, options?: RawAxiosRequestConfig) {
+  public user(sessionId: string, options?: SessionApiUserOptions) {
     return SessionApiFp(this.configuration)
-      .user(requestParameters.sessionId, requestParameters.xFinaticEnvironment, options)
+      .user(sessionId, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

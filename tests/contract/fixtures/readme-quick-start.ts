@@ -30,4 +30,4 @@ const accountId = accounts[0]?.['accountId'] as string | undefined;
 if (!accountId) {
   throw new Error('No granted accounts yet');
 }
-const orders = await finatic.orders.list({ accountId });
+const orders = await finatic.orders.list(accountId);

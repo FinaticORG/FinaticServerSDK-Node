@@ -280,10 +280,10 @@ export class FinaticServer {
     let result: SessionStartResult;
     try {
       const oneTimeToken = params?.oneTimeToken ?? (await this.getToken());
-      const data = await this.session.start({
+      const data = await this.session.start(
         oneTimeToken,
-        ...(params?.userId !== undefined ? { body: { user_id: params.userId } } : {}),
-      });
+        params?.userId !== undefined ? { body: { user_id: params.userId } } : {}
+      );
       result = sessionStartResult(data);
     } catch (error) {
       return failedSessionStart(error instanceof Error ? error.message : String(error));
@@ -311,14 +311,14 @@ export class FinaticServer {
    */
   async getPortalUrl(params?: PortalUrlParams): Promise<string> {
     const sessionId = this.requireSessionId();
-    const data = await this.session.portalUrl({ sessionId });
+    const data = await this.session.portalUrl(sessionId);
     return buildPortalUrl(data?.portal_url, params);
   }
 
   /** User of the current session; remembers the user id. */
   async getSessionUser(): Promise<{ user_id: string; company_id: string }> {
     const sessionId = this.requireSessionId();
-    const data = await this.session.user({ sessionId });
+    const data = await this.session.user(sessionId);
     const resolvedUserId = typeof data?.user_id === 'string' ? data.user_id : '';
     if (resolvedUserId) {
       this.userId = resolvedUserId;
@@ -359,28 +359,24 @@ export class FinaticServer {
   /** Place an order (`POST /accounts/{id}/orders`). Event Contract and asset-type rules apply locally first. */
   createAccountOrder(params: CreateAccountOrderCommandParams) {
     const body = prepareEventContractOrderBody(normalizeOrderAssetTypeBody(params.body ?? {}));
-    return this.orders.place({
-      accountId: params.accountId,
+    return this.orders.place(params.accountId, body as AccountOrderCommandRequest, {
       idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
-      body: body as AccountOrderCommandRequest,
     });
   }
 
   /** Modify an order (same body rules as {@link createAccountOrder}). */
   modifyAccountOrder(params: AccountOrderCommandParams) {
-    return this.orders.modify({
-      accountId: params.accountId,
-      orderId: params.orderId,
-      idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
-      body: normalizeOrderAssetTypeBody(params.body ?? {}) as AccountOrderCommandRequest,
-    });
+    return this.orders.modify(
+      params.accountId,
+      params.orderId,
+      normalizeOrderAssetTypeBody(params.body ?? {}) as AccountOrderCommandRequest,
+      { idempotencyKey: requireIdempotencyKey(params.idempotencyKey) }
+    );
   }
 
   /** Cancel an order. */
   cancelAccountOrder(params: AccountOrderCommandParams) {
-    return this.orders.cancel({
-      accountId: params.accountId,
-      orderId: params.orderId,
+    return this.orders.cancel(params.accountId, params.orderId, {
       idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
       ...(params.broker !== undefined ? { broker: params.broker } : {}),
     });
@@ -393,7 +389,7 @@ export class FinaticServer {
    */
   async getAccountRiskStatus(params: { accountId: string }) {
     try {
-      return await this.accounts.riskStatus({ accountId: params.accountId });
+      return await this.accounts.riskStatus(params.accountId);
     } catch (error) {
       if (error instanceof FinaticApiError && error.code === 'FEATURE_NOT_SUPPORTED') {
         const details = error.details ?? {};
@@ -450,8 +446,7 @@ export class FinaticServer {
     const list = group.list.bind(group);
     return paginate<Row>(
       (cursor) =>
-        list({
-          accountId: params.accountId,
+        list(params.accountId, {
           ...(params.limit !== undefined ? { limit: params.limit } : {}),
           ...(cursor.pageToken !== undefined ? { pageToken: cursor.pageToken } : {}),
         }),
@@ -488,9 +483,7 @@ export class FinaticServer {
   ): AsyncGenerator<Row, void, undefined> {
     return paginate<Row>(
       (cursor) =>
-        this.orders.fills({
-          accountId: params.accountId,
-          orderId: params.orderId,
+        this.orders.fills(params.accountId, params.orderId, {
           ...(params.limit !== undefined ? { limit: params.limit } : {}),
           ...(cursor.offset !== undefined ? { offset: cursor.offset } : {}),
         }),
@@ -508,8 +501,7 @@ export class FinaticServer {
   ): AsyncGenerator<Row, void, undefined> {
     return paginate<Row>(
       (cursor) =>
-        this.fills.list({
-          accountId: params.accountId,
+        this.fills.list(params.accountId, {
           ...(params.startDate !== undefined ? { startDate: params.startDate } : {}),
           ...(params.endDate !== undefined ? { endDate: params.endDate } : {}),
           ...(params.limit !== undefined ? { limit: params.limit } : {}),

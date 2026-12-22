@@ -144,28 +144,28 @@ export const RealtimeApiFactory = function (
   const localVarFp = RealtimeApiFp(configuration);
   return {
     /**
-     * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session\'s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
-     * @summary Create Realtime Ticket
-     * @param {RealtimeApiCreateTicketRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    createTicket(
-      requestParameters: RealtimeApiCreateTicketRequest = {},
-      options?: RawAxiosRequestConfig
-    ): Promise<RealtimeTicketResponse> {
+         * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session\'s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
+         * @summary Create Realtime Ticket
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+    createTicket(options?: RealtimeApiCreateTicketOptions): Promise<RealtimeTicketResponse> {
       return localVarFp
-        .createTicket(requestParameters.xFinaticEnvironment, options)
+        .createTicket(options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
 };
 
 /**
- * Request parameters for createTicket operation in RealtimeApi.
+ * Options of createTicket in RealtimeApi: everything that is not a required positional argument.
  */
-export interface RealtimeApiCreateTicketRequest {
+export interface RealtimeApiCreateTicketOptions {
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -175,16 +175,13 @@ export class RealtimeApi extends BaseAPI {
   /**
    * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session\'s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
    * @summary Create Realtime Ticket
-   * @param {RealtimeApiCreateTicketRequest} requestParameters Request parameters.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public createTicket(
-    requestParameters: RealtimeApiCreateTicketRequest = {},
-    options?: RawAxiosRequestConfig
-  ) {
+  public createTicket(options?: RealtimeApiCreateTicketOptions) {
     return RealtimeApiFp(this.configuration)
-      .createTicket(requestParameters.xFinaticEnvironment, options)
+      .createTicket(options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }

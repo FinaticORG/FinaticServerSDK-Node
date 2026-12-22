@@ -7,7 +7,7 @@ import { FinaticServer, newIdempotencyKey, pageMeta } from '@finatic/server-node
 
 export async function printOrders(finatic: FinaticServer, accountId: string): Promise<void> {
   // A call resolves to the data itself (errors reject with FinaticApiError).
-  const orders = await finatic.orders.list({ accountId, limit: 50 });
+  const orders = await finatic.orders.list(accountId, { limit: 50 });
   console.log(`${orders.length} orders, more: ${pageMeta(orders).has_more ?? false}`);
 
   // Walk every page lazily.
@@ -18,9 +18,9 @@ export async function printOrders(finatic: FinaticServer, accountId: string): Pr
   // Fills of one order, and account positions.
   const first = orders[0];
   if (first?.orderId) {
-    console.log(await finatic.orders.fills({ accountId, orderId: first.orderId }));
+    console.log(await finatic.orders.fills(accountId, first.orderId));
   }
-  console.log(await finatic.positions.list({ accountId }));
+  console.log(await finatic.positions.list(accountId));
 }
 
 export async function placeOrder(finatic: FinaticServer, accountId: string): Promise<void> {

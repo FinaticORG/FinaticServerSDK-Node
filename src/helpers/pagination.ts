@@ -40,7 +40,7 @@ export const PAGINATION_STALLED = 'PAGINATION_STALLED';
  *
  * @example
  * ```typescript-server
- * for await (const order of paginate((c) => finatic.orders.list({ accountId, ...c }))) {
+ * for await (const order of paginate((c) => finatic.orders.list(accountId, c))) {
  *   console.log(order);
  * }
  * ```

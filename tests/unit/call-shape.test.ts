@@ -6,6 +6,7 @@
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import * as ts from 'typescript';
 import * as api from '../../src/openapi/api';
 import { BaseAPI } from '../../src/openapi/base';
 import { FinaticServer } from '../../src/FinaticServer';
@@ -15,6 +16,8 @@ interface Entry {
   group: string;
   method: string;
   profiles: string[];
+  positional: string[];
+  optionsRequired: boolean;
 }
 
 const PROFILE = 'server';
@@ -87,4 +90,36 @@ describe('call shape (generated from the one rename map)', () => {
     }
     expect([...actual].sort()).toEqual(entries.map((e) => `${e.group}.${e.method}`).sort());
   });
+
+  it.each(entries.map((e) => [`${camel(e.group)}.${e.method}`, e] as const))(
+    '%s takes the mapped positional arguments, then one options object',
+    (_name, e) => {
+      const file = path.resolve(__dirname, `../../src/openapi/api/${e.group}-api.ts`);
+      const source = ts.createSourceFile(
+        file,
+        fs.readFileSync(file, 'utf8'),
+        ts.ScriptTarget.ES2020,
+        true
+      );
+      let params: ts.NodeArray<ts.ParameterDeclaration> | undefined;
+      source.forEachChild((node) => {
+        if (
+          ts.isClassDeclaration(node) &&
+          node.name?.text.endsWith('Api') &&
+          !node.name.text.includes('Fp')
+        ) {
+          for (const member of node.members) {
+            if (ts.isMethodDeclaration(member) && member.name.getText() === e.method) {
+              params = member.parameters;
+            }
+          }
+        }
+      });
+      expect(params).toBeDefined();
+      const actual = params!.map((p) => ({ name: p.name.getText(), optional: !!p.questionToken }));
+      expect(actual.map((p) => p.name)).toEqual([...e.positional, 'options']);
+      expect(actual.slice(0, -1).every((p) => !p.optional)).toBe(true);
+      expect(actual[actual.length - 1]!.optional).toBe(!e.optionsRequired);
+    }
+  );
 });

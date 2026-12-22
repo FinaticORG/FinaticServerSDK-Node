@@ -199,26 +199,26 @@ export const TransactionsApiFactory = function (
   const localVarFp = TransactionsApiFp(configuration);
   return {
     /**
-     * List account-scoped transactions, optionally for one sync batch.
-     * @summary List Account Transactions
-     * @param {TransactionsApiListRequest} requestParameters Request parameters.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
+         * List account-scoped transactions, optionally for one sync batch.
+         * @summary List Account Transactions
+         
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
     list(
-      requestParameters: TransactionsApiListRequest,
-      options?: RawAxiosRequestConfig
+      accountId: string,
+      options?: TransactionsApiListOptions
     ): Promise<Array<FDXV1Transaction>> {
       return localVarFp
         .list(
-          requestParameters.accountId,
-          requestParameters.limit,
-          requestParameters.offset,
-          requestParameters.syncBatchId,
-          requestParameters.cursor,
-          requestParameters.pageToken,
-          requestParameters.xFinaticEnvironment,
-          options
+          accountId,
+          options?.limit,
+          options?.offset,
+          options?.syncBatchId,
+          options?.cursor,
+          options?.pageToken,
+          options?.xFinaticEnvironment,
+          options?.request
         )
         .then((request) => request(axios, basePath));
     },
@@ -226,14 +226,9 @@ export const TransactionsApiFactory = function (
 };
 
 /**
- * Request parameters for list operation in TransactionsApi.
+ * Options of list in TransactionsApi: everything that is not a required positional argument.
  */
-export interface TransactionsApiListRequest {
-  /**
-   * Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
-   */
-  readonly accountId: string;
-
+export interface TransactionsApiListOptions {
   readonly limit?: number;
 
   /**
@@ -254,6 +249,9 @@ export interface TransactionsApiListRequest {
   readonly pageToken?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
+
+  /** Override http request option. */
+  readonly request?: RawAxiosRequestConfig;
 }
 
 /**
@@ -263,21 +261,22 @@ export class TransactionsApi extends BaseAPI {
   /**
    * List account-scoped transactions, optionally for one sync batch.
    * @summary List Account Transactions
-   * @param {TransactionsApiListRequest} requestParameters Request parameters.
+   * @param accountId Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.
+   * @param options Optional parameters and request overrides.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
-  public list(requestParameters: TransactionsApiListRequest, options?: RawAxiosRequestConfig) {
+  public list(accountId: string, options?: TransactionsApiListOptions) {
     return TransactionsApiFp(this.configuration)
       .list(
-        requestParameters.accountId,
-        requestParameters.limit,
-        requestParameters.offset,
-        requestParameters.syncBatchId,
-        requestParameters.cursor,
-        requestParameters.pageToken,
-        requestParameters.xFinaticEnvironment,
-        options
+        accountId,
+        options?.limit,
+        options?.offset,
+        options?.syncBatchId,
+        options?.cursor,
+        options?.pageToken,
+        options?.xFinaticEnvironment,
+        options?.request
       )
       .then((request) => request(this.axios, this.basePath));
   }

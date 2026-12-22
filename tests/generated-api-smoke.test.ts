@@ -16,7 +16,11 @@ function createParamsProxy(): Record<string, any> {
         }
 
         // Ensure required path params are not undefined/null.
-        if (propertyName.includes('id') || propertyName.includes('key') || propertyName.includes('token')) {
+        if (
+          propertyName.includes('id') ||
+          propertyName.includes('key') ||
+          propertyName.includes('token')
+        ) {
           return 'test-id';
         }
 
@@ -30,7 +34,7 @@ function createParamsProxy(): Record<string, any> {
 
         return 'value';
       },
-    },
+    }
   );
 }
 
@@ -56,14 +60,11 @@ async function invokeApiMethods(apiCtor: ApiCtor): Promise<number> {
   const prototype = Object.getPrototypeOf(api) as Record<string, unknown>;
 
   const prototypeMethodNames = Object.getOwnPropertyNames(prototype).filter(
-    (name) =>
-      name !== 'constructor' &&
-      typeof (api as Record<string, unknown>)[name] === 'function',
+    (name) => name !== 'constructor' && typeof (api as Record<string, unknown>)[name] === 'function'
   );
 
   const ownMethodNames = Object.getOwnPropertyNames(api).filter(
-    (name) =>
-      !name.startsWith('_') && typeof (api as Record<string, unknown>)[name] === 'function',
+    (name) => !name.startsWith('_') && typeof (api as Record<string, unknown>)[name] === 'function'
   );
 
   const methodNames = [...new Set([...prototypeMethodNames, ...ownMethodNames])];
@@ -80,7 +81,9 @@ async function invokeApiMethods(apiCtor: ApiCtor): Promise<number> {
     const params = createParamsProxy();
     try {
       // Preserve this-binding for generated class methods.
-      await method.call(api, params as any, params as any);
+      // Call shape: required arguments positionally (ids, body), then one options object.
+      const positional = Array.from({ length: Math.max(0, method.length - 1) }, () => 'value');
+      await method.call(api, ...positional, params as any);
       invokedMethodCount += 1;
     } catch (e) {
       errorCount += 1;
@@ -95,7 +98,7 @@ async function invokeApiMethods(apiCtor: ApiCtor): Promise<number> {
     const firstErrorDetails =
       firstError instanceof Error ? firstError.stack || firstError.message : String(firstError);
     throw new Error(
-      `Generated API smoke: ${errorCount} methods threw. First failing method: ${firstErrorMethodName}\n${firstErrorDetails}`,
+      `Generated API smoke: ${errorCount} methods threw. First failing method: ${firstErrorMethodName}\n${firstErrorDetails}`
     );
   }
 

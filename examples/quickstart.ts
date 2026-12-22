@@ -27,7 +27,7 @@ async function main(): Promise<void> {
       for await (const position of finatic.iteratePositions({ accountId, limit: 100 })) {
         console.log(accountId, position);
       }
-      const holdings = await finatic.holdings.list({ accountId });
+      const holdings = await finatic.holdings.list(accountId);
       console.log(accountId, 'holdings', holdings);
     }
   } catch (error) {
