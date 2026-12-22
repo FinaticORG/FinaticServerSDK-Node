@@ -1,0 +1,39 @@
+name: deprecate npm 2.0.0
+
+# One-shot: marks @finatic/server-node@2.0.0 deprecated on npm. npm Trusted Publishing (OIDC) only covers
+# `npm publish`, so this uses the repository's NPM_TOKEN secret (it needs publish rights on the
+# package). Run it once from the Actions tab (Run workflow), then delete this file.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would be deprecated"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deprecate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Deprecate @finatic/server-node@2.0.0
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          msg='2.0.0 was superseded within a day by 3.0.0 (clean call shape). Use 3.x; see MIGRATION.md.'
+          npm view "@finatic/server-node@3.0.0" version >/dev/null  # refuse unless 3.0.0 is published
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "would run: npm deprecate @finatic/server-node@2.0.0 \"$msg\""
+            npm whoami
+            exit 0
+          fi
+          npm deprecate "@finatic/server-node@2.0.0" "$msg"
+          npm view "@finatic/server-node@2.0.0" deprecated
