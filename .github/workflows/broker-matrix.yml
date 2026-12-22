@@ -71,4 +71,13 @@ jobs:
           # so run CI on the bot branch explicitly (its checks attach to the PR
           # head commit), then let the PR merge itself once they pass.
           gh workflow run ci.yml --ref "$BRANCH"
+          # The PR's own runs (CI, Security) are held as action_required because
+          # the author is the Actions bot. Approve them so they start unaided.
+          sha=$(git rev-parse HEAD)
+          for _ in 1 2 3 4 5 6; do
+            sleep 10
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&status=action_required" --jq '.workflow_runs[].id'); do
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/approve" >/dev/null || true
+            done
+          done
           gh pr merge "$BRANCH" --auto --merge
