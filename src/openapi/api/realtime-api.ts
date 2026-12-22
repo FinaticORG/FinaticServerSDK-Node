@@ -50,11 +50,13 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
     /**
      * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session\'s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
      * @summary Create Realtime Ticket
+     * @param {CreateTicketPurposeEnum} [purpose] &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     createTicket: async (
+      purpose?: CreateTicketPurposeEnum,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
@@ -76,6 +78,10 @@ export const RealtimeApiAxiosParamCreator = function (configuration?: Configurat
       // authentication FinaticSessionBearer required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      if (purpose !== undefined) {
+        localVarQueryParameter['purpose'] = purpose;
+      }
 
       localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -107,15 +113,18 @@ export const RealtimeApiFp = function (configuration?: Configuration) {
     /**
      * Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session\'s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
      * @summary Create Realtime Ticket
+     * @param {CreateTicketPurposeEnum} [purpose] &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async createTicket(
+      purpose?: CreateTicketPurposeEnum,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<RealtimeTicketResponse>> {
       const localVarAxiosArgs = await localVarAxiosParamCreator.createTicket(
+        purpose,
         xFinaticEnvironment,
         options
       );
@@ -152,7 +161,7 @@ export const RealtimeApiFactory = function (
          */
     createTicket(options?: RealtimeApiCreateTicketOptions): Promise<RealtimeTicketResponse> {
       return localVarFp
-        .createTicket(options?.xFinaticEnvironment, options?.request)
+        .createTicket(options?.purpose, options?.xFinaticEnvironment, options?.request)
         .then((request) => request(axios, basePath));
     },
   };
@@ -162,6 +171,11 @@ export const RealtimeApiFactory = function (
  * Options of createTicket in RealtimeApi: everything that is not a required positional argument.
  */
 export interface RealtimeApiCreateTicketOptions {
+  /**
+   * &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.
+   */
+  readonly purpose?: CreateTicketPurposeEnum;
+
   readonly xFinaticEnvironment?: string | null;
 
   /** Override http request option. */
@@ -181,7 +195,14 @@ export class RealtimeApi extends BaseAPI {
    */
   public createTicket(options?: RealtimeApiCreateTicketOptions) {
     return RealtimeApiFp(this.configuration)
-      .createTicket(options?.xFinaticEnvironment, options?.request)
+      .createTicket(options?.purpose, options?.xFinaticEnvironment, options?.request)
       .then((request) => request(this.axios, this.basePath));
   }
 }
+
+export const CreateTicketPurposeEnum = {
+  Connect: 'connect',
+  MdRefresh: 'md_refresh',
+} as const;
+export type CreateTicketPurposeEnum =
+  (typeof CreateTicketPurposeEnum)[keyof typeof CreateTicketPurposeEnum];

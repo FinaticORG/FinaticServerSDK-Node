@@ -1,7 +1,7 @@
 /**
  * Order-command helpers: body types, the order-asset-type wire contract, Event Contract
  * validation. Pure functions; `FinaticServer.createAccountOrder` & co. apply them before calling
- * the generated `accountsApi.placeOrder` / `modifyOrder` / `cancelOrder`.
+ * the generated `orders.place` / `modify` / `cancel`.
  */
 
 import type { FDXBrokerOrder as GeneratedFDXBrokerOrder } from '../openapi/models/fdxbroker-order';
