@@ -70,7 +70,7 @@ type Rows = Awaited<ReturnType<FinaticServer['orders']['list']>>;
 export const rowsAreTyped: IsAny<Rows> extends false ? true : never = true;
 export const metaIsTyped: IsAny<ReturnType<typeof pageMeta>> extends false ? true : never = true;
 const finatic = new FinaticServer('fntc_test');
-export const call = () => finatic.orders.list({ accountId: 'a' });
+export const call = () => finatic.orders.list('a');
 `;
   // Node typings are a consumer-side dependency of any Node TypeScript project.
   runNpm(['install', '--ignore-scripts', '--package-lock=false', '--no-save', '@types/node'], {
