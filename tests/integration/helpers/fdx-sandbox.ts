@@ -87,19 +87,30 @@ export async function bootstrapSandboxApiKey(): Promise<SandboxBootstrapResult> 
     await databaseClient.query(
       `
         INSERT INTO accounts (
-          id, name, email, is_personal_account, primary_owner_user_id,
-          public_data, sandbox_api_key_hash, sandbox_key_created_at,
-          sandbox_key_expires_at, trading_enabled
+          id, name, email, slug, is_personal_account, primary_owner_user_id,
+          public_data, trading_enabled
         ) VALUES (
-          $1::uuid, $2, $3, true, $1::uuid,
-          '{}'::jsonb, $4, NOW(), NULL, true
+          $1::uuid, $2, $3, 'it-' || left($1::text, 8), false, $1::uuid,
+          '{}'::jsonb, true
         )
         ON CONFLICT (id) DO UPDATE SET
-          sandbox_api_key_hash = EXCLUDED.sandbox_api_key_hash,
-          sandbox_key_created_at = EXCLUDED.sandbox_key_created_at,
+          is_personal_account = false,
+          slug = EXCLUDED.slug,
           trading_enabled = EXCLUDED.trading_enabled
       `,
-      [accountId, 'SDK Integration Sandbox Company', testEmail, sandboxApiKeyHash]
+      [accountId, 'SDK Integration Sandbox Company', testEmail]
+    );
+    await databaseClient.query(
+      `
+        INSERT INTO account_api_keys (
+          account_id, owner_type, environment, label, key_hash, masked_key,
+          scopes, abilities, legacy
+        ) VALUES (
+          $1::uuid, 'company', 'sandbox', 'sdk integration key', $2, 'fntc_***test',
+          ARRAY['read']::text[], public.api_key_all_abilities(), true
+        )
+      `,
+      [accountId, sandboxApiKeyHash]
     );
   } finally {
     await databaseClient.end();
