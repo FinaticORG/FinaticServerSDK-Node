@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.0
+
+### Breaking changes
+
+- clean call shape (finatic.orders.list), data-returning calls, NodeNext types (3.0) (#378)
+
+### Other changes
+
+- Resolve release workflow conflict
+- **integration:** seed sandbox company key in account_api_keys (#2668)
+- Fix npm publish tarball path and add republish dispatch (#376)
+
 ## 2.0.0
 
 ### Breaking changes
