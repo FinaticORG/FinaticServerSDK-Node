@@ -39,42 +39,44 @@ describe('generated client is the only API surface', () => {
     }
   });
 
-  it('exposes one reader per generated API tag', () => {
+  it('exposes one group per generated API tag, and no v1 wrapper', () => {
     const finatic = new FinaticServer('fntc_live_x');
-    for (const reader of [
-      'accountsApi',
-      'accountGrantsApi',
-      'sessionApi',
-      'sessionsApi',
-      'webhooksApi',
-      'userLifecycleApi',
-      'integrationsApi',
-      'realtimeApi',
+    for (const group of [
+      'accounts',
+      'accountGrants',
+      'balances',
+      'orders',
+      'fills',
+      'positions',
+      'transactions',
+      'holdings',
+      'analytics',
+      'portfolio',
+      'integrations',
+      'session',
+      'sessions',
+      'users',
+      'webhooks',
     ] as const) {
-      expect(finatic[reader]).toBeDefined();
+      expect(finatic[group]).toBeDefined();
     }
     expect((finatic as unknown as Record<string, unknown>)['v1']).toBeUndefined();
   });
 
   it('has analytics and holdings (Python parity, by generation)', () => {
-    const { accountsApi } = new FinaticServer('fntc_live_x');
+    const { analytics, portfolio, holdings } = new FinaticServer('fntc_live_x');
     for (const operation of [
-      'getBehaviorAnalytics',
-      'getAccountBehaviorAnalytics',
-      'getRiskAdjustedAnalytics',
-      'getAccountRiskAdjustedAnalytics',
-      'getConcentrationAnalytics',
-      'getAccountConcentrationAnalytics',
-      'listAccountHoldings',
-      'listAccountHoldingsChanges',
-      'getValueHistory',
-      'getAccountValueHistory',
-      'getAllocation',
-      'getAccountAllocation',
-      'getRealizedPnl',
-      'getAccountRealizedPnl',
+      'behavior',
+      'riskAdjusted',
+      'concentration',
+      'valueHistory',
+      'allocation',
+      'realizedPnl',
     ] as const) {
-      expect(typeof accountsApi[operation]).toBe('function');
+      expect(typeof analytics[operation]).toBe('function');
+      expect(typeof portfolio[operation]).toBe('function');
     }
+    expect(typeof holdings.list).toBe('function');
+    expect(typeof holdings.changes).toBe('function');
   });
 });

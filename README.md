@@ -23,7 +23,7 @@ console.log(finatic.environment()); // 'live' or 'sandbox', as detected
 ## Quick start
 
 ```ts
-import { FinaticServer, successData } from '@finatic/server-node';
+import { FinaticServer } from '@finatic/server-node';
 
 const finatic = new FinaticServer(process.env['FINATIC_API_KEY']!, {
   apiEnvironment: 'sandbox',
@@ -50,33 +50,45 @@ if (!authenticatedSession.authenticated) {
   throw new Error(message);
 }
 
-const accounts = successData(await finatic.accountsApi.listAccounts()) ?? [];
+const accounts = (await finatic.accounts.list()) ?? [];
 const accountId = accounts[0]?.['accountId'] as string | undefined;
 if (!accountId) {
   throw new Error('No granted accounts yet');
 }
-const orders = successData(await finatic.accountsApi.listOrders({ accountId }));
+const orders = await finatic.orders.list({ accountId });
 ```
 
 Runnable, compile-checked versions: [`examples/quickstart.ts`](examples/quickstart.ts) and
-[`examples/webhook-handler.ts`](examples/webhook-handler.ts).
+[`examples/webhook-handler.ts`](examples/webhook-handler.ts) and [`examples/orders.ts`](examples/orders.ts).
 
 ### How the client is built
 
 Every API operation is the **generated client** (from `spec/curated/server.json`), exposed as one
-reader per API tag on `FinaticServer`: `accountsApi`, `accountGrantsApi`, `sessionApi`,
-`sessionsApi`, `webhooksApi`, `userLifecycleApi`, `integrationsApi`, `realtimeApi`. Method names and
-parameters are the generated ones (`accountsApi.listOrders({ accountId, limit, pageToken })`), so
-the full surface, analytics (`getBehaviorAnalytics`, `getRiskAdjustedAnalytics`,
-`getConcentrationAnalytics`), holdings (`listAccountHoldings`, `listAccountHoldingsChanges`) and
-everything the spec adds later, is available and typed the moment the spec is regenerated.
+group per resource on `FinaticServer`, with the same call shape in every Finatic SDK:
 
-All readers share one transport that sends the company API key, the session id once a session has
+```ts
+await finatic.accounts.list();
+await finatic.orders.list({ accountId });
+await finatic.orders.place({ accountId, idempotencyKey, body: { /* order */ } });
+await finatic.orders.fills({ accountId, orderId });
+await finatic.positions.list({ accountId });
+await finatic.analytics.realizedPnl({ accountId });
+await finatic.webhooks.create({ body: { /* subscription */ } });
+await finatic.users.offboard({ userId });
+```
+
+Groups: `accounts`, `accountGrants`, `balances`, `orders`, `fills`, `positions`, `transactions`,
+`holdings`, `analytics` (one account), `portfolio` (all accounts), `integrations`, `session`,
+`sessions`, `users`, `webhooks`. Parameters are the generated ones (`{ accountId, limit, pageToken }`;
+a request body is always `body`). The group and method names come from one rename map shared by the
+Node, Python and client SDKs, and a conformance test fails CI if this SDK drifts from it.
+
+All groups share one transport that sends the company API key, the session id once a session has
 started, `X-Finatic-SDK`, `X-Finatic-Environment` and a request id, retries as described below, and
-turns every non-2xx answer into a `FinaticApiError`. A call resolves to the axios response whose
-`data` is the response envelope (`{ success: { data, meta }, error, trace_id, warning }`);
-`successData(response)` unwraps `success.data` (and throws on an error envelope),
-`successMeta(response)` returns the paging metadata.
+unwraps the response envelope: **a call resolves to the data itself** and rejects with
+`FinaticApiError` on any error. A list result is an array that also carries its paging metadata
+(`has_more`, `next_page_token`, `next_offset`); read it with `pageMeta(result)`, or let
+`paginate` / `iterate*` walk the pages.
 
 The hand-written layer on top is deliberately thin: session start (`getToken`, `startSession`,
 `getSessionUser`), `getPortalUrl`, order commands (`createAccountOrder`, `modifyAccountOrder`,
@@ -116,7 +128,7 @@ reject with the underlying axios error.
 import { FinaticApiError } from '@finatic/server-node';
 
 try {
-  await finatic.accountsApi.getAccount({ accountId: 'acct_123' });
+  await finatic.accounts.get({ accountId: 'acct_123' });
 } catch (error) {
   if (error instanceof FinaticApiError) {
     console.log(error.status, error.code, error.category, error.field, error.traceId);
@@ -168,7 +180,7 @@ const idempotencyKey = newIdempotencyKey();
 const placed = await finatic.createAccountOrder({
   accountId,
   idempotencyKey,
-  // Shape depends on the account: GET /api/v1/accounts/{id}/order-schemas (accountsApi.getOrderSchemas)
+  // Shape depends on the account: GET /api/v1/accounts/{id}/order-schemas (orders.schemas)
   body: {
     order: {
       symbol: 'AAPL',
@@ -210,7 +222,7 @@ page throws `FinaticApiError`, and so does `has_more` with no usable cursor (mis
 import { paginate } from '@finatic/server-node';
 
 for await (const position of paginate((cursor) =>
-  finatic.accountsApi.listPositions({ accountId, ...cursor })
+  finatic.positions.list({ accountId, ...cursor })
 )) {
   console.log(position);
 }
@@ -256,7 +268,7 @@ remain distinct from product-root-only identities, and the SDK does not infer mi
 expiry, venue, provenance, or identity-quality fields.
 
 ```ts
-const orders = successData(await finatic.accountsApi.listOrders({ accountId: 'acct_123' }));
+const orders = await finatic.orders.list({ accountId: 'acct_123' });
 const instrument = (orders?.[0] as FDXBrokerOrder | undefined)?.legs?.[0]?.instrument;
 
 if (instrument?.future?.identityQuality === 'EXACT') {
@@ -287,14 +299,14 @@ Exports: `OrderAssetType`, `ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `toO
 ## Event Contracts (prediction markets)
 
 The package root exports `FDXAssetType` (including `EVENT_CONTRACT`), `AccountOrderSchemaResponse`
-and `EventContractCapabilityResponse`. `accountsApi.getOrderSchemas()` returns the capability axes
+and `EventContractCapabilityResponse`. `orders.schemas()` returns the capability axes
 separately: provider offering, implementation evidence, public enablement, account entitlement and
 closing-only state. One does not imply another.
 
 ```ts
 import { FDXAssetType } from '@finatic/server-node';
 
-const schema = successData(await finatic.accountsApi.getOrderSchemas({ accountId, action: 'place' }));
+const schema = await finatic.orders.schemas({ accountId, action: 'place' });
 const ec = schema?.eventContract;
 
 if (ec?.publicEnabled && ec.accountEntitled === true && ec.closingOnly === false) {

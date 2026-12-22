@@ -19,9 +19,9 @@ concurrency:
 
 jobs:
   release:
-    uses: FinaticORG/.github/.github/workflows/sdk-release.yml@d0e7a15d95cd062ab38ac7686699424677163acb
+    uses: FinaticORG/.github/.github/workflows/sdk-release.yml@de91fd3f2832e38eeaa556b273c9aa8575084235
     with:
-      tooling_ref: d0e7a15d95cd062ab38ac7686699424677163acb
+      tooling_ref: de91fd3f2832e38eeaa556b273c9aa8575084235
       toolchain: node
       toolchain_version: "22"
       install_cmd: |

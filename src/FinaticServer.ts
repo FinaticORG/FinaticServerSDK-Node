@@ -1,8 +1,9 @@
 /**
  * Finatic Server SDK entry point.
  *
- * Hand-written and thin. Every API operation is the *generated* client, exposed as one reader
- * per API tag (`finatic.accountsApi.listOrders({ accountId })`). All readers share one transport
+ * Hand-written and thin. Every API operation is the *generated* client, exposed as one group per
+ * resource (`finatic.orders.list({ accountId })`); a call resolves to the data itself and rejects
+ * with `FinaticApiError`. All readers share one transport
  * (`helpers/transport`): company API key, session id, SDK header, environment, retries and typed
  * errors. This class adds only the session / portal / order / pagination / realtime helpers the
  * generated layer cannot express.
@@ -12,11 +13,19 @@ import type { AxiosInstance } from 'axios';
 import {
   AccountGrantsApi,
   AccountsApi,
+  AnalyticsApi,
+  BalancesApi,
+  FillsApi,
+  HoldingsApi,
   IntegrationsApi,
+  OrdersApi,
+  PortfolioApi,
+  PositionsApi,
   RealtimeApi,
   SessionApi,
   SessionsApi,
-  UserLifecycleApi,
+  TransactionsApi,
+  UsersApi,
   WebhooksApi,
 } from './openapi/api';
 import { Configuration } from './openapi/configuration';
@@ -28,7 +37,6 @@ import {
 } from './config';
 import { getLogger, type Logger } from './utils/logger';
 import { FeatureNotSupportedError, FinaticApiError } from './helpers/errors';
-import { successData } from './helpers/envelope';
 import { paginate, type PaginateOptions } from './helpers/pagination';
 import { buildPortalUrl, type PortalUrlParams } from './helpers/portal';
 import {
@@ -106,15 +114,24 @@ export class FinaticServer {
   /** The shared transport behind every generated reader. */
   readonly http: AxiosInstance;
 
-  // Generated operations, one reader per API tag.
-  readonly accountsApi: AccountsApi;
-  readonly accountGrantsApi: AccountGrantsApi;
-  readonly sessionApi: SessionApi;
-  readonly sessionsApi: SessionsApi;
-  readonly webhooksApi: WebhooksApi;
-  readonly userLifecycleApi: UserLifecycleApi;
-  readonly integrationsApi: IntegrationsApi;
-  readonly realtimeApi: RealtimeApi;
+  // Generated operations, one group per resource (the call shape is identical in every Finatic SDK).
+  readonly accounts: AccountsApi;
+  readonly accountGrants: AccountGrantsApi;
+  readonly balances: BalancesApi;
+  readonly orders: OrdersApi;
+  readonly fills: FillsApi;
+  readonly positions: PositionsApi;
+  readonly transactions: TransactionsApi;
+  readonly holdings: HoldingsApi;
+  readonly analytics: AnalyticsApi;
+  readonly portfolio: PortfolioApi;
+  readonly integrations: IntegrationsApi;
+  readonly session: SessionApi;
+  readonly sessions: SessionsApi;
+  readonly users: UsersApi;
+  readonly webhooks: WebhooksApi;
+  /** Generated realtime-ticket route; the public entry point is {@link realtime}. */
+  private readonly realtimeTickets: RealtimeApi;
 
   constructor(
     apiKey: string,
@@ -150,14 +167,22 @@ export class FinaticServer {
     );
     const configuration = new Configuration({ basePath: merged.baseUrl });
     const args = [configuration, merged.baseUrl, this.http] as const;
-    this.accountsApi = new AccountsApi(...args);
-    this.accountGrantsApi = new AccountGrantsApi(...args);
-    this.sessionApi = new SessionApi(...args);
-    this.sessionsApi = new SessionsApi(...args);
-    this.webhooksApi = new WebhooksApi(...args);
-    this.userLifecycleApi = new UserLifecycleApi(...args);
-    this.integrationsApi = new IntegrationsApi(...args);
-    this.realtimeApi = new RealtimeApi(...args);
+    this.accounts = new AccountsApi(...args);
+    this.accountGrants = new AccountGrantsApi(...args);
+    this.balances = new BalancesApi(...args);
+    this.orders = new OrdersApi(...args);
+    this.fills = new FillsApi(...args);
+    this.positions = new PositionsApi(...args);
+    this.transactions = new TransactionsApi(...args);
+    this.holdings = new HoldingsApi(...args);
+    this.analytics = new AnalyticsApi(...args);
+    this.portfolio = new PortfolioApi(...args);
+    this.integrations = new IntegrationsApi(...args);
+    this.session = new SessionApi(...args);
+    this.sessions = new SessionsApi(...args);
+    this.users = new UsersApi(...args);
+    this.webhooks = new WebhooksApi(...args);
+    this.realtimeTickets = new RealtimeApi(...args);
   }
 
   /** Create a client and start a session (authenticated when `userId` is given). */
@@ -235,7 +260,7 @@ export class FinaticServer {
    * ```
    */
   async getToken(): Promise<string> {
-    const data = successData(await this.sessionApi.initSession());
+    const data = await this.session.init();
     const token = data?.one_time_token;
     if (!token) {
       throw new Error('Failed to get one-time token from /api/v1/session/init');
@@ -255,14 +280,10 @@ export class FinaticServer {
     let result: SessionStartResult;
     try {
       const oneTimeToken = params?.oneTimeToken ?? (await this.getToken());
-      const data = successData(
-        await this.sessionApi.startSession({
-          oneTimeToken,
-          ...(params?.userId !== undefined
-            ? { sessionStartRequest: { user_id: params.userId } }
-            : {}),
-        })
-      );
+      const data = await this.session.start({
+        oneTimeToken,
+        ...(params?.userId !== undefined ? { body: { user_id: params.userId } } : {}),
+      });
       result = sessionStartResult(data);
     } catch (error) {
       return failedSessionStart(error instanceof Error ? error.message : String(error));
@@ -290,14 +311,14 @@ export class FinaticServer {
    */
   async getPortalUrl(params?: PortalUrlParams): Promise<string> {
     const sessionId = this.requireSessionId();
-    const data = successData(await this.sessionApi.getPortalUrl({ sessionId }));
+    const data = await this.session.portalUrl({ sessionId });
     return buildPortalUrl(data?.portal_url, params);
   }
 
   /** User of the current session; remembers the user id. */
   async getSessionUser(): Promise<{ user_id: string; company_id: string }> {
     const sessionId = this.requireSessionId();
-    const data = successData(await this.sessionApi.getSessionUser({ sessionId }));
+    const data = await this.session.user({ sessionId });
     const resolvedUserId = typeof data?.user_id === 'string' ? data.user_id : '';
     if (resolvedUserId) {
       this.userId = resolvedUserId;
@@ -322,13 +343,12 @@ export class FinaticServer {
   }
 
   private async fetchRealtimeTicket(): Promise<RealtimeTicket> {
-    const response = await this.realtimeApi.createRealtimeTicket();
-    const data = successData(response);
+    const data = await this.realtimeTickets.createTicket();
     const ticket = data?.ticket;
     const url = data?.url;
     if (!ticket || !url) {
       throw new FinaticApiError('Realtime ticket response is missing ticket or url', {
-        traceId: response.data.trace_id ?? null,
+        traceId: null,
       });
     }
     return { ticket, url, expiresAt: data?.expires_at ?? '' };
@@ -339,28 +359,26 @@ export class FinaticServer {
   /** Place an order (`POST /accounts/{id}/orders`). Event Contract and asset-type rules apply locally first. */
   createAccountOrder(params: CreateAccountOrderCommandParams) {
     const body = prepareEventContractOrderBody(normalizeOrderAssetTypeBody(params.body ?? {}));
-    return this.accountsApi.placeOrder({
+    return this.orders.place({
       accountId: params.accountId,
       idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
-      accountOrderCommandRequest: body as AccountOrderCommandRequest,
+      body: body as AccountOrderCommandRequest,
     });
   }
 
   /** Modify an order (same body rules as {@link createAccountOrder}). */
   modifyAccountOrder(params: AccountOrderCommandParams) {
-    return this.accountsApi.modifyOrder({
+    return this.orders.modify({
       accountId: params.accountId,
       orderId: params.orderId,
       idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
-      accountOrderCommandRequest: normalizeOrderAssetTypeBody(
-        params.body ?? {}
-      ) as AccountOrderCommandRequest,
+      body: normalizeOrderAssetTypeBody(params.body ?? {}) as AccountOrderCommandRequest,
     });
   }
 
   /** Cancel an order. */
   cancelAccountOrder(params: AccountOrderCommandParams) {
-    return this.accountsApi.cancelOrder({
+    return this.orders.cancel({
       accountId: params.accountId,
       orderId: params.orderId,
       idempotencyKey: requireIdempotencyKey(params.idempotencyKey),
@@ -375,7 +393,7 @@ export class FinaticServer {
    */
   async getAccountRiskStatus(params: { accountId: string }) {
     try {
-      return await this.accountsApi.getRiskStatus({ accountId: params.accountId });
+      return await this.accounts.riskStatus({ accountId: params.accountId });
     } catch (error) {
       if (error instanceof FinaticApiError && error.code === 'FEATURE_NOT_SUPPORTED') {
         const details = error.details ?? {};
@@ -423,12 +441,13 @@ export class FinaticServer {
       throw new Error(`Unsupported account resource: ${resource}`);
     }
     // One typed list operation per resource (the generic account-resource route was removed from the API).
-    const list = {
-      balances: this.accountsApi.listBalances,
-      positions: this.accountsApi.listPositions,
-      transactions: this.accountsApi.listTransactions,
-      orders: this.accountsApi.listOrders,
-    }[resource as 'balances' | 'positions' | 'transactions' | 'orders'].bind(this.accountsApi);
+    const group = {
+      balances: this.balances,
+      positions: this.positions,
+      transactions: this.transactions,
+      orders: this.orders,
+    }[resource as 'balances' | 'positions' | 'transactions' | 'orders'];
+    const list = group.list.bind(group);
     return paginate<Row>(
       (cursor) =>
         list({
@@ -469,7 +488,7 @@ export class FinaticServer {
   ): AsyncGenerator<Row, void, undefined> {
     return paginate<Row>(
       (cursor) =>
-        this.accountsApi.listOrderFills({
+        this.orders.fills({
           accountId: params.accountId,
           orderId: params.orderId,
           ...(params.limit !== undefined ? { limit: params.limit } : {}),
@@ -489,7 +508,7 @@ export class FinaticServer {
   ): AsyncGenerator<Row, void, undefined> {
     return paginate<Row>(
       (cursor) =>
-        this.accountsApi.listFills({
+        this.fills.list({
           accountId: params.accountId,
           ...(params.startDate !== undefined ? { startDate: params.startDate } : {}),
           ...(params.endDate !== undefined ? { endDate: params.endDate } : {}),

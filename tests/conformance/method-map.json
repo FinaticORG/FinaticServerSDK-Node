@@ -1,0 +1,544 @@
+{
+  "description": "The ONE rename map. FinaticAPI operationId -> SDK group + method (camelCase; Python snakes both). Consumed by curate_spec.py (curate.clean_names) and by every SDK's conformance test. A new SDK operation needs an entry here.",
+  "operations": {
+    "finaticV1DeleteAccountsAccountIdOrdersOrderId": {
+      "group": "orders",
+      "legacy": "cancelOrder",
+      "method": "cancel",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountGrants": {
+      "group": "account-grants",
+      "legacy": "listAccountGrants",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountGrantsGrantId": {
+      "group": "account-grants",
+      "legacy": "getAccountGrant",
+      "method": "get",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccounts": {
+      "group": "accounts",
+      "legacy": "listAccounts",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountId": {
+      "group": "accounts",
+      "legacy": "getAccount",
+      "method": "get",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdAllocation": {
+      "group": "analytics",
+      "legacy": "getAccountAllocation",
+      "method": "allocation",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdAnalyticsBehavior": {
+      "group": "analytics",
+      "legacy": "getAccountBehaviorAnalytics",
+      "method": "behavior",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdAnalyticsConcentration": {
+      "group": "analytics",
+      "legacy": "getAccountConcentrationAnalytics",
+      "method": "concentration",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdAnalyticsRiskAdjusted": {
+      "group": "analytics",
+      "legacy": "getAccountRiskAdjustedAnalytics",
+      "method": "riskAdjusted",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdBalances": {
+      "group": "balances",
+      "legacy": "listBalances",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdFills": {
+      "group": "fills",
+      "legacy": "listFills",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdHistory": {
+      "group": "analytics",
+      "legacy": "getAccountValueHistory",
+      "method": "valueHistory",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdHoldings": {
+      "group": "holdings",
+      "legacy": "listAccountHoldings",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdHoldingsChanges": {
+      "group": "holdings",
+      "legacy": "listAccountHoldingsChanges",
+      "method": "changes",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdOrderSchemas": {
+      "group": "orders",
+      "legacy": "getOrderSchemas",
+      "method": "schemas",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdOrders": {
+      "group": "orders",
+      "legacy": "listOrders",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdOrdersOrderId": {
+      "group": "orders",
+      "legacy": "getOrder",
+      "method": "get",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdOrdersOrderIdEvents": {
+      "group": "orders",
+      "legacy": "listOrderEvents",
+      "method": "events",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdOrdersOrderIdFills": {
+      "group": "orders",
+      "legacy": "listOrderFills",
+      "method": "fills",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdPositions": {
+      "group": "positions",
+      "legacy": "listPositions",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdRealizedPnl": {
+      "group": "analytics",
+      "legacy": "getAccountRealizedPnl",
+      "method": "realizedPnl",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdRiskStatus": {
+      "group": "accounts",
+      "legacy": "getRiskStatus",
+      "method": "riskStatus",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAccountIdTransactions": {
+      "group": "transactions",
+      "legacy": "listTransactions",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAllocation": {
+      "group": "portfolio",
+      "legacy": "getAllocation",
+      "method": "allocation",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAnalyticsBehavior": {
+      "group": "portfolio",
+      "legacy": "getBehaviorAnalytics",
+      "method": "behavior",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAnalyticsConcentration": {
+      "group": "portfolio",
+      "legacy": "getConcentrationAnalytics",
+      "method": "concentration",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsAnalyticsRiskAdjusted": {
+      "group": "portfolio",
+      "legacy": "getRiskAdjustedAnalytics",
+      "method": "riskAdjusted",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsHistory": {
+      "group": "portfolio",
+      "legacy": "getValueHistory",
+      "method": "valueHistory",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetAccountsRealizedPnl": {
+      "group": "portfolio",
+      "legacy": "getRealizedPnl",
+      "method": "realizedPnl",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetIntegrations": {
+      "group": "integrations",
+      "legacy": "listIntegrations",
+      "method": "list",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetIntegrationsBrokerOrderSchema": {
+      "group": "integrations",
+      "legacy": "getPublicOrderSchema",
+      "method": "orderSchema",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetSessionPortal": {
+      "group": "session",
+      "legacy": "getPortalUrl",
+      "method": "portalUrl",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetSessionSessionIdUser": {
+      "group": "session",
+      "legacy": "getSessionUser",
+      "method": "user",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetSessionsSessionId": {
+      "group": "sessions",
+      "legacy": "getSession",
+      "method": "get",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1GetSessionsSessionIdSyncStatus": {
+      "group": "sessions",
+      "legacy": "getSessionSyncStatus",
+      "method": "syncStatus",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1GetSessionsSessionIdUser": {
+      "group": "sessions",
+      "legacy": "getSessionUserForCompany",
+      "method": "user",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1GetWebhooksCatalog": {
+      "group": "webhooks",
+      "legacy": "getWebhookCatalog",
+      "method": "catalog",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1GetWebhooksPayloadSchema": {
+      "group": "webhooks",
+      "legacy": "getWebhookPayloadSchema",
+      "method": "payloadSchema",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1GetWebhooksSubscriptions": {
+      "group": "webhooks",
+      "legacy": "listWebhookSubscriptions",
+      "method": "list",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1GetWebhooksSubscriptionsSubscriptionIdRedeliveries": {
+      "group": "webhooks",
+      "legacy": "listWebhookRedeliveries",
+      "method": "listRedeliveries",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1GetWebhooksSubscriptionsSubscriptionIdRedeliveriesRedeliveryId": {
+      "group": "webhooks",
+      "legacy": "getWebhookRedelivery",
+      "method": "getRedelivery",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PatchAccountGrantsGrantId": {
+      "group": "account-grants",
+      "legacy": "updateAccountGrant",
+      "method": "update",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PatchAccountsAccountIdOrdersOrderId": {
+      "group": "orders",
+      "legacy": "modifyOrder",
+      "method": "modify",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PatchWebhooksSubscriptionsSubscriptionId": {
+      "group": "webhooks",
+      "legacy": "updateWebhookSubscription",
+      "method": "update",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostAccountGrantsBatchRevoke": {
+      "group": "account-grants",
+      "legacy": "batchRevokeAccountGrants",
+      "method": "batchRevoke",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PostAccountGrantsGrantIdRevoke": {
+      "group": "account-grants",
+      "legacy": "revokeAccountGrant",
+      "method": "revoke",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PostAccountsAccountIdOrders": {
+      "group": "orders",
+      "legacy": "placeOrder",
+      "method": "place",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PostAccountsAccountIdPositionsPositionIdDoNotExercise": {
+      "group": "positions",
+      "legacy": "doNotExercisePosition",
+      "method": "doNotExercise",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PostAccountsAccountIdPositionsPositionIdExercise": {
+      "group": "positions",
+      "legacy": "exercisePosition",
+      "method": "exercise",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PostRealtimeTicket": {
+      "group": "realtime",
+      "legacy": "createRealtimeTicket",
+      "method": "createTicket",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PostSessionInit": {
+      "group": "session",
+      "legacy": "initSession",
+      "method": "init",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostSessionStart": {
+      "group": "session",
+      "legacy": "startSession",
+      "method": "start",
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1PostSessions": {
+      "group": "sessions",
+      "legacy": "createSession",
+      "method": "create",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostSessionsConnectLinks": {
+      "group": "sessions",
+      "legacy": "createConnectLink",
+      "method": "connectLink",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostSessionsSessionIdPortalLinks": {
+      "group": "sessions",
+      "legacy": "createPortalLink",
+      "method": "portalLink",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostUsersUserIdBrokerConnectionsOffboarding": {
+      "group": "users",
+      "legacy": "offboardUserBrokerConnections",
+      "method": "offboardBrokerConnections",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostUsersUserIdOffboarding": {
+      "group": "users",
+      "legacy": "offboardUser",
+      "method": "offboard",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostWebhooksSubscriptions": {
+      "group": "webhooks",
+      "legacy": "createWebhookSubscription",
+      "method": "create",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostWebhooksSubscriptionsSubscriptionIdRedeliveries": {
+      "group": "webhooks",
+      "legacy": "createWebhookRedelivery",
+      "method": "redeliver",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostWebhooksSubscriptionsSubscriptionIdResume": {
+      "group": "webhooks",
+      "legacy": "resumeWebhookSubscription",
+      "method": "resume",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostWebhooksSubscriptionsSubscriptionIdRevoke": {
+      "group": "webhooks",
+      "legacy": "revokeWebhookSubscription",
+      "method": "revoke",
+      "profiles": [
+        "server"
+      ]
+    },
+    "finaticV1PostWebhooksSubscriptionsSubscriptionIdRotateSecret": {
+      "group": "webhooks",
+      "legacy": "rotateWebhookSecret",
+      "method": "rotateSecret",
+      "profiles": [
+        "server"
+      ]
+    }
+  },
+  "version": 1
+}

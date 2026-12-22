@@ -1,7 +1,17 @@
-import { FinaticApiError, newIdempotencyKey, paginate } from '../../src';
+import { FinaticApiError, newIdempotencyKey, paginate as paginateRows } from '../../src';
+import { unwrapEnvelope } from '../../src/helpers/envelope';
 import { clientFor, collect, fail, ok } from '../helpers/fake-http';
 
 const page = (data: unknown[], meta?: Record<string, unknown>) => ok(data, meta);
+
+/**
+ * These tests script pages as wire envelopes; a generated list call resolves to the unwrapped rows
+ * (with `meta`), so the page fetcher unwraps the way the transport does.
+ */
+const paginate = <Row>(
+  fetchPage: (cursor: { pageToken?: string; offset?: number }) => Promise<unknown>,
+  options?: Parameters<typeof paginateRows>[1]
+) => paginateRows<Row>(async (cursor) => unwrapEnvelope(await fetchPage(cursor)), options);
 
 describe('paginate', () => {
   it('walks token pages lazily', async () => {
@@ -107,7 +117,7 @@ describe('paginate', () => {
     ]);
     const rows = await collect(
       finatic.paginate<string>((cursor) =>
-        finatic.accountsApi.listPositions({ accountId: 'acct', ...cursor })
+        finatic.positions.list({ accountId: 'acct', ...cursor })
       )
     );
     expect(rows).toEqual(['x', 'y']);

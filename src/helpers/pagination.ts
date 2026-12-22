@@ -1,20 +1,13 @@
 /**
  * Generic auto-pagination over any generated list call.
  *
- * `paginate` takes a closure that fetches ONE page (any generated list operation: its axios
- * response or its envelope) and lazily yields rows. Rows come from the envelope's
- * `success.data`, paging metadata from `success.meta` (`has_more`, `next_page_token`,
- * `next_offset`).
+ * `paginate` takes a closure that fetches ONE page (any generated list operation) and lazily
+ * yields its rows. A list result is the array of rows; its paging metadata (`has_more`,
+ * `next_page_token`, `next_offset`) is read with `pageMeta`.
  */
 
 import { FinaticApiError } from './errors';
-import {
-  envelopeError,
-  envelopeTraceId,
-  readEnvelope,
-  successMeta,
-  type EnvelopeInput,
-} from './envelope';
+import { pageMeta } from './envelope';
 
 /** Cursor handed to the page fetcher: `pageToken` in token mode, `offset` in offset mode. */
 export interface PageCursor {
@@ -47,7 +40,7 @@ export const PAGINATION_STALLED = 'PAGINATION_STALLED';
  *
  * @example
  * ```typescript-server
- * for await (const order of paginate((c) => finatic.accountsApi.listOrders({ accountId, ...c }))) {
+ * for await (const order of paginate((c) => finatic.orders.list({ accountId, ...c }))) {
  *   console.log(order);
  * }
  * ```
@@ -62,7 +55,7 @@ function brokenPage(
 }
 
 export async function* paginate<Row = unknown>(
-  fetchPage: (cursor: PageCursor) => Promise<EnvelopeInput>,
+  fetchPage: (cursor: PageCursor) => Promise<unknown>,
   options: PaginateOptions = {}
 ): AsyncGenerator<Row, void, undefined> {
   const offsetMode = options.mode === 'offset';
@@ -70,28 +63,25 @@ export async function* paginate<Row = unknown>(
   let offset = options.offset;
   const seenTokens = new Set<string>(pageToken === undefined ? [] : [pageToken]);
   for (;;) {
-    const page = readEnvelope(
-      await fetchPage({
+    let rows: unknown;
+    try {
+      rows = await fetchPage({
         ...(pageToken !== undefined ? { pageToken } : {}),
         ...(offset !== undefined ? { offset } : {}),
-      })
-    );
-    const failure = envelopeError(page);
-    if (failure) {
-      const error = FinaticApiError.fromV1Error(failure, envelopeTraceId(page));
-      if (options.label) {
-        error.message = `Listing ${options.label} failed: ${failure.code}: ${failure.message}`;
+      });
+    } catch (error) {
+      if (options.label && error instanceof FinaticApiError) {
+        error.message = `Listing ${options.label} failed: ${error.code}: ${error.message}`;
       }
       throw error;
     }
-    const rows = page?.success?.data;
     if (rows !== undefined && rows !== null && !Array.isArray(rows)) {
       throw brokenPage(options, 'page data is not a list');
     }
     for (const row of rows ?? []) {
       yield row as Row;
     }
-    const meta = successMeta(page);
+    const meta = pageMeta(rows);
     if (!meta.has_more) {
       return;
     }

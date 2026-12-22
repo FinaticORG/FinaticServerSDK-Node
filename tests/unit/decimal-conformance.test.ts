@@ -68,9 +68,7 @@ describe('decimal vectors: REST response', () => {
   it.each(CASES)('$name', async (c) => {
     // the raw response text, exactly as the API would send it
     const { finatic } = clientFor({ data: `{"success":{"data":${c.json}}}` as unknown as object });
-    const response = await finatic.accountsApi.listAccounts();
-    const envelope = response.data as unknown as { success: { data: unknown } };
-    check(c, envelope.success.data);
+    check(c, await finatic.accounts.list());
   });
 });
 

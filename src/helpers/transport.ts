@@ -13,6 +13,7 @@ import { generateRequestId } from '../core/request-id';
 import { parseJsonLossless } from '../core/decimal';
 import type { FinaticApiEnvironment } from '../config';
 import { errorFromResponse } from './errors';
+import { unwrapEnvelope } from './envelope';
 import { retryDelay, type RetryOptions } from './retry';
 
 export interface TransportOptions {
@@ -69,30 +70,35 @@ export function createTransport(
     return config;
   });
 
-  client.interceptors.response.use(undefined, async (error: unknown) => {
-    if (!axios.isAxiosError(error) || error.code === 'ERR_CANCELED' || !error.config) {
+  // Every call resolves to the envelope's `success.data` and rejects when the envelope carries an
+  // error. The generated operations are typed `Promise<Data>` (scripts/templates).
+  client.interceptors.response.use(
+    (response) => unwrapEnvelope(response.data) as typeof response,
+    async (error: unknown) => {
+      if (!axios.isAxiosError(error) || error.code === 'ERR_CANCELED' || !error.config) {
+        throw error;
+      }
+      const config = error.config as RetryState;
+      const attempt = config.__finaticRetries ?? 0;
+      const delay = retryDelay(
+        attempt,
+        config.method ?? 'GET',
+        config.headers,
+        error.response?.status,
+        error.response?.headers,
+        options.retry
+      );
+      if (delay !== null) {
+        await options.retry.sleep(delay);
+        config.__finaticRetries = attempt + 1;
+        return client.request(config);
+      }
+      if (error.response) {
+        throw errorFromResponse(error.response.data, error.response.status, error.response.headers);
+      }
       throw error;
     }
-    const config = error.config as RetryState;
-    const attempt = config.__finaticRetries ?? 0;
-    const delay = retryDelay(
-      attempt,
-      config.method ?? 'GET',
-      config.headers,
-      error.response?.status,
-      error.response?.headers,
-      options.retry
-    );
-    if (delay !== null) {
-      await options.retry.sleep(delay);
-      config.__finaticRetries = attempt + 1;
-      return client.request(config);
-    }
-    if (error.response) {
-      throw errorFromResponse(error.response.data, error.response.status, error.response.headers);
-    }
-    throw error;
-  });
+  );
 
   return client;
 }

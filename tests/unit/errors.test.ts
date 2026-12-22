@@ -1,5 +1,6 @@
 import errorNormalizationFixtures from '../fixtures/v1-error-normalization.json';
-import { FinaticApiError, extractErrorField, successData } from '../../src';
+import { FinaticApiError, extractErrorField, pageMeta, resultWarnings } from '../../src';
+import { unwrapEnvelope } from '../../src/helpers/envelope';
 import { fail, ok, clientFor, type Script } from '../helpers/fake-http';
 
 interface ErrorNormalizationFixture {
@@ -38,7 +39,7 @@ describe('typed errors', () => {
         trace_id: 'trace-1',
       },
     });
-    const error = await rejection(finatic.accountsApi.listAccounts());
+    const error = await rejection(finatic.accounts.list());
     expect(error).toMatchObject({
       name: 'FinaticApiError',
       status: 400,
@@ -66,7 +67,7 @@ describe('typed errors', () => {
       status: 422,
       data: { detail: [{ loc: ['body', 'symbol'], msg: 'required' }] },
     });
-    expect(await rejection(finatic.accountsApi.listAccounts())).toMatchObject({
+    expect(await rejection(finatic.accounts.list())).toMatchObject({
       status: 422,
       field: 'body.symbol',
       category: 'VALIDATION',
@@ -87,7 +88,7 @@ describe('typed errors', () => {
         },
       },
     });
-    expect(await rejection(finatic.accountsApi.listAccounts())).toMatchObject({
+    expect(await rejection(finatic.accounts.list())).toMatchObject({
       field: 'assetType',
       traceId: 't1',
       status: 422,
@@ -96,7 +97,7 @@ describe('typed errors', () => {
 
   it('surfaces non-envelope failures as the same error shape', async () => {
     const finatic = failing({ status: 502, data: '<html>bad gateway</html>' });
-    const error = await rejection(finatic.accountsApi.listAccounts());
+    const error = await rejection(finatic.accounts.list());
     expect(error.status).toBe(502);
     expect(error.message).toContain('bad gateway');
     expect(error.field).toBeNull();
@@ -110,7 +111,7 @@ describe('typed errors', () => {
       headers: { 'x-request-id': 'request-123' },
       data: { message: 'missing accountId' },
     });
-    expect(await rejection(finatic.accountsApi.listAccounts())).toMatchObject({
+    expect(await rejection(finatic.accounts.list())).toMatchObject({
       traceId: 'request-123',
       category: 'VALIDATION',
       code: 'VALIDATION',
@@ -124,7 +125,7 @@ describe('typed errors', () => {
       status: 401,
       data: { errors: [{ code: 'AUTH_ERROR', message: 'invalid api key' }] },
     });
-    expect(await rejection(legacy.accountsApi.listAccounts())).toMatchObject({
+    expect(await rejection(legacy.accounts.list())).toMatchObject({
       category: 'AUTHENTICATION',
       code: 'AUTH_ERROR',
     });
@@ -133,7 +134,7 @@ describe('typed errors', () => {
       headers: { 'X-Request-ID': 'provider-trace' },
       data: 'broker gateway timeout',
     });
-    expect(await rejection(provider.accountsApi.listAccounts())).toMatchObject({
+    expect(await rejection(provider.accounts.list())).toMatchObject({
       category: 'PROVIDER_ERROR',
       code: 'PROVIDER_ERROR',
       traceId: 'provider-trace',
@@ -150,7 +151,7 @@ describe('typed errors', () => {
         headers: { 'x-request-id': traceId },
         data: { errors: [error] },
       });
-      const thrown = await rejection(finatic.accountsApi.listAccounts());
+      const thrown = await rejection(finatic.accounts.list());
       expect(thrown).toMatchObject({
         category: expected.category,
         code: expected.code,
@@ -164,16 +165,32 @@ describe('typed errors', () => {
 });
 
 describe('envelope helpers', () => {
-  it('successData unwraps the envelope of a response and of a bare envelope', async () => {
-    const { finatic } = clientFor({ data: ok([{ accountId: 'a' }]) });
-    const response = await finatic.accountsApi.listAccounts();
-    expect(successData(response)).toEqual([{ accountId: 'a' }]);
-    expect(successData(response.data)).toEqual([{ accountId: 'a' }]);
+  it('a call resolves to the data itself; a list carries its paging metadata', async () => {
+    const meta = { has_more: true, next_page_token: 'p2' };
+    const { finatic } = clientFor({ data: ok([{ accountId: 'a' }], meta) });
+    const rows = await finatic.accounts.list();
+    expect(rows).toEqual([{ accountId: 'a' }]);
+    expect(Object.keys(rows)).toEqual(['0']); // meta is not enumerable
+    expect(JSON.stringify(rows)).toBe('[{"accountId":"a"}]');
+    expect(pageMeta(rows)).toEqual(meta);
+    expect(pageMeta({})).toEqual({});
+    expect(pageMeta(undefined)).toEqual({});
   });
 
-  it('successData throws FinaticApiError for an error envelope on a 2xx answer', () => {
+  it('keeps non-fatal API warnings reachable', () => {
+    const rows = unwrapEnvelope({ ...ok([1]), warning: [{ code: 'STALE' }] });
+    expect(resultWarnings(rows)).toEqual([{ code: 'STALE' }]);
+    expect(resultWarnings([])).toEqual([]);
+  });
+
+  it('a non-envelope body is returned as is', () => {
+    expect(unwrapEnvelope('plain text')).toBe('plain text');
+    expect(unwrapEnvelope({ rows: [] })).toEqual({ rows: [] });
+  });
+
+  it('throws FinaticApiError for an error envelope on a 2xx answer', () => {
     expect(() =>
-      successData({
+      unwrapEnvelope({
         trace_id: 'legacy-trace-id',
         error: {
           code: 'PROVIDER_ERROR',
@@ -189,7 +206,9 @@ describe('envelope helpers', () => {
         details: { provider: 'alpaca' },
       })
     );
-    expect(() => successData(fail('X', 'y') as never)).toThrow(FinaticApiError);
-    expect(() => successData({ trace_id: 't' })).toThrow(/neither success nor error/);
+    expect(() => unwrapEnvelope(fail('X', 'y'))).toThrow(FinaticApiError);
+    expect(() => unwrapEnvelope({ success: null, trace_id: 't' })).toThrow(
+      /neither success nor error/
+    );
   });
 });
