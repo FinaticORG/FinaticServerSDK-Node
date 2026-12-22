@@ -22036,6 +22036,22 @@
         "operationId": "createRealtimeTicket",
         "parameters": [
           {
+            "description": "`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.",
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "default": "connect",
+              "description": "`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.",
+              "enum": [
+                "connect",
+                "md_refresh"
+              ],
+              "title": "Purpose",
+              "type": "string"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Finatic-Environment",
             "required": false,
