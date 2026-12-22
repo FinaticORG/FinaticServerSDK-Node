@@ -1,7 +1,17 @@
-import { FinaticApiError, newIdempotencyKey, paginate } from '../../src';
+import { FinaticApiError, newIdempotencyKey, paginate as paginateRows } from '../../src';
+import { unwrapEnvelope } from '../../src/helpers/envelope';
 import { clientFor, collect, fail, ok } from '../helpers/fake-http';
 
 const page = (data: unknown[], meta?: Record<string, unknown>) => ok(data, meta);
+
+/**
+ * These tests script pages as wire envelopes; a generated list call resolves to the unwrapped rows
+ * (with `meta`), so the page fetcher unwraps the way the transport does.
+ */
+const paginate = <Row>(
+  fetchPage: (cursor: { pageToken?: string; offset?: number }) => Promise<unknown>,
+  options?: Parameters<typeof paginateRows>[1]
+) => paginateRows<Row>(async (cursor) => unwrapEnvelope(await fetchPage(cursor)), options);
 
 describe('paginate', () => {
   it('walks token pages lazily', async () => {
@@ -60,7 +70,10 @@ describe('paginate', () => {
   ])('throws when has_more but the token is %s', async (_n, token) => {
     await expect(
       collect(paginate<number>(async () => page([9], { has_more: true, next_page_token: token })))
-    ).rejects.toMatchObject({ code: 'PAGINATION_STALLED', message: expect.stringContaining('missing') });
+    ).rejects.toMatchObject({
+      code: 'PAGINATION_STALLED',
+      message: expect.stringContaining('missing'),
+    });
   });
 
   it('throws on a token repeated on any earlier page (A, B, A) and on the start token', async () => {
@@ -69,7 +82,10 @@ describe('paginate', () => {
       collect(
         paginate<number>(async () => page([1], { has_more: true, next_page_token: tokens.shift() }))
       )
-    ).rejects.toMatchObject({ code: 'PAGINATION_STALLED', message: expect.stringContaining('repeats') });
+    ).rejects.toMatchObject({
+      code: 'PAGINATION_STALLED',
+      message: expect.stringContaining('repeats'),
+    });
     await expect(
       collect(
         paginate<number>(async () => page([1], { has_more: true, next_page_token: 'S' }), {
@@ -106,9 +122,7 @@ describe('paginate', () => {
       { data: page(['y'], { has_more: false }) },
     ]);
     const rows = await collect(
-      finatic.paginate<string>((cursor) =>
-        finatic.accountsApi.listPositions({ accountId: 'acct', ...cursor })
-      )
+      finatic.paginate<string>((cursor) => finatic.positions.list('acct', { ...cursor }))
     );
     expect(rows).toEqual(['x', 'y']);
     expect(requests[1]?.query.get('pageToken')).toBe('p2');

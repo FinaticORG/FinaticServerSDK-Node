@@ -108,88 +108,6 @@
         "title": "AccountAllocation",
         "type": "object"
       },
-      "AccountAllocationEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountAllocationPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[AccountAllocation]",
-        "type": "object"
-      },
-      "AccountAllocationPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountAllocation"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[AccountAllocation]",
-        "type": "object"
-      },
       "AccountOrderCommandRequest": {
         "description": "Account-scoped order command body for place and modify.",
         "properties": {
@@ -331,88 +249,6 @@
           "eventContract"
         ],
         "title": "AccountOrderSchemaResponse",
-        "type": "object"
-      },
-      "AccountOrderSchemaResponseEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountOrderSchemaResponsePayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[AccountOrderSchemaResponse]",
-        "type": "object"
-      },
-      "AccountOrderSchemaResponsePayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountOrderSchemaResponse"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[AccountOrderSchemaResponse]",
         "type": "object"
       },
       "AccountRealizedPnl": {
@@ -586,88 +422,6 @@
         "title": "AccountRealizedPnl",
         "type": "object"
       },
-      "AccountRealizedPnlEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountRealizedPnlPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[AccountRealizedPnl]",
-        "type": "object"
-      },
-      "AccountRealizedPnlPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountRealizedPnl"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[AccountRealizedPnl]",
-        "type": "object"
-      },
       "AccountRiskStatusResponse": {
         "additionalProperties": false,
         "description": "Current broker-reported risk / trading-restriction state for an account.\n\nOnly returned for integrations whose ``accountRiskStatus`` capability is\n``supported`` or ``partial``. ``status`` is ``unknown`` (never ``normal``)\nuntil the broker has reported a state.",
@@ -786,88 +540,6 @@
           "observedAt"
         ],
         "title": "AccountRiskStatusResponse",
-        "type": "object"
-      },
-      "AccountRiskStatusResponseEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountRiskStatusResponsePayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[AccountRiskStatusResponse]",
-        "type": "object"
-      },
-      "AccountRiskStatusResponsePayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountRiskStatusResponse"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[AccountRiskStatusResponse]",
         "type": "object"
       },
       "AccountValueHistory": {
@@ -1006,88 +678,6 @@
           "currencies"
         ],
         "title": "AccountValueHistory",
-        "type": "object"
-      },
-      "AccountValueHistoryEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountValueHistoryPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[AccountValueHistory]",
-        "type": "object"
-      },
-      "AccountValueHistoryPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountValueHistory"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[AccountValueHistory]",
         "type": "object"
       },
       "AllocationBucket": {
@@ -1336,88 +926,6 @@
           "revokedGrantCount"
         ],
         "title": "BrokerConnectionOffboardingResult",
-        "type": "object"
-      },
-      "BrokerConnectionOffboardingResultEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/BrokerConnectionOffboardingResultPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[BrokerConnectionOffboardingResult]",
-        "type": "object"
-      },
-      "BrokerConnectionOffboardingResultPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/BrokerConnectionOffboardingResult"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[BrokerConnectionOffboardingResult]",
         "type": "object"
       },
       "BrokerRealizedCheck": {
@@ -1862,88 +1370,6 @@
           "expiresAt"
         ],
         "title": "ConnectLinkResponseData",
-        "type": "object"
-      },
-      "ConnectLinkResponseDataEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ConnectLinkResponseDataPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[ConnectLinkResponseData]",
-        "type": "object"
-      },
-      "ConnectLinkResponseDataPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ConnectLinkResponseData"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[ConnectLinkResponseData]",
         "type": "object"
       },
       "Consistency": {
@@ -3399,256 +2825,6 @@
         "title": "FDXAccountGrantBatchRevokeResult",
         "type": "object"
       },
-      "FDXAccountGrantBatchRevokeResultEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAccountGrantBatchRevokeResultPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[FDXAccountGrantBatchRevokeResult]",
-        "type": "object"
-      },
-      "FDXAccountGrantBatchRevokeResultPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAccountGrantBatchRevokeResult"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[FDXAccountGrantBatchRevokeResult]",
-        "type": "object"
-      },
-      "FDXAccountGrantEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAccountGrantPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[FDXAccountGrant]",
-        "type": "object"
-      },
-      "FDXAccountGrantListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAccountGrantListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXAccountGrant]]",
-        "type": "object"
-      },
-      "FDXAccountGrantListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXAccountGrant"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[list[FDXAccountGrant]]",
-        "type": "object"
-      },
-      "FDXAccountGrantPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAccountGrant"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[FDXAccountGrant]",
-        "type": "object"
-      },
       "FDXAccountGrantUpdate": {
         "description": "Mutable account-grant fields.",
         "properties": {
@@ -4042,140 +3218,6 @@
         "type": "object",
         "x-fdx-extension": "broker-trading"
       },
-      "FDXBrokerOrderCommandResultEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerOrderCommandResultPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[FDXBrokerOrderCommandResult]",
-        "type": "object"
-      },
-      "FDXBrokerOrderCommandResultPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerOrderCommandResult"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[FDXBrokerOrderCommandResult]",
-        "type": "object"
-      },
-      "FDXBrokerOrderEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerOrderPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[FDXBrokerOrder]",
-        "type": "object"
-      },
       "FDXBrokerOrderEvent": {
         "description": "FDX-style order event schema for lifecycle tracking.\n\nRepresents order lifecycle events and state changes.",
         "properties": {
@@ -4389,92 +3431,6 @@
         "title": "FDXBrokerOrderEvent",
         "type": "object",
         "x-fdx-extension": "broker-trading"
-      },
-      "FDXBrokerOrderEventListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerOrderEventListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXBrokerOrderEvent]]",
-        "type": "object"
-      },
-      "FDXBrokerOrderEventListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderEvent"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[list[FDXBrokerOrderEvent]]",
-        "type": "object"
       },
       "FDXBrokerOrderFill": {
         "description": "FDX-style order fill/execution schema.\n\nRepresents individual order executions/fills.",
@@ -4693,204 +3649,6 @@
         "title": "FDXBrokerOrderFill",
         "type": "object",
         "x-fdx-extension": "broker-trading"
-      },
-      "FDXBrokerOrderFillListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerOrderFillListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXBrokerOrderFill]]",
-        "type": "object"
-      },
-      "FDXBrokerOrderFillListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderFill"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PageMeta"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)"
-          }
-        },
-        "title": "SuccessPayload[list[FDXBrokerOrderFill]]",
-        "type": "object"
-      },
-      "FDXBrokerOrderListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerOrderListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXBrokerOrder]]",
-        "type": "object"
-      },
-      "FDXBrokerOrderListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXBrokerOrder"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PageMeta"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)"
-          }
-        },
-        "title": "SuccessPayload[list[FDXBrokerOrder]]",
-        "type": "object"
-      },
-      "FDXBrokerOrderPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerOrder"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[FDXBrokerOrder]",
-        "type": "object"
       },
       "FDXBrokerPosition": {
         "description": "FDX-style broker position schema.\n\nBased on FDX Holdings, significantly extended for trading:\n- Short positions\n- Realized/unrealized P&L\n- Position lifecycle\n- Commission tracking",
@@ -5267,90 +4025,6 @@
         "title": "FDXBrokerPosition",
         "type": "object",
         "x-fdx-extension": "broker-trading"
-      },
-      "FDXBrokerPositionListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXBrokerPositionListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXBrokerPosition]]",
-        "type": "object"
-      },
-      "FDXBrokerPositionListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXBrokerPosition"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PageMeta"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)"
-          }
-        },
-        "title": "SuccessPayload[list[FDXBrokerPosition]]",
-        "type": "object"
       },
       "FDXFutureInstrumentDetails": {
         "description": "Source-backed futures identity details.",
@@ -6084,88 +4758,6 @@
         "type": "object",
         "x-fdx-extension": "broker-trading"
       },
-      "FDXPositionActionResultEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXPositionActionResultPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[FDXPositionActionResult]",
-        "type": "object"
-      },
-      "FDXPositionActionResultPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXPositionActionResult"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[FDXPositionActionResult]",
-        "type": "object"
-      },
       "FDXPositionSide": {
         "description": "FDX broker position side.",
         "enum": [
@@ -6451,167 +5043,6 @@
         "title": "FDXV1Account",
         "type": "object"
       },
-      "FDXV1AccountEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "properties": {
-                  "data": {
-                    "anyOf": [
-                      {
-                        "$ref": "#/components/schemas/FDXV1Account"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "The response data (None when error is present)"
-                  },
-                  "meta": {
-                    "anyOf": [
-                      {
-                        "additionalProperties": true,
-                        "type": "object"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Optional metadata (pagination, etc.)",
-                    "title": "Meta"
-                  }
-                },
-                "title": "SuccessPayload[dict[str, Any]]",
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse_FDXV1Account_",
-        "type": "object"
-      },
-      "FDXV1AccountListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "properties": {
-                  "data": {
-                    "anyOf": [
-                      {
-                        "items": {
-                          "$ref": "#/components/schemas/FDXV1Account"
-                        },
-                        "type": "array"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "The response data (None when error is present)"
-                  },
-                  "meta": {
-                    "anyOf": [
-                      {
-                        "additionalProperties": true,
-                        "type": "object"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Optional metadata (pagination, etc.)",
-                    "title": "Meta"
-                  }
-                },
-                "title": "SuccessPayload[list[dict[str, Any]]]",
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse_list_FDXV1Account__",
-        "type": "object"
-      },
       "FDXV1Balance": {
         "additionalProperties": true,
         "description": "One balance row (GET /api/v1/accounts/{accountId}/balances).",
@@ -6817,86 +5248,6 @@
         "title": "FDXV1Balance",
         "type": "object"
       },
-      "FDXV1BalanceListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "properties": {
-                  "data": {
-                    "anyOf": [
-                      {
-                        "items": {
-                          "$ref": "#/components/schemas/FDXV1Balance"
-                        },
-                        "type": "array"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "The response data (None when error is present)"
-                  },
-                  "meta": {
-                    "anyOf": [
-                      {
-                        "$ref": "#/components/schemas/PageMeta"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Optional metadata (pagination, etc.)"
-                  }
-                },
-                "title": "SuccessPayload[list[dict[str, Any]]]",
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse_list_FDXV1Balance__",
-        "type": "object"
-      },
       "FDXV1Transaction": {
         "additionalProperties": true,
         "description": "One cash or activity transaction (GET /api/v1/accounts/{accountId}/transactions).\n\nTrade executions are fills: use GET /api/v1/accounts/{accountId}/fills.",
@@ -7010,86 +5361,6 @@
         "title": "FDXV1Transaction",
         "type": "object"
       },
-      "FDXV1TransactionListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "properties": {
-                  "data": {
-                    "anyOf": [
-                      {
-                        "items": {
-                          "$ref": "#/components/schemas/FDXV1Transaction"
-                        },
-                        "type": "array"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "The response data (None when error is present)"
-                  },
-                  "meta": {
-                    "anyOf": [
-                      {
-                        "$ref": "#/components/schemas/PageMeta"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Optional metadata (pagination, etc.)"
-                  }
-                },
-                "title": "SuccessPayload[list[dict[str, Any]]]",
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse_list_FDXV1Transaction__",
-        "type": "object"
-      },
       "FDXWebhookEventDefinition": {
         "description": "Public webhook event catalog entry.",
         "properties": {
@@ -7123,92 +5394,6 @@
           "description"
         ],
         "title": "FDXWebhookEventDefinition",
-        "type": "object"
-      },
-      "FDXWebhookEventDefinitionListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXWebhookEventDefinitionListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXWebhookEventDefinition]]",
-        "type": "object"
-      },
-      "FDXWebhookEventDefinitionListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXWebhookEventDefinition"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[list[FDXWebhookEventDefinition]]",
         "type": "object"
       },
       "FDXWebhookPayload": {
@@ -7593,174 +5778,6 @@
         "title": "FDXWebhookRedeliveryCreate",
         "type": "object"
       },
-      "FDXWebhookRedeliveryEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXWebhookRedeliveryPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[FDXWebhookRedelivery]",
-        "type": "object"
-      },
-      "FDXWebhookRedeliveryListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXWebhookRedeliveryListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXWebhookRedelivery]]",
-        "type": "object"
-      },
-      "FDXWebhookRedeliveryListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXWebhookRedelivery"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[list[FDXWebhookRedelivery]]",
-        "type": "object"
-      },
-      "FDXWebhookRedeliveryPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXWebhookRedelivery"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[FDXWebhookRedelivery]",
-        "type": "object"
-      },
       "FDXWebhookSecretRotate": {
         "description": "Rotate a webhook endpoint's signing secret.",
         "properties": {
@@ -7975,174 +5992,6 @@
           "eventTypes"
         ],
         "title": "FDXWebhookSubscriptionCreate",
-        "type": "object"
-      },
-      "FDXWebhookSubscriptionEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXWebhookSubscriptionPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[FDXWebhookSubscription]",
-        "type": "object"
-      },
-      "FDXWebhookSubscriptionListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXWebhookSubscriptionListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[FDXWebhookSubscription]]",
-        "type": "object"
-      },
-      "FDXWebhookSubscriptionListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/FDXWebhookSubscription"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[list[FDXWebhookSubscription]]",
-        "type": "object"
-      },
-      "FDXWebhookSubscriptionPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXWebhookSubscription"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[FDXWebhookSubscription]",
         "type": "object"
       },
       "FDXWebhookSubscriptionUpdate": {
@@ -8833,88 +6682,6 @@
         "title": "HoldingChanges",
         "type": "object"
       },
-      "HoldingChangesEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HoldingChangesPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[HoldingChanges]",
-        "type": "object"
-      },
-      "HoldingChangesPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HoldingChanges"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[HoldingChanges]",
-        "type": "object"
-      },
       "HoldingTime": {
         "description": "Distribution of how long the closed lots were held (per trade).",
         "properties": {
@@ -9020,88 +6787,6 @@
           "cash"
         ],
         "title": "HoldingsAsOf",
-        "type": "object"
-      },
-      "HoldingsAsOfEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HoldingsAsOfPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[HoldingsAsOf]",
-        "type": "object"
-      },
-      "HoldingsAsOfPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HoldingsAsOf"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[HoldingsAsOf]",
         "type": "object"
       },
       "HoldingsCoverage": {
@@ -9236,90 +6921,6 @@
           "reason"
         ],
         "title": "NotComputed",
-        "type": "object"
-      },
-      "ObjectEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ObjectPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[dict[str, Any]]",
-        "type": "object"
-      },
-      "ObjectPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[dict[str, Any]]",
         "type": "object"
       },
       "OpenPosition": {
@@ -9549,91 +7150,6 @@
         "title": "OutOfDateAccount",
         "type": "object"
       },
-      "PageMeta": {
-        "additionalProperties": true,
-        "description": "Paging block (``meta``) of every paged account list.\n\n``next_page_token`` is the only forward cursor: pass it back as\n``pageToken``. ``offset``, ``next_offset`` and ``cursor`` are kept for existing\nclients and are deprecated. Fields a route does not\nuse are left out of the response.",
-        "properties": {
-          "cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: echo of the cursor filter.",
-            "title": "Cursor"
-          },
-          "has_more": {
-            "description": "True when another page can be fetched.",
-            "title": "Has More",
-            "type": "boolean"
-          },
-          "limit": {
-            "description": "Page size used for this response.",
-            "title": "Limit",
-            "type": "integer"
-          },
-          "next_offset": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: use next_page_token.",
-            "title": "Next Offset"
-          },
-          "next_page_token": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as pageToken to fetch the next page; null on the last page.",
-            "title": "Next Page Token"
-          },
-          "offset": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: use pageToken.",
-            "title": "Offset"
-          },
-          "sync_batch_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Echo of the syncBatchId filter, when one was used.",
-            "title": "Sync Batch Id"
-          }
-        },
-        "required": [
-          "has_more",
-          "limit"
-        ],
-        "title": "PageMeta",
-        "type": "object"
-      },
       "PeriodRealizedPnl": {
         "properties": {
           "period": {
@@ -9827,88 +7343,6 @@
         "title": "PortalUrlResponse",
         "type": "object"
       },
-      "PortalUrlResponseEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PortalUrlResponsePayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[PortalUrlResponse]",
-        "type": "object"
-      },
-      "PortalUrlResponsePayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PortalUrlResponse"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[PortalUrlResponse]",
-        "type": "object"
-      },
       "PositionConcentration": {
         "description": "Concentration of the current positions, per currency.",
         "properties": {
@@ -9964,88 +7398,6 @@
           "currencies"
         ],
         "title": "PositionConcentration",
-        "type": "object"
-      },
-      "PositionConcentrationEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PositionConcentrationPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[PositionConcentration]",
-        "type": "object"
-      },
-      "PositionConcentrationPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PositionConcentration"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[PositionConcentration]",
         "type": "object"
       },
       "PublicAliasIdentity": {
@@ -10276,88 +7628,6 @@
           "integrations"
         ],
         "title": "PublicIntegrationCatalog",
-        "type": "object"
-      },
-      "PublicIntegrationCatalogEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicIntegrationCatalogPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[PublicIntegrationCatalog]",
-        "type": "object"
-      },
-      "PublicIntegrationCatalogPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PublicIntegrationCatalog"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[PublicIntegrationCatalog]",
         "type": "object"
       },
       "PublicIntegrationHealth": {
@@ -11510,88 +8780,6 @@
         "title": "RealtimeTicketResponse",
         "type": "object"
       },
-      "RealtimeTicketResponseEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RealtimeTicketResponsePayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[RealtimeTicketResponse]",
-        "type": "object"
-      },
-      "RealtimeTicketResponsePayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RealtimeTicketResponse"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[RealtimeTicketResponse]",
-        "type": "object"
-      },
       "ReleaseStage": {
         "description": "Public availability stage for an integration.",
         "enum": [
@@ -11763,88 +8951,6 @@
         "title": "RiskAdjustedReturns",
         "type": "object"
       },
-      "RiskAdjustedReturnsEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RiskAdjustedReturnsPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[RiskAdjustedReturns]",
-        "type": "object"
-      },
-      "RiskAdjustedReturnsPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RiskAdjustedReturns"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[RiskAdjustedReturns]",
-        "type": "object"
-      },
       "RiskFreeRate": {
         "properties": {
           "annual": {
@@ -11949,88 +9055,6 @@
           "expires_at"
         ],
         "title": "SessionResponseData",
-        "type": "object"
-      },
-      "SessionResponseDataEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SessionResponseDataPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[SessionResponseData]",
-        "type": "object"
-      },
-      "SessionResponseDataPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SessionResponseData"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[SessionResponseData]",
         "type": "object"
       },
       "SessionStartRequest": {
@@ -12217,88 +9241,6 @@
         "title": "SessionSyncStatusResponse",
         "type": "object"
       },
-      "SessionSyncStatusResponseEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SessionSyncStatusResponsePayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[SessionSyncStatusResponse]",
-        "type": "object"
-      },
-      "SessionSyncStatusResponsePayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SessionSyncStatusResponse"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[SessionSyncStatusResponse]",
-        "type": "object"
-      },
       "SessionUserResponse": {
         "description": "Response model for session user information.",
         "example": {},
@@ -12313,88 +9255,6 @@
           "user_id"
         ],
         "title": "SessionUserResponse",
-        "type": "object"
-      },
-      "SessionUserResponseEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SessionUserResponsePayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[SessionUserResponse]",
-        "type": "object"
-      },
-      "SessionUserResponsePayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SessionUserResponse"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[SessionUserResponse]",
         "type": "object"
       },
       "Streak": {
@@ -12698,88 +9558,6 @@
         "title": "TokenResponseData",
         "type": "object"
       },
-      "TokenResponseDataEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TokenResponseDataPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[TokenResponseData]",
-        "type": "object"
-      },
-      "TokenResponseDataPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TokenResponseData"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[TokenResponseData]",
-        "type": "object"
-      },
       "TradeStats": {
         "description": "Statistics over reconciled closing trades in the period.",
         "properties": {
@@ -12976,88 +9754,6 @@
           "notComputed"
         ],
         "title": "TradingBehavior",
-        "type": "object"
-      },
-      "TradingBehaviorEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TradingBehaviorPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[TradingBehavior]",
-        "type": "object"
-      },
-      "TradingBehaviorPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TradingBehavior"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[TradingBehavior]",
         "type": "object"
       },
       "UnreconciledInstrument": {
@@ -13297,88 +9993,6 @@
           "connection_count"
         ],
         "title": "UserOffboardingResult",
-        "type": "object"
-      },
-      "UserOffboardingResultEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UserOffboardingResultPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[UserOffboardingResult]",
-        "type": "object"
-      },
-      "UserOffboardingResultPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UserOffboardingResult"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[UserOffboardingResult]",
         "type": "object"
       },
       "ValueHistoryGroup": {
@@ -13781,183 +10395,6 @@
         ],
         "title": "ValueHistoryRisk",
         "type": "object"
-      },
-      "dict_str__Union_str__NoneTypeEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/dict_str__Union_str__NoneTypePayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[dict[str, Union[str, NoneType]]]",
-        "type": "object"
-      },
-      "dict_str__Union_str__NoneTypePayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[dict[str, Union[str, NoneType]]]",
-        "type": "object"
-      },
-      "dict_str__objectEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/dict_str__objectPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[dict[str, object]]",
-        "type": "object"
-      },
-      "dict_str__objectPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[dict[str, object]]",
-        "type": "object"
       }
     },
     "securitySchemes": {
@@ -14001,7 +10438,7 @@
     "/api/v1/account-grants": {
       "get": {
         "description": "List account grants for the current company account.",
-        "operationId": "listAccountGrants",
+        "operationId": "list",
         "parameters": [
           {
             "in": "header",
@@ -14025,7 +10462,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXAccountGrantListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXAccountGrant"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -14152,6 +10592,7 @@
         ],
         "x-finatic-extension": "fdx-account-grants",
         "x-finatic-operation-id": "finaticV1GetAccountGrants",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -14164,16 +10605,17 @@
     "/api/v1/account-grants/batch-revoke": {
       "post": {
         "description": "Revoke an exact, bounded grant set in one audited transaction.",
-        "operationId": "batchRevokeAccountGrants",
+        "operationId": "batchRevoke",
         "parameters": [
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -14241,7 +10683,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXAccountGrantBatchRevokeResultEnvelope"
+                  "$ref": "#/components/schemas/FDXAccountGrantBatchRevokeResult"
                 }
               }
             },
@@ -14350,6 +10792,7 @@
         "tags": [
           "account-grants"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -14368,6 +10811,7 @@
         ],
         "x-finatic-extension": "fdx-account-grants",
         "x-finatic-operation-id": "finaticV1PostAccountGrantsBatchRevoke",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -14380,7 +10824,7 @@
     "/api/v1/account-grants/{grantId}": {
       "get": {
         "description": "Get one account grant for the current company account.",
-        "operationId": "getAccountGrant",
+        "operationId": "get",
         "parameters": [
           {
             "in": "path",
@@ -14414,7 +10858,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXAccountGrantEnvelope"
+                  "$ref": "#/components/schemas/FDXAccountGrant"
                 }
               }
             },
@@ -14551,7 +10995,7 @@
       },
       "patch": {
         "description": "Update mutable account grant fields.",
-        "operationId": "updateAccountGrant",
+        "operationId": "update",
         "parameters": [
           {
             "in": "path",
@@ -14595,7 +11039,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXAccountGrantEnvelope"
+                  "$ref": "#/components/schemas/FDXAccountGrant"
                 }
               }
             },
@@ -14704,6 +11148,7 @@
         "tags": [
           "account-grants"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -14734,7 +11179,7 @@
     "/api/v1/account-grants/{grantId}/revoke": {
       "post": {
         "description": "Revoke one account grant for the current company account.\n\nCallers that omit ``Idempotency-Key`` receive a stable server-managed\ngrant scope, while explicit keys retain the stricter replay contract.",
-        "operationId": "revokeAccountGrant",
+        "operationId": "revoke",
         "parameters": [
           {
             "in": "path",
@@ -14818,7 +11263,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXAccountGrantEnvelope"
+                  "$ref": "#/components/schemas/FDXAccountGrant"
                 }
               }
             },
@@ -14957,7 +11402,7 @@
     "/api/v1/accounts": {
       "get": {
         "description": "List broker accounts visible through active account grants.",
-        "operationId": "listAccounts",
+        "operationId": "list",
         "parameters": [
           {
             "in": "header",
@@ -14981,7 +11426,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXV1AccountListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXV1Account"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -15108,6 +11556,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccounts",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -15120,7 +11569,7 @@
     "/api/v1/accounts/allocation": {
       "get": {
         "description": "Allocation and concentration of every account the session can read.\n\nFrom the daily snapshots of synced balances and positions (broker\nvalues, no market data), per currency with no FX (``totalValueByCurrency``;\n``totalValue`` only when one currency is involved; ``cash`` is null when an\naccount reports none, never zero). Breakdowns by asset\nclass (cash and unattributed value included), broker, account and\nsymbol, as shares of total value, plus concentration (largest position,\ntop 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.",
-        "operationId": "getAllocation",
+        "operationId": "allocation",
         "parameters": [
           {
             "description": "Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.",
@@ -15204,7 +11653,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountAllocationEnvelope"
+                  "$ref": "#/components/schemas/AccountAllocation"
                 }
               }
             },
@@ -15311,7 +11760,7 @@
         ],
         "summary": "Get Accounts Allocation",
         "tags": [
-          "accounts"
+          "portfolio"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -15342,7 +11791,7 @@
     },
     "/api/v1/accounts/analytics/behavior": {
       "get": {
-        "operationId": "getBehaviorAnalytics",
+        "operationId": "behavior",
         "parameters": [
           {
             "description": "Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).",
@@ -15427,7 +11876,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TradingBehaviorEnvelope"
+                  "$ref": "#/components/schemas/TradingBehavior"
                 }
               }
             },
@@ -15534,7 +11983,7 @@
         ],
         "summary": "Get Accounts Trading Behavior",
         "tags": [
-          "accounts"
+          "portfolio"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -15565,7 +12014,7 @@
     },
     "/api/v1/accounts/analytics/concentration": {
       "get": {
-        "operationId": "getConcentrationAnalytics",
+        "operationId": "concentration",
         "parameters": [
           {
             "description": "Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.",
@@ -15645,7 +12094,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PositionConcentrationEnvelope"
+                  "$ref": "#/components/schemas/PositionConcentration"
                 }
               }
             },
@@ -15752,7 +12201,7 @@
         ],
         "summary": "Get Accounts Concentration",
         "tags": [
-          "accounts"
+          "portfolio"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -15783,7 +12232,7 @@
     },
     "/api/v1/accounts/analytics/risk-adjusted": {
       "get": {
-        "operationId": "getRiskAdjustedAnalytics",
+        "operationId": "riskAdjusted",
         "parameters": [
           {
             "description": "First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.",
@@ -15888,7 +12337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RiskAdjustedReturnsEnvelope"
+                  "$ref": "#/components/schemas/RiskAdjustedReturns"
                 }
               }
             },
@@ -15995,7 +12444,7 @@
         ],
         "summary": "Get Accounts Risk Adjusted Returns",
         "tags": [
-          "accounts"
+          "portfolio"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -16027,7 +12476,7 @@
     "/api/v1/accounts/history": {
       "get": {
         "description": "Value over time of every account the session can read, per currency.\n\nOne point per day from daily snapshots of synced balances (one entry per\ncurrency; amounts of different currencies are never added unless you ask\nwith ``baseCurrency``, which adds ``converted``: the latest values at ECB\nreference rates with each rate and its date, marked where no rate exists:\n``latestValueByCurrency`` has each currency's latest total, and\n``latestValue`` with ``totalCurrency`` is set only when one currency is\ninvolved). Days without a snapshot are null, never filled or zero.\nA day where an account that contributed before has no value (it stopped\nsyncing for more than 7 days) is ``partial``: ``totalValue`` is null,\n``observedTotalValue`` sums the rest and ``missingAccountIds`` names the\nmissing accounts; returns and risk skip that day. A removed account\n(revoked or closed) leaves as a withdrawal, not a loss.\nTime-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and\nwithdrawals. History starts at ``coverageStart``. Each point has\n``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt\nbefore the first snapshot from the broker's own history and proven to match\nthe broker's balance to the cent, ``mixed``) and ``reconstructed``;\nreconstructed days are display only (returns and risk use real snapshots)\nand anything unproven is discarded. Needs the BALANCES data cluster on\neach account's grant.",
-        "operationId": "getValueHistory",
+        "operationId": "valueHistory",
         "parameters": [
           {
             "description": "First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.",
@@ -16152,7 +12601,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountValueHistoryEnvelope"
+                  "$ref": "#/components/schemas/AccountValueHistory"
                 }
               }
             },
@@ -16259,7 +12708,7 @@
         ],
         "summary": "Get Accounts Value History",
         "tags": [
-          "accounts"
+          "portfolio"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -16291,7 +12740,7 @@
     "/api/v1/accounts/realized-pnl": {
       "get": {
         "description": "Realized P&L and trade statistics of every account the session can read.\n\nAn ESTIMATE (``basis: estimated_from_fills``): FIFO over each account's\nstored fills of equities, crypto and equity options, per currency, never\nconverted. ``coverage`` says how many fills and instruments are included,\nthe date range covered, whether coverage is ``sufficient`` for a headline,\nand lists ``unreconciledInstruments`` (fills-derived quantity or cost basis\ndoes not match the broker's): they are excluded from the totals and\nreported separately. ``realizedPnl`` is set only for a single currency,\notherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are\nlisted under notComputed. Needs the ORDERS and POSITIONS data clusters.",
-        "operationId": "getRealizedPnl",
+        "operationId": "realizedPnl",
         "parameters": [
           {
             "description": "Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).",
@@ -16394,7 +12843,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountRealizedPnlEnvelope"
+                  "$ref": "#/components/schemas/AccountRealizedPnl"
                 }
               }
             },
@@ -16501,7 +12950,7 @@
         ],
         "summary": "Get Accounts Realized Pnl",
         "tags": [
-          "accounts"
+          "portfolio"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -16533,7 +12982,7 @@
     "/api/v1/accounts/{accountId}": {
       "get": {
         "description": "Get one broker account visible through an active account grant.",
-        "operationId": "getAccount",
+        "operationId": "get",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -16569,7 +13018,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXV1AccountEnvelope"
+                  "$ref": "#/components/schemas/FDXV1Account"
                 }
               }
             },
@@ -16708,7 +13157,7 @@
     "/api/v1/accounts/{accountId}/allocation": {
       "get": {
         "description": "One account's allocation and concentration from its daily snapshots.\n\nNeeds the BALANCES and POSITIONS data clusters.",
-        "operationId": "getAccountAllocation",
+        "operationId": "allocation",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -16781,7 +13230,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountAllocationEnvelope"
+                  "$ref": "#/components/schemas/AccountAllocation"
                 }
               }
             },
@@ -16888,7 +13337,7 @@
         ],
         "summary": "Get Account Allocation",
         "tags": [
-          "accounts"
+          "analytics"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -16919,7 +13368,7 @@
     },
     "/api/v1/accounts/{accountId}/analytics/behavior": {
       "get": {
-        "operationId": "getAccountBehaviorAnalytics",
+        "operationId": "behavior",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -16993,7 +13442,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TradingBehaviorEnvelope"
+                  "$ref": "#/components/schemas/TradingBehavior"
                 }
               }
             },
@@ -17100,7 +13549,7 @@
         ],
         "summary": "Get Account Trading Behavior",
         "tags": [
-          "accounts"
+          "analytics"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -17131,7 +13580,7 @@
     },
     "/api/v1/accounts/{accountId}/analytics/concentration": {
       "get": {
-        "operationId": "getAccountConcentrationAnalytics",
+        "operationId": "concentration",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -17200,7 +13649,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PositionConcentrationEnvelope"
+                  "$ref": "#/components/schemas/PositionConcentration"
                 }
               }
             },
@@ -17307,7 +13756,7 @@
         ],
         "summary": "Get Account Concentration",
         "tags": [
-          "accounts"
+          "analytics"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -17338,7 +13787,7 @@
     },
     "/api/v1/accounts/{accountId}/analytics/risk-adjusted": {
       "get": {
-        "operationId": "getAccountRiskAdjustedAnalytics",
+        "operationId": "riskAdjusted",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -17432,7 +13881,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RiskAdjustedReturnsEnvelope"
+                  "$ref": "#/components/schemas/RiskAdjustedReturns"
                 }
               }
             },
@@ -17539,7 +13988,7 @@
         ],
         "summary": "Get Account Risk Adjusted Returns",
         "tags": [
-          "accounts"
+          "analytics"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -17571,7 +14020,7 @@
     "/api/v1/accounts/{accountId}/balances": {
       "get": {
         "description": "List account-scoped balances.",
-        "operationId": "listBalances",
+        "operationId": "list",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -17654,7 +14103,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXV1BalanceListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXV1Balance"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -17761,7 +14213,7 @@
         ],
         "summary": "List Account Balances",
         "tags": [
-          "accounts"
+          "balances"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -17781,6 +14233,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdBalances",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -17793,7 +14246,7 @@
     "/api/v1/accounts/{accountId}/fills": {
       "get": {
         "description": "Account-level fills for history imports; use instead of per-order fills.\n\nNewest first by executedAt. Pass meta.next_page_token as pageToken to\nfetch the next page. startDate is inclusive, endDate exclusive.",
-        "operationId": "listFills",
+        "operationId": "list",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -17899,7 +14352,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderFillListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXBrokerOrderFill"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -18006,7 +14462,7 @@
         ],
         "summary": "List Account Fills",
         "tags": [
-          "accounts"
+          "fills"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -18026,6 +14482,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdFills",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -18038,7 +14495,7 @@
     "/api/v1/accounts/{accountId}/history": {
       "get": {
         "description": "One account's value over time with time-weighted returns.\n\nDaily snapshots of synced balances in the account's reported currency;\ndays without a snapshot are null. Returns (1D, 1W, 1M, YTD, ALL) exclude\ndeposits and withdrawals (``netExternalFlows``). Needs the BALANCES data\ncluster.",
-        "operationId": "getAccountValueHistory",
+        "operationId": "valueHistory",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -18130,7 +14587,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountValueHistoryEnvelope"
+                  "$ref": "#/components/schemas/AccountValueHistory"
                 }
               }
             },
@@ -18237,7 +14694,7 @@
         ],
         "summary": "Get Account Value History",
         "tags": [
-          "accounts"
+          "analytics"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -18269,7 +14726,7 @@
     "/api/v1/accounts/{accountId}/holdings": {
       "get": {
         "description": "What the account held at a past moment (quantities, no prices).\n\nPositions are netted per instrument with signed quantities (short is\nnegative); cash is per currency and needs the BALANCES cluster. Each\nholding says when it started (``validFrom``), whether the broker reported\nit or it was replayed from fills (``source``) and whether ``validFrom`` is\na fill or transaction time or the sync that first saw it\n(``changeTimeBasis``). ``coverage.complete`` is false when the moment\npredates tracking, when earlier history could not be reconciled, or when\nthe account stopped syncing; ``coverage.reason`` says which. Needs the\nPOSITIONS data cluster.",
-        "operationId": "listAccountHoldings",
+        "operationId": "list",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -18324,7 +14781,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HoldingsAsOfEnvelope"
+                  "$ref": "#/components/schemas/HoldingsAsOf"
                 }
               }
             },
@@ -18431,7 +14888,7 @@
         ],
         "summary": "Get Account Holdings As Of",
         "tags": [
-          "accounts"
+          "holdings"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -18463,7 +14920,7 @@
     "/api/v1/accounts/{accountId}/holdings/changes": {
       "get": {
         "description": "Every holding that started, changed or ended in a span.\n\nEach change has the quantity before and after, when it happened, and the\nsame ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the\nas-of read. ``coverage`` describes the start of the span. Needs the\nPOSITIONS data cluster (cash changes also need BALANCES).",
-        "operationId": "listAccountHoldingsChanges",
+        "operationId": "changes",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -18530,7 +14987,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HoldingChangesEnvelope"
+                  "$ref": "#/components/schemas/HoldingChanges"
                 }
               }
             },
@@ -18637,7 +15094,7 @@
         ],
         "summary": "Get Account Holding Changes",
         "tags": [
-          "accounts"
+          "holdings"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -18669,7 +15126,7 @@
     "/api/v1/accounts/{accountId}/order-schemas": {
       "get": {
         "description": "Return JSON Schema for broker-specific order fields for this account.",
-        "operationId": "getOrderSchemas",
+        "operationId": "schemas",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -18734,7 +15191,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountOrderSchemaResponseEnvelope"
+                  "$ref": "#/components/schemas/AccountOrderSchemaResponse"
                 }
               }
             },
@@ -18841,7 +15298,7 @@
         ],
         "summary": "Get Account Order Schema",
         "tags": [
-          "accounts"
+          "orders"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -18873,7 +15330,7 @@
     "/api/v1/accounts/{accountId}/orders": {
       "get": {
         "description": "List account-scoped orders, optionally for one sync batch.",
-        "operationId": "listOrders",
+        "operationId": "list",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -19014,7 +15471,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXBrokerOrder"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -19121,7 +15581,7 @@
         ],
         "summary": "List Account Orders",
         "tags": [
-          "accounts"
+          "orders"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -19141,6 +15601,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdOrders",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -19151,7 +15612,7 @@
       },
       "post": {
         "description": "Create an account-scoped order with grant and idempotency checks.",
-        "operationId": "placeOrder",
+        "operationId": "place",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -19168,13 +15629,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -19208,7 +15670,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderCommandResultEnvelope"
+                  "$ref": "#/components/schemas/FDXBrokerOrderCommandResult"
                 }
               }
             },
@@ -19315,8 +15777,9 @@
         ],
         "summary": "Create Account Order",
         "tags": [
-          "accounts"
+          "orders"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -19335,6 +15798,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PostAccountsAccountIdOrders",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -19347,7 +15811,7 @@
     "/api/v1/accounts/{accountId}/orders/{orderId}": {
       "delete": {
         "description": "Cancel an account-scoped order.",
-        "operationId": "cancelOrder",
+        "operationId": "cancel",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -19391,13 +15855,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -19421,7 +15886,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderCommandResultEnvelope"
+                  "$ref": "#/components/schemas/FDXBrokerOrderCommandResult"
                 }
               }
             },
@@ -19528,7 +15993,7 @@
         ],
         "summary": "Cancel Account Order",
         "tags": [
-          "accounts"
+          "orders"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -19548,6 +16013,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1DeleteAccountsAccountIdOrdersOrderId",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -19558,7 +16024,7 @@
       },
       "get": {
         "description": "Get one order after account-grant authorization.",
-        "operationId": "getOrder",
+        "operationId": "get",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -19603,7 +16069,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderEnvelope"
+                  "$ref": "#/components/schemas/FDXBrokerOrder"
                 }
               }
             },
@@ -19710,7 +16176,7 @@
         ],
         "summary": "Get Account Order",
         "tags": [
-          "accounts"
+          "orders"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -19740,7 +16206,7 @@
       },
       "patch": {
         "description": "Modify an account-scoped order.",
-        "operationId": "modifyOrder",
+        "operationId": "modify",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -19766,13 +16232,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -19806,7 +16273,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderCommandResultEnvelope"
+                  "$ref": "#/components/schemas/FDXBrokerOrderCommandResult"
                 }
               }
             },
@@ -19913,8 +16380,9 @@
         ],
         "summary": "Modify Account Order",
         "tags": [
-          "accounts"
+          "orders"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -19933,6 +16401,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PatchAccountsAccountIdOrdersOrderId",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -19945,7 +16414,7 @@
     "/api/v1/accounts/{accountId}/orders/{orderId}/events": {
       "get": {
         "description": "List events for an account order.",
-        "operationId": "listOrderEvents",
+        "operationId": "events",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -19990,7 +16459,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderEventListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXBrokerOrderEvent"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -20097,7 +16569,7 @@
         ],
         "summary": "Get Account Order Events",
         "tags": [
-          "accounts"
+          "orders"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -20117,6 +16589,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdOrdersOrderIdEvents",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -20129,7 +16602,7 @@
     "/api/v1/accounts/{accountId}/orders/{orderId}/fills": {
       "get": {
         "description": "List fills for an account order.",
-        "operationId": "listOrderFills",
+        "operationId": "fills",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -20201,7 +16674,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerOrderFillListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXBrokerOrderFill"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -20308,7 +16784,7 @@
         ],
         "summary": "Get Account Order Fills",
         "tags": [
-          "accounts"
+          "orders"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -20328,6 +16804,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdOrdersOrderIdFills",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -20340,7 +16817,7 @@
     "/api/v1/accounts/{accountId}/positions": {
       "get": {
         "description": "List account-scoped positions.",
-        "operationId": "listPositions",
+        "operationId": "list",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -20423,7 +16900,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXBrokerPositionListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXBrokerPosition"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -20530,7 +17010,7 @@
         ],
         "summary": "List Account Positions",
         "tags": [
-          "accounts"
+          "positions"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -20550,6 +17030,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdPositions",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -20562,7 +17043,7 @@
     "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise": {
       "post": {
         "description": "Tell the broker not to auto-exercise an option position.",
-        "operationId": "doNotExercisePosition",
+        "operationId": "doNotExercise",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -20608,13 +17089,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -20638,7 +17120,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXPositionActionResultEnvelope"
+                  "$ref": "#/components/schemas/FDXPositionActionResult"
                 }
               }
             },
@@ -20745,7 +17227,7 @@
         ],
         "summary": "Do Not Exercise Account Position",
         "tags": [
-          "accounts"
+          "positions"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -20765,6 +17247,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PostAccountsAccountIdPositionsPositionIdDoNotExercise",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -20777,7 +17260,7 @@
     "/api/v1/accounts/{accountId}/positions/{position_id}/exercise": {
       "post": {
         "description": "Exercise a long option position (needs trading permission).",
-        "operationId": "exercisePosition",
+        "operationId": "exercise",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -20823,13 +17306,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -20853,7 +17337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXPositionActionResultEnvelope"
+                  "$ref": "#/components/schemas/FDXPositionActionResult"
                 }
               }
             },
@@ -20960,7 +17444,7 @@
         ],
         "summary": "Exercise Account Position",
         "tags": [
-          "accounts"
+          "positions"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -20980,6 +17464,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PostAccountsAccountIdPositionsPositionIdExercise",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -20992,7 +17477,7 @@
     "/api/v1/accounts/{accountId}/realized-pnl": {
       "get": {
         "description": "One account's ESTIMATED realized P&L and trade statistics (FIFO).\n\nComputed from the fills Finatic holds (``basis: estimated_from_fills``),\nwith ``coverage`` and ``unreconciledInstruments`` as on the aggregate\nroute. Needs the ORDERS and POSITIONS data clusters.",
-        "operationId": "getAccountRealizedPnl",
+        "operationId": "realizedPnl",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -21084,7 +17569,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountRealizedPnlEnvelope"
+                  "$ref": "#/components/schemas/AccountRealizedPnl"
                 }
               }
             },
@@ -21191,7 +17676,7 @@
         ],
         "summary": "Get Account Realized Pnl",
         "tags": [
-          "accounts"
+          "analytics"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -21223,7 +17708,7 @@
     "/api/v1/accounts/{accountId}/risk-status": {
       "get": {
         "description": "Get the account's broker-reported risk / trading-restriction state.\n\nIntegrations that do not provide it (see the catalog's\n``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422),\nnever an empty or normal status.",
-        "operationId": "getRiskStatus",
+        "operationId": "riskStatus",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -21259,7 +17744,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountRiskStatusResponseEnvelope"
+                  "$ref": "#/components/schemas/AccountRiskStatusResponse"
                 }
               }
             },
@@ -21398,7 +17883,7 @@
     "/api/v1/accounts/{accountId}/transactions": {
       "get": {
         "description": "List account-scoped transactions, optionally for one sync batch.",
-        "operationId": "listTransactions",
+        "operationId": "list",
         "parameters": [
           {
             "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
@@ -21519,7 +18004,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXV1TransactionListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXV1Transaction"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -21626,7 +18114,7 @@
         ],
         "summary": "List Account Transactions",
         "tags": [
-          "accounts"
+          "transactions"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -21646,6 +18134,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdTransactions",
+        "x-finatic-paged": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -21658,7 +18147,7 @@
     "/api/v1/integrations": {
       "get": {
         "description": "Return public capability and health metadata without authentication.",
-        "operationId": "listIntegrations",
+        "operationId": "list",
         "parameters": [
           {
             "description": "Finatic catalog environment.",
@@ -21696,7 +18185,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublicIntegrationCatalogEnvelope"
+                  "$ref": "#/components/schemas/PublicIntegrationCatalog"
                 }
               }
             },
@@ -21844,7 +18333,7 @@
     "/api/v1/integrations/{broker}/order-schema": {
       "get": {
         "description": "Return a broker's order schema and examples without authentication.\n\nSame developer-facing schema as ``GET /api/v1/accounts/{accountId}/\norder-schemas``, plus order types, time in force values, required fields\nand validated example bodies per asset type. It is broker-wide: a\nconnected account can be narrower (see ``accountScope``). Every broker\nand asset class the public catalog lists with trading is served.",
-        "operationId": "getPublicOrderSchema",
+        "operationId": "orderSchema",
         "parameters": [
           {
             "description": "Integration id, e.g. robinhood or tasty_trade.",
@@ -21898,7 +18387,8 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectEnvelope"
+                  "additionalProperties": true,
+                  "type": "object"
                 }
               }
             },
@@ -22033,8 +18523,24 @@
     "/api/v1/realtime/ticket": {
       "post": {
         "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).",
-        "operationId": "createRealtimeTicket",
+        "operationId": "createTicket",
         "parameters": [
+          {
+            "description": "`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.",
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "default": "connect",
+              "description": "`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.",
+              "enum": [
+                "connect",
+                "md_refresh"
+              ],
+              "title": "Purpose",
+              "type": "string"
+            }
+          },
           {
             "in": "header",
             "name": "X-Finatic-Environment",
@@ -22057,7 +18563,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RealtimeTicketResponseEnvelope"
+                  "$ref": "#/components/schemas/RealtimeTicketResponse"
                 }
               }
             },
@@ -22201,7 +18707,7 @@
     "/api/v1/session/init": {
       "post": {
         "description": "Initialize a new session with company API key.",
-        "operationId": "initSession",
+        "operationId": "init",
         "parameters": [
           {
             "description": "Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.",
@@ -22218,7 +18724,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenResponseDataEnvelope"
+                  "$ref": "#/components/schemas/TokenResponseData"
                 }
               }
             },
@@ -22357,7 +18863,7 @@
     "/api/v1/session/portal": {
       "get": {
         "description": "Get a portal URL with token for a session.\n\nThe session must be in ACTIVE or AUTHENTICATING state and the request must come from the same device\nthat initiated the session. Device info is automatically validated from the request.",
-        "operationId": "getPortalUrl",
+        "operationId": "portalUrl",
         "parameters": [
           {
             "description": "Session ID",
@@ -22385,7 +18891,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PortalUrlResponseEnvelope"
+                  "$ref": "#/components/schemas/PortalUrlResponse"
                 }
               }
             },
@@ -22526,7 +19032,7 @@
     "/api/v1/session/start": {
       "post": {
         "description": "Start a session with a one-time token.",
-        "operationId": "startSession",
+        "operationId": "start",
         "parameters": [
           {
             "description": "One-time use token obtained from init_session endpoint to authenticate and start the session",
@@ -22573,7 +19079,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionResponseDataEnvelope"
+                  "$ref": "#/components/schemas/SessionResponseData"
                 }
               }
             },
@@ -22675,6 +19181,7 @@
         "tags": [
           "session"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -22708,7 +19215,7 @@
     "/api/v1/session/{sessionId}/user": {
       "get": {
         "description": "Get user information for a completed session.\n\nThis endpoint is designed for server SDKs to retrieve user information\nafter successful OTP verification.\n\n\nSecurity:\n- Requires valid session in ACTIVE state\n- Validates device fingerprint binding\n- Only accessible to authenticated sessions with user_id\n- Validates that header session_id matches path session_id",
-        "operationId": "getSessionUser",
+        "operationId": "user",
         "parameters": [
           {
             "description": "Session ID",
@@ -22739,7 +19246,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionUserResponseEnvelope"
+                  "$ref": "#/components/schemas/SessionUserResponse"
                 }
               }
             },
@@ -22880,7 +19387,7 @@
     "/api/v1/sessions": {
       "post": {
         "description": "Create an account-first v1 session from a company or personal API key.\n\nA personal API key opens a session over its owner's own accounts only\n(``userId`` may be omitted or must be the owner). Every request on that\nsession re-checks the key, and order routes apply its trading settings.",
-        "operationId": "createSession",
+        "operationId": "create",
         "parameters": [
           {
             "description": "Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.",
@@ -22914,7 +19421,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionResponseDataEnvelope"
+                  "$ref": "#/components/schemas/SessionResponseData"
                 }
               }
             },
@@ -23020,6 +19527,7 @@
         "tags": [
           "sessions"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -23050,7 +19558,7 @@
     "/api/v1/sessions/connect-links": {
       "post": {
         "description": "Personal API key: get a Connect link for the key's own owner.\n\nThe link opens the owner's personal Connect on finatic.dev (single use,\n15 minutes, audited). The key never handles broker logins and the link\nshares accounts with the owner's own workspace only, on the owner's own\nconsent choices (whether the key may trade is the key's setting): it cannot\ngrant anything to a company. Poll ``GET /sessions/{sessionId}/sync-status``\nwith the key for the result. Needs the ``connect.links`` ability.",
-        "operationId": "createConnectLink",
+        "operationId": "connectLink",
         "parameters": [
           {
             "description": "Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.",
@@ -23067,7 +19575,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectLinkResponseDataEnvelope"
+                  "$ref": "#/components/schemas/ConnectLinkResponseData"
                 }
               }
             },
@@ -23203,7 +19711,7 @@
     "/api/v1/sessions/{sessionId}": {
       "get": {
         "description": "Get a v1 session by id.",
-        "operationId": "getSession",
+        "operationId": "get",
         "parameters": [
           {
             "in": "path",
@@ -23229,7 +19737,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionResponseDataEnvelope"
+                  "$ref": "#/components/schemas/SessionResponseData"
                 }
               }
             },
@@ -23365,7 +19873,7 @@
     "/api/v1/sessions/{sessionId}/portal-links": {
       "post": {
         "description": "Create a one-time portal link token for a v1 session.",
-        "operationId": "createPortalLink",
+        "operationId": "portalLink",
         "parameters": [
           {
             "in": "path",
@@ -23391,7 +19899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenResponseDataEnvelope"
+                  "$ref": "#/components/schemas/TokenResponseData"
                 }
               }
             },
@@ -23527,7 +20035,7 @@
     "/api/v1/sessions/{sessionId}/sync-status": {
       "get": {
         "description": "Poll selected-account sync readiness for a v1 session.",
-        "operationId": "getSessionSyncStatus",
+        "operationId": "syncStatus",
         "parameters": [
           {
             "in": "path",
@@ -23553,7 +20061,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionSyncStatusResponseEnvelope"
+                  "$ref": "#/components/schemas/SessionSyncStatusResponse"
                 }
               }
             },
@@ -23689,7 +20197,7 @@
     "/api/v1/sessions/{sessionId}/user": {
       "get": {
         "description": "Compatibility user polling route for plural sessions.",
-        "operationId": "getSessionUserForCompany",
+        "operationId": "user",
         "parameters": [
           {
             "in": "path",
@@ -23715,7 +20223,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/dict_str__Union_str__NoneTypeEnvelope"
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "object"
                 }
               }
             },
@@ -23851,7 +20369,7 @@
     "/api/v1/users/{userId}/broker-connections/offboarding": {
       "post": {
         "description": "Offboard only the broker connection selected by a public account ID.",
-        "operationId": "offboardUserBrokerConnections",
+        "operationId": "offboardBrokerConnections",
         "parameters": [
           {
             "description": "Stable Finatic end-user UUID",
@@ -23869,12 +20387,13 @@
             "description": "Client-generated retry key scoped to the calling company, environment, user, and selected account.",
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "description": "Client-generated retry key scoped to the calling company, environment, user, and selected account.",
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -23908,7 +20427,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BrokerConnectionOffboardingResultEnvelope"
+                  "$ref": "#/components/schemas/BrokerConnectionOffboardingResult"
                 }
               }
             },
@@ -24015,8 +20534,9 @@
         ],
         "summary": "Offboard Broker Connection",
         "tags": [
-          "user-lifecycle"
+          "users"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -24034,6 +20554,7 @@
           "INTERNAL"
         ],
         "x-finatic-operation-id": "finaticV1PostUsersUserIdBrokerConnectionsOffboarding",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -24048,7 +20569,7 @@
     "/api/v1/users/{userId}/offboarding": {
       "post": {
         "description": "Revoke caller access user-wide and queue orphaned connections.\n\nRequires a device-bound Finatic session established by the calling\ncompany. The Finatic/Supabase identity and historical records are always\npreserved. A sibling company anywhere in the user's active grant union\nprevents all connection cleanup; only the caller's grants are then\nrevoked.\n\nThe Idempotency-Key is scoped to the caller and environment. A same-key\nretry for this user replays the original result, while reusing the key for\nanother user returns an IDEMPOTENCY_KEY_REUSED conflict.",
-        "operationId": "offboardUser",
+        "operationId": "offboard",
         "parameters": [
           {
             "description": "Stable Finatic end-user UUID",
@@ -24066,12 +20587,13 @@
             "description": "Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.",
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "description": "Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.",
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -24095,7 +20617,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserOffboardingResultEnvelope"
+                  "$ref": "#/components/schemas/UserOffboardingResult"
                 }
               }
             },
@@ -24202,7 +20724,7 @@
         ],
         "summary": "Offboard User",
         "tags": [
-          "user-lifecycle"
+          "users"
         ],
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
@@ -24221,6 +20743,7 @@
           "INTERNAL"
         ],
         "x-finatic-operation-id": "finaticV1PostUsersUserIdOffboarding",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -24235,7 +20758,7 @@
     "/api/v1/webhooks/catalog": {
       "get": {
         "description": "List supported outbound webhook event types.",
-        "operationId": "getWebhookCatalog",
+        "operationId": "catalog",
         "parameters": [
           {
             "in": "header",
@@ -24259,7 +20782,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookEventDefinitionListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXWebhookEventDefinition"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -24379,6 +20905,7 @@
         ],
         "x-finatic-extension": "webhooks",
         "x-finatic-operation-id": "finaticV1GetWebhooksCatalog",
+        "x-finatic-paged": true,
         "x-finatic-realtime-payload-shape": "webhook-event-v1",
         "x-finatic-realtime-scope": [
           "session",
@@ -24396,7 +20923,7 @@
     "/api/v1/webhooks/payload-schema": {
       "get": {
         "description": "Return the documented outbound webhook payload JSON schema.",
-        "operationId": "getWebhookPayloadSchema",
+        "operationId": "payloadSchema",
         "parameters": [
           {
             "in": "header",
@@ -24420,7 +20947,8 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/dict_str__objectEnvelope"
+                  "additionalProperties": true,
+                  "type": "object"
                 }
               }
             },
@@ -24560,7 +21088,7 @@
     "/api/v1/webhooks/subscriptions": {
       "get": {
         "description": "List webhook subscriptions for the current company account.",
-        "operationId": "listWebhookSubscriptions",
+        "operationId": "list",
         "parameters": [
           {
             "in": "header",
@@ -24584,7 +21112,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookSubscriptionListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXWebhookSubscription"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -24711,6 +21242,7 @@
         ],
         "x-finatic-extension": "webhooks",
         "x-finatic-operation-id": "finaticV1GetWebhooksSubscriptions",
+        "x-finatic-paged": true,
         "x-finatic-realtime-payload-shape": "webhook-event-v1",
         "x-finatic-realtime-scope": [
           "session",
@@ -24726,7 +21258,7 @@
       },
       "post": {
         "description": "Create a webhook subscription for the current company account.",
-        "operationId": "createWebhookSubscription",
+        "operationId": "create",
         "parameters": [
           {
             "in": "header",
@@ -24760,7 +21292,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookSubscriptionEnvelope"
+                  "$ref": "#/components/schemas/FDXWebhookSubscription"
                 }
               }
             },
@@ -24869,6 +21401,7 @@
         "tags": [
           "webhooks"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -24904,7 +21437,7 @@
     "/api/v1/webhooks/subscriptions/{subscriptionId}": {
       "patch": {
         "description": "Update a webhook subscription for the current company account.",
-        "operationId": "updateWebhookSubscription",
+        "operationId": "update",
         "parameters": [
           {
             "in": "path",
@@ -24948,7 +21481,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookSubscriptionEnvelope"
+                  "$ref": "#/components/schemas/FDXWebhookSubscription"
                 }
               }
             },
@@ -25057,6 +21590,7 @@
         "tags": [
           "webhooks"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -25092,7 +21626,7 @@
     "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries": {
       "get": {
         "description": "Recent redelivery requests for this endpoint with their progress.",
-        "operationId": "listWebhookRedeliveries",
+        "operationId": "listRedeliveries",
         "parameters": [
           {
             "in": "path",
@@ -25126,7 +21660,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookRedeliveryListEnvelope"
+                  "items": {
+                    "$ref": "#/components/schemas/FDXWebhookRedelivery"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -25253,6 +21790,7 @@
         ],
         "x-finatic-extension": "webhooks",
         "x-finatic-operation-id": "finaticV1GetWebhooksSubscriptionsSubscriptionIdRedeliveries",
+        "x-finatic-paged": true,
         "x-finatic-realtime-payload-shape": "webhook-event-v1",
         "x-finatic-realtime-scope": [
           "session",
@@ -25268,7 +21806,7 @@
       },
       "post": {
         "description": "Re-send stored events to this endpoint, by event id or time range.",
-        "operationId": "createWebhookRedelivery",
+        "operationId": "redeliver",
         "parameters": [
           {
             "in": "path",
@@ -25312,7 +21850,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookRedeliveryEnvelope"
+                  "$ref": "#/components/schemas/FDXWebhookRedelivery"
                 }
               }
             },
@@ -25421,6 +21959,7 @@
         "tags": [
           "webhooks"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -25456,7 +21995,7 @@
     "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}": {
       "get": {
         "description": "Progress of one redelivery request.",
-        "operationId": "getWebhookRedelivery",
+        "operationId": "getRedelivery",
         "parameters": [
           {
             "in": "path",
@@ -25500,7 +22039,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookRedeliveryEnvelope"
+                  "$ref": "#/components/schemas/FDXWebhookRedelivery"
                 }
               }
             },
@@ -25644,7 +22183,7 @@
     "/api/v1/webhooks/subscriptions/{subscriptionId}/resume": {
       "post": {
         "description": "Resume delivery to an endpoint Finatic paused after repeated failures.",
-        "operationId": "resumeWebhookSubscription",
+        "operationId": "resume",
         "parameters": [
           {
             "in": "path",
@@ -25678,7 +22217,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookSubscriptionEnvelope"
+                  "$ref": "#/components/schemas/FDXWebhookSubscription"
                 }
               }
             },
@@ -25822,7 +22361,7 @@
     "/api/v1/webhooks/subscriptions/{subscriptionId}/revoke": {
       "post": {
         "description": "Revoke a webhook subscription for the current company account.",
-        "operationId": "revokeWebhookSubscription",
+        "operationId": "revoke",
         "parameters": [
           {
             "in": "path",
@@ -25856,7 +22395,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookSubscriptionEnvelope"
+                  "$ref": "#/components/schemas/FDXWebhookSubscription"
                 }
               }
             },
@@ -26000,7 +22539,7 @@
     "/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret": {
       "post": {
         "description": "Rotate the signing secret; the new secret is returned once.\n\nThe previous secret stays valid for `overlapHours` (default 24): each\ndelivery then also carries `Finatic-Signature-Previous`.",
-        "operationId": "rotateWebhookSecret",
+        "operationId": "rotateSecret",
         "parameters": [
           {
             "in": "path",
@@ -26051,7 +22590,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FDXWebhookSubscriptionEnvelope"
+                  "$ref": "#/components/schemas/FDXWebhookSubscription"
                 }
               }
             },
@@ -26160,6 +22699,7 @@
         "tags": [
           "webhooks"
         ],
+        "x-codegen-request-body-name": "body",
         "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
@@ -26201,12 +22741,52 @@
   ],
   "tags": [
     {
-      "description": "Methods for managing sessions and authentication.",
-      "name": "session",
-      "x-sdk-api-name": "SessionApi",
-      "x-sdk-api-path": "session",
-      "x-sdk-doc-description": "Methods for managing sessions and authentication.",
-      "x-sdk-doc-title": "Session Management"
+      "name": "account-grants"
+    },
+    {
+      "name": "accounts"
+    },
+    {
+      "name": "analytics"
+    },
+    {
+      "name": "balances"
+    },
+    {
+      "name": "fills"
+    },
+    {
+      "name": "holdings"
+    },
+    {
+      "name": "integrations"
+    },
+    {
+      "name": "orders"
+    },
+    {
+      "name": "portfolio"
+    },
+    {
+      "name": "positions"
+    },
+    {
+      "name": "realtime"
+    },
+    {
+      "name": "session"
+    },
+    {
+      "name": "sessions"
+    },
+    {
+      "name": "transactions"
+    },
+    {
+      "name": "users"
+    },
+    {
+      "name": "webhooks"
     }
   ]
 }

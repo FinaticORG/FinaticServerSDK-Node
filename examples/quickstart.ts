@@ -3,7 +3,7 @@
  *
  *   FINATIC_API_KEY=fntc_sandbox_... PORTAL_USER_ID=<id from Connect onSuccess> npx tsx examples/quickstart.ts
  */
-import { FinaticApiError, FinaticServer, successData } from '@finatic/server-node';
+import { FinaticApiError, FinaticServer } from '@finatic/server-node';
 
 async function main(): Promise<void> {
   const finatic = new FinaticServer(process.env['FINATIC_API_KEY'] ?? '');
@@ -21,13 +21,13 @@ async function main(): Promise<void> {
   if (!session.authenticated) throw new Error(`Session is ${session.status ?? 'not active'}`);
 
   try {
-    const accounts = successData(await finatic.accountsApi.listAccounts()) ?? [];
+    const accounts = (await finatic.accounts.list()) ?? [];
     for (const account of accounts) {
       const accountId = String(account['accountId']);
       for await (const position of finatic.iteratePositions({ accountId, limit: 100 })) {
         console.log(accountId, position);
       }
-      const holdings = successData(await finatic.accountsApi.listAccountHoldings({ accountId }));
+      const holdings = await finatic.holdings.list(accountId);
       console.log(accountId, 'holdings', holdings);
     }
   } catch (error) {

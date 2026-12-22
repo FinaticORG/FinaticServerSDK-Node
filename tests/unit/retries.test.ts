@@ -42,8 +42,8 @@ describe('X-Finatic-SDK header', () => {
 
   it('is sent on session and data requests alongside the API key and environment', async () => {
     const { finatic, requests } = client([{}, {}]);
-    await finatic.sessionApi.initSession();
-    await finatic.accountsApi.listAccounts();
+    await finatic.session.init();
+    await finatic.accounts.list();
     expect(requests).toHaveLength(2);
     for (const request of requests) {
       expect(request.headers['x-finatic-sdk']).toBe(SDK_IDENTIFIER);
@@ -96,7 +96,7 @@ describe('retry policy helpers', () => {
 describe('transport retries', () => {
   it.each([429, 502, 503, 504])('retries GET on %s and succeeds', async (status) => {
     const { finatic, requests, sleeps } = client([{ status }, { status }, { data: ok([]) }]);
-    await finatic.accountsApi.listAccounts();
+    await finatic.accounts.list();
     expect(requests).toHaveLength(3);
     expect(sleeps).toEqual([250, 500]);
     // The request id stays stable across attempts for tracing.
@@ -105,13 +105,13 @@ describe('transport retries', () => {
 
   it('retries network errors on GET', async () => {
     const { finatic, requests } = client([{ networkError: true }, { data: ok([]) }]);
-    await finatic.accountsApi.listAccounts();
+    await finatic.accounts.list();
     expect(requests).toHaveLength(2);
   });
 
   it('honors Retry-After', async () => {
     const { finatic, sleeps } = client([{ status: 429, headers: { 'Retry-After': '3' } }, {}]);
-    await finatic.accountsApi.listAccounts();
+    await finatic.accounts.list();
     expect(sleeps).toEqual([3000]);
   });
 
@@ -119,7 +119,7 @@ describe('transport retries', () => {
     const { finatic, requests } = client([
       { status: 429, headers: { 'Retry-After': '120' }, data: fail('RATE_LIMITED', 'slow down') },
     ]);
-    await expect(finatic.accountsApi.listAccounts()).rejects.toMatchObject({
+    await expect(finatic.accounts.list()).rejects.toMatchObject({
       name: 'FinaticApiError',
       status: 429,
       code: 'RATE_LIMITED',
@@ -130,8 +130,10 @@ describe('transport retries', () => {
   });
 
   it('gives up after maxRetries and rejects with the last error', async () => {
-    const { finatic, requests, sleeps } = client(Array.from({ length: 5 }, () => ({ status: 503 })));
-    await expect(finatic.accountsApi.listAccounts()).rejects.toMatchObject({
+    const { finatic, requests, sleeps } = client(
+      Array.from({ length: 5 }, () => ({ status: 503 }))
+    );
+    await expect(finatic.accounts.list()).rejects.toMatchObject({
       name: 'FinaticApiError',
       status: 503,
       message: 'HTTP 503',
@@ -142,16 +144,16 @@ describe('transport retries', () => {
 
   it('does not retry a network error forever; rethrows after the budget', async () => {
     const { finatic, requests } = client(Array.from({ length: 4 }, () => ({ networkError: true })));
-    await expect(finatic.accountsApi.listAccounts()).rejects.toThrow('socket hang up');
+    await expect(finatic.accounts.list()).rejects.toThrow('socket hang up');
     expect(requests).toHaveLength(4);
   });
 
   it('never retries writes without an Idempotency-Key', async () => {
     const { finatic, requests } = client([{ status: 503 }]);
-    await expect(finatic.sessionApi.initSession()).rejects.toMatchObject({ status: 503 });
+    await expect(finatic.session.init()).rejects.toMatchObject({ status: 503 });
     expect(requests).toHaveLength(1);
     const network = client([{ networkError: true }]);
-    await expect(network.finatic.sessionApi.initSession()).rejects.toThrow('socket hang up');
+    await expect(network.finatic.session.init()).rejects.toThrow('socket hang up');
     expect(network.requests).toHaveLength(1);
   });
 
@@ -166,7 +168,7 @@ describe('transport retries', () => {
 
   it('does not retry when maxRetries is 0', async () => {
     const { finatic, requests } = client([{ networkError: true }], { maxRetries: 0 });
-    await expect(finatic.accountsApi.listAccounts()).rejects.toThrow('socket hang up');
+    await expect(finatic.accounts.list()).rejects.toThrow('socket hang up');
     expect(requests).toHaveLength(1);
   });
 
@@ -178,7 +180,7 @@ describe('transport retries', () => {
       throw new Error('boom');
     };
     const finatic = new FinaticServer('key', testConfig(), { axios: fake.axios });
-    await expect(finatic.accountsApi.listAccounts()).rejects.toThrow('boom');
+    await expect(finatic.accounts.list()).rejects.toThrow('boom');
     expect(calls).toBe(1);
   });
 });

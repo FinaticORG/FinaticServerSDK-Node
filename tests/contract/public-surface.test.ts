@@ -49,10 +49,10 @@ describe('public surface @finatic/server-node', () => {
 
     expect(typeof finatic.startSession).toBe('function');
     expect(typeof finatic.getPortalUrl).toBe('function');
-    expect(typeof finatic.accountsApi.listAccounts).toBe('function');
-    expect(typeof finatic.accountsApi.listBalances).toBe('function');
-    expect(typeof finatic.accountsApi.listPositions).toBe('function');
-    expect(typeof finatic.accountGrantsApi.listAccountGrants).toBe('function');
+    expect(typeof finatic.accounts.list).toBe('function');
+    expect(typeof finatic.balances.list).toBe('function');
+    expect(typeof finatic.positions.list).toBe('function');
+    expect(typeof finatic.accountGrants.list).toBe('function');
     expect((finatic as unknown as Record<string, unknown>)['v1']).toBeUndefined();
   });
 

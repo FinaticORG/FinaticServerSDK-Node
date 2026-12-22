@@ -3,6 +3,7 @@
  * They come from FinaticORG/.github `sdk-conformance/`. A failure here is a behaviour difference
  * from the other SDKs: fix the SDK, not the vector.
  */
+import { unwrapEnvelope } from '../../src/helpers/envelope';
 import portalVectors from '../conformance/portal-url.json';
 import errorVectors from '../conformance/errors.json';
 import retryVectors from '../conformance/retry.json';
@@ -324,9 +325,11 @@ describe('pagination vectors', () => {
         // A zero offset counts as none.
         cursors.push(cursor.pageToken ?? (cursor.offset ? cursor.offset : null));
         const page = pages[fetched++]!;
-        return page.error
-          ? { error: page.error }
-          : { success: { data: page.rows ?? [], ...(page.meta ? { meta: page.meta } : {}) } };
+        return unwrapEnvelope(
+          page.error
+            ? { error: page.error }
+            : { success: { data: page.rows ?? [], ...(page.meta ? { meta: page.meta } : {}) } }
+        );
       },
       { mode: c.mode as 'token' | 'offset' }
     );

@@ -40,7 +40,7 @@ describe('partner-facing README matches published v1', () => {
   it('documents getToken, getPortalUrl, listAccounts and the migration guide', () => {
     expect(readme).toContain('finatic.getToken()');
     expect(readme).toContain('finatic.getPortalUrl');
-    expect(readme).toContain('finatic.accountsApi.listAccounts');
+    expect(readme).toContain('finatic.accounts.list');
     expect(readme).toContain(
       'https://github.com/FinaticORG/FinaticClientSDK/blob/develop/README.md'
     );
@@ -54,7 +54,7 @@ describe('partner-facing README matches published v1', () => {
       'const authenticatedSession = await finatic.startSession'
     );
     const authenticatedGuard = readme.indexOf('if (!authenticatedSession.authenticated)');
-    const accountRead = readme.indexOf('finatic.accountsApi.listAccounts()');
+    const accountRead = readme.indexOf('finatic.accounts.list()');
 
     expect(authenticatedStart).toBeGreaterThan(-1);
     expect(authenticatedGuard).toBeGreaterThan(authenticatedStart);

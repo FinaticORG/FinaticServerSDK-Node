@@ -15,12 +15,12 @@ SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
 TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
 SPEC="$(mktemp -d "$SCRATCH/sdk-spec.XXXXXX")"; trap 'rm -rf -- "$TMP" "$SPEC"' EXIT
 python3 scripts/decimal_spec.py "spec/curated/$PROFILE.json" "$SPEC/$PROFILE.json"  # COV15-04: decimal fields are strings
-docker run --rm -u "$(id -u):$(id -g)" -v "$SPEC:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
+docker run --rm -u "$(id -u):$(id -g)" -v "$SPEC:/spec:ro" -v "$TMP:/out" -v "$ROOT/scripts/templates:/work/scripts/templates:ro" -w /work "$IMAGE" generate \
   -g typescript-axios -i "/spec/$PROFILE.json" -o /out \
   --additional-properties=withSeparateModelsAndApi=true,apiPackage=api,modelPackage=models,supportsES6=true,useSingleRequestParameter=false \
   --inline-schema-name-mappings Notional=Notional2,Timeinforce=Timeinforce1 \
   --global-property apiDocs=false,modelDocs=false,apiTests=false,modelTests=false \
-  --skip-validate-spec >"$TMP/generate.log" 2>&1 || { tail -30 "$TMP/generate.log" >&2; exit 1; }
+  -t scripts/templates/typescript-axios --skip-validate-spec >"$TMP/generate.log" 2>&1 || { tail -30 "$TMP/generate.log" >&2; exit 1; }
 if grep -rIli 'mcpbootstrap\|linkusertomcpsession' "$TMP" --include='*.ts' >/dev/null; then
   echo "forbidden MCP surface in generated output" >&2; exit 1; fi
 npx prettier --config "$ROOT/.prettierrc" --write "$TMP/**/*.ts" >/dev/null

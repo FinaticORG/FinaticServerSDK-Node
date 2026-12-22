@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes (3.0)
+
+- **clean call shape:** every operation is `finatic.<group>.<method>(...)` (`orders.list(accountId)`, `orders.place(accountId, body, { idempotencyKey })`,
+  `analytics.realizedPnl`, `webhooks.create`, `users.offboard`), named from one rename map shared with the
+  Python and client SDKs. A call resolves to the data itself; `pageMeta(result)` reads paging metadata.
+  `successData`/`successMeta` and the `*Api` properties are removed. See MIGRATION.md.
+
+### Bug fixes
+
+- **types:** TypeScript consumers on `moduleResolution: NodeNext` got `any` for every SDK type (the ESM
+  declarations imported siblings without extensions). The package ships bundled `.d.mts`/`.d.cts` types,
+  `types` first in `exports`, and CI typechecks a packed consumer under NodeNext, Bundler and Node10.
+
 ## 2.0.0
 
 ### Breaking changes

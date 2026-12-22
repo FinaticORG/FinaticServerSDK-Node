@@ -23,8 +23,8 @@ if (typeof FinaticServer !== 'function') {
 }
 
 const cjsClient = new FinaticServer('fntc_test_key');
-if (typeof cjsClient.sessionsApi.getSessionSyncStatus !== 'function') {
-  throw new Error('Expected getSessionSyncStatus in the CommonJS package');
+if (typeof cjsClient.sessions.syncStatus !== 'function') {
+  throw new Error('Expected sessions.syncStatus in the CommonJS package');
 }
 
 if (

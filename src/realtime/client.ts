@@ -1,5 +1,5 @@
 /**
- * Realtime WebSocket client: one shared socket per `finatic.v1` instance.
+ * Realtime WebSocket client: one shared socket per `FinaticServer` instance.
  *
  * The client itself is shared with the other TypeScript SDK (src/core/realtime/client.ts); this adapter
  * binds the event types and passes what is specific to the server SDK: how a failed ticket request exposes
@@ -32,7 +32,7 @@ function ticketFailureStatus(error: unknown): number | undefined {
   return typeof status === 'number' ? status : undefined;
 }
 
-/** See the file comment. Get one with `finatic.v1.realtime()`. */
+/** See the file comment. Get one with `finatic.realtime()`. */
 export class RealtimeClient extends RealtimeClientCore<RealtimeEvent, RealtimeEventType> {
   constructor(options: RealtimeClientOptions) {
     super(options, {
