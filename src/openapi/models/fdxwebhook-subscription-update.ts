@@ -27,6 +27,7 @@ export const FDXWebhookSubscriptionUpdateEventTypesEnum = {
   AccountGrantUpdated: 'account.grant.updated',
   AccountGrantRevoked: 'account.grant.revoked',
   AccountSyncStarted: 'account.sync.started',
+  AccountSyncRecentReady: 'account.sync.recent_ready',
   AccountSyncSucceeded: 'account.sync.succeeded',
   AccountSyncFailed: 'account.sync.failed',
   AccountBalanceUpdated: 'account.balance.updated',
