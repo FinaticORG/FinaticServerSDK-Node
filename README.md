@@ -586,7 +586,7 @@ sends one signature per active secret).
 
 ## Event catalog
 
-The catalog has 18 events, generated from the Finatic Core catalog. The former summary events
+The catalog has 19 events, generated from the Finatic Core catalog. The former summary events
 `account.orders.updated` and `account.transactions.updated` are removed: use the per-item events
 (`order.*`, `account.transaction.created`) and the counts on `account.sync.succeeded`.
 `account.risk.updated` is a public event.

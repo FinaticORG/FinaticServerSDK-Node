@@ -8188,6 +8188,7 @@
               "account.grant.updated",
               "account.grant.revoked",
               "account.sync.started",
+              "account.sync.recent_ready",
               "account.sync.succeeded",
               "account.sync.failed",
               "account.balance.updated",
@@ -8440,6 +8441,7 @@
                     "account.grant.updated",
                     "account.grant.revoked",
                     "account.sync.started",
+                    "account.sync.recent_ready",
                     "account.sync.succeeded",
                     "account.sync.failed",
                     "account.balance.updated",
@@ -8681,6 +8683,7 @@
                 "account.grant.updated",
                 "account.grant.revoked",
                 "account.sync.started",
+                "account.sync.recent_ready",
                 "account.sync.succeeded",
                 "account.sync.failed",
                 "account.balance.updated",
@@ -8740,6 +8743,7 @@
                     "account.grant.updated",
                     "account.grant.revoked",
                     "account.sync.started",
+                    "account.sync.recent_ready",
                     "account.sync.succeeded",
                     "account.sync.failed",
                     "account.balance.updated",
@@ -25905,7 +25909,7 @@
     },
     "/api/v1/accounts/realized-pnl": {
       "get": {
-        "description": "Realized P&L and trade statistics of every account the session can read.\n\nAn ESTIMATE (``basis: estimated_from_fills``): FIFO over each account's\nstored fills of equities, crypto and equity options, per currency, never\nconverted. ``coverage`` says how many fills and instruments are included,\nthe date range covered, whether coverage is ``sufficient`` for a headline,\nand lists ``unreconciledInstruments`` (fills-derived quantity or cost basis\ndoes not match the broker's): they are excluded from the totals and\nreported separately. ``realizedPnl`` is set only for a single currency,\notherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are\nlisted under notComputed. Needs the ORDERS and POSITIONS data clusters.",
+        "description": "Realized P&L and trade statistics of every account the session can read.\n\nAn ESTIMATE (``basis: estimated_from_fills``): FIFO over each account's\nstored fills of equities, crypto, equity options and futures, per\ncurrency, never converted. ``coverage`` says how many fills and instruments are included,\nthe date range covered, whether coverage is ``sufficient`` for a headline,\nand lists ``unreconciledInstruments`` (fills-derived quantity or cost basis\ndoes not match the broker's): they are excluded from the totals and\nreported separately. ``realizedPnl`` is set only for a single currency,\notherwise read ``realizedPnlByCurrency``. Futures need the stored\ncontract size (else excluded as ``contract_size_unknown``); an expired\ncash-settled contract with no closing fill is reported as\n``expired_no_settlement``. Forex and CFDs are listed under notComputed.\nNeeds the ORDERS and POSITIONS data clusters.",
         "operationId": "finaticV1GetAccountsRealizedPnl",
         "parameters": [
           {
@@ -32392,7 +32396,7 @@
     },
     "/api/v1/market-data/bars": {
       "get": {
-        "description": "Bars for one instrument from exactly one source, with per-range coverage.\n\nThe source is the visible one covering most of the window (ties: best\npriority, then source id); gaps are never filled from another source. Bars\nare values from the shared store: a range nobody has stored yet is listed\nin `coverage` as `missing` with a code, never silently empty. `5m` to `4h`\nare built from stored `1m` bars (UTC-aligned, complete buckets only;\n`meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m`\n60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the\n`market_data.read` key ability.",
+        "description": "Bars for one instrument from exactly one source, with per-range coverage.\n\nThe source is the visible one covering most of the window (ties: best\npriority, then source id); gaps are never filled from another source. Bars\nare values from the shared store: a range nobody has stored yet is listed\nin `coverage` as `missing` with a code, never silently empty: `pending` while\nthe range is being fetched in the background (ask again), `source_down` only\nwhen the source gave no answer, `connection_required` when the caller has no\nusable live login for that broker. `5m` to `4h`\nare built from stored `1m` bars (UTC-aligned, complete buckets only;\n`meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m`\n60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the\n`market_data.read` key ability.",
         "operationId": "finaticV1GetMarketDataBars",
         "parameters": [
           {
