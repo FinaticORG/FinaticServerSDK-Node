@@ -19,6 +19,7 @@ export * from './api/balances-api';
 export * from './api/fills-api';
 export * from './api/holdings-api';
 export * from './api/integrations-api';
+export * from './api/market-data-api';
 export * from './api/orders-api';
 export * from './api/portfolio-api';
 export * from './api/positions-api';

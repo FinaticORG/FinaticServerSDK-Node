@@ -4,6 +4,18 @@
       "AccountAllocation": {
         "description": "Allocation and concentration, per currency.",
         "properties": {
+          "accountCap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The per-request account cap; set only when truncated.",
+            "title": "Accountcap"
+          },
           "asOfDate": {
             "description": "Requested day; each account uses its latest snapshot day.",
             "format": "date",
@@ -97,6 +109,12 @@
             "description": "Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.",
             "title": "Totalvaluebycurrency",
             "type": "object"
+          },
+          "truncated": {
+            "default": false,
+            "description": "True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.",
+            "title": "Truncated",
+            "type": "boolean"
           }
         },
         "required": [
@@ -633,6 +651,18 @@
       "AccountRealizedPnl": {
         "description": "Realized P&L and trade statistics, per currency.",
         "properties": {
+          "accountCap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The per-request account cap; set only when truncated.",
+            "title": "Accountcap"
+          },
           "basis": {
             "const": "estimated_from_fills",
             "default": "estimated_from_fills",
@@ -782,6 +812,12 @@
             "description": "Currency of realizedPnl when it is set.",
             "title": "Totalcurrency"
           },
+          "truncated": {
+            "default": false,
+            "description": "True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.",
+            "title": "Truncated",
+            "type": "boolean"
+          },
           "unreconciledInstruments": {
             "title": "Unreconciledinstruments",
             "type": "integer"
@@ -924,6 +960,18 @@
       "AccountValueHistory": {
         "description": "Account value over time, per currency.",
         "properties": {
+          "accountCap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The per-request account cap; set only when truncated.",
+            "title": "Accountcap"
+          },
           "converted": {
             "anyOf": [
               {
@@ -1047,6 +1095,12 @@
             ],
             "description": "Currency of latestValue when it is set.",
             "title": "Totalcurrency"
+          },
+          "truncated": {
+            "default": false,
+            "description": "True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.",
+            "title": "Truncated",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1102,6 +1156,18 @@
             "description": "Asset class, broker id, account id, symbol or user id, by breakdown. 'cash' and 'unattributed' are their own slices.",
             "title": "Key",
             "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Symbol slices: the ticker to display. Slices are grouped by instrument, not by ticker; `key` is the ticker unless two instruments share it, then `key` is the instrument id.",
+            "title": "Label"
           },
           "positions": {
             "description": "Positions in the slice.",
@@ -1161,6 +1227,223 @@
         ],
         "title": "AuthenticationType",
         "type": "string"
+      },
+      "AvailabilityData": {
+        "description": "What exists for one instrument, and why not, for this caller only.",
+        "properties": {
+          "assetType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assettype"
+          },
+          "history": {
+            "$ref": "#/components/schemas/HistoryAvailability"
+          },
+          "instrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentid"
+          },
+          "live": {
+            "$ref": "#/components/schemas/LiveAvailability"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "live",
+          "history"
+        ],
+        "title": "AvailabilityData",
+        "type": "object"
+      },
+      "BarValues": {
+        "properties": {
+          "close": {
+            "title": "Close",
+            "type": "string"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          }
+        },
+        "required": [
+          "start",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "title": "BarValues",
+        "type": "object"
+      },
+      "BarsData": {
+        "properties": {
+          "assetType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assettype"
+          },
+          "bars": {
+            "items": {
+              "$ref": "#/components/schemas/BarValues"
+            },
+            "title": "Bars",
+            "type": "array"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageRange"
+            },
+            "title": "Coverage",
+            "type": "array"
+          },
+          "instrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentid"
+          },
+          "interval": {
+            "title": "Interval",
+            "type": "string"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BarsMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "interval",
+          "bars",
+          "coverage"
+        ],
+        "title": "BarsData",
+        "type": "object"
+      },
+      "BarsMeta": {
+        "properties": {
+          "aggregatedFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`1m` when the interval is built from stored 1m bars.",
+            "title": "Aggregatedfrom"
+          },
+          "delayMs": {
+            "title": "Delayms",
+            "type": "integer"
+          },
+          "feed": {
+            "title": "Feed",
+            "type": "string"
+          },
+          "interval": {
+            "title": "Interval",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "feed",
+          "delayMs",
+          "interval"
+        ],
+        "title": "BarsMeta",
+        "type": "object"
       },
       "BehaviorBucket": {
         "description": "Trades closed in one hour of day or on one weekday (New York).",
@@ -1308,7 +1591,7 @@
         "type": "object"
       },
       "BrokerConnectionRequest": {
-        "description": "Request model for creating a broker connection.\n\nThis model represents the request payload for creating a new broker connection\nor reconnecting to an existing one. Used by the POST /connections endpoint to\nauthenticate with a broker and establish a connection that can be shared across\ncompany accounts.\n\nThe model includes broker identification, authentication credentials, optional\npermission settings, and an optional connection ID for reconnection scenarios.\n\nAttributes\n----------\nbroker_id : str\n    Unique identifier for the broker (e.g., \"tradestation\", \"tasty_trade\").\n    Must match a broker ID from the available brokers list. Determines which\n    broker adapter handles the connection.\ncredentials : dict\n    Authentication credentials required by the broker. Structure varies by\n    broker and auth_type. Common formats include:\n    - OAuth: {\"access_token\": \"...\", \"refresh_token\": \"...\"}\n    - API Key: {\"api_key\": \"...\", \"api_secret\": \"...\"}\n    - Username/Password: {\"username\": \"...\", \"password\": \"...\"}\npermissions : BrokerPermissions | None\n    Initial permission settings for the connection. If None, defaults to\n    read-only access (read=True, write=False). The owner changes it later\n    through the owner-portal permissions route.\nconnection_id : UUID | None\n    Optional connection ID for reconnection scenarios. If provided, the system\n    attempts to reconnect to an existing connection rather than creating a\n    new one. Used when refreshing expired tokens or restoring connections.\n    Default is None (create new connection).\n\nNotes\n-----\n1. **Credential Format**: The credentials dict structure is broker-specific.\n   Each broker adapter validates credentials according to its requirements.\n\n2. **Reconnection**: When connection_id is provided, the system validates\n   that the connection exists and belongs to the user before reconnecting.\n\n3. **Multi-Step Auth**: Some brokers require multi-step authentication flows\n   (OAuth). In these cases, the initial request may return a MultiStepAuthResponse\n   instead of a BrokerDataUserBrokerConnections object.\n\n4. **Company Sharing**: Once created, connections can be shared with company\n   accounts via the CompanyAccess table with specific permissions per company.\n\nExamples\n--------\n>>> # Create new connection with API key\n>>> request = BrokerConnectionRequest(\n...     broker_id=\"tradestation\",\n...     credentials={\n...         \"api_key\": \"your_api_key\",\n...         \"api_secret\": \"your_api_secret\",\n...     },\n...     permissions=BrokerPermissions(read=True, write=True),\n... )\n>>> # Reconnect to existing connection\n>>> reconnect_request = BrokerConnectionRequest(\n...     broker_id=\"tasty_trade\",\n...     credentials={\"refresh_token\": \"token_here\"},\n...     connection_id=UUID(\"123e4567-e89b-12d3-a456-426614174000\"),\n... )\n>>> # OAuth connection (may require multi-step flow)\n>>> oauth_request = BrokerConnectionRequest(\n...     broker_id=\"interactive_brokers\",\n...     credentials={\"code\": \"oauth_code_from_callback\"},\n... )\n\nSee Also\n--------\nBrokerPermissions : Permission model used in this request\nfinaticapi.core.services.broker_service.BrokerService.create_connection\n    : Service method that processes this request",
+        "description": "Request model for creating a broker connection.\n\nThis model represents the request payload for creating a new broker connection\nor reconnecting to an existing one. Used by the POST /connections endpoint to\nauthenticate with a broker and establish a connection that can be shared across\ncompany accounts.\n\nThe model includes broker identification, authentication credentials, optional\npermission settings, and an optional connection ID for reconnection scenarios.\n\nAttributes\n----------\nbroker_id : str\n    Unique identifier for the broker (e.g., \"tradestation\", \"tasty_trade\").\n    Must match a broker ID from the available brokers list. Determines which\n    broker adapter handles the connection.\ncredentials : dict\n    Authentication credentials required by the broker. Structure varies by\n    broker and auth_type. Common formats include:\n    - OAuth: {\"access_token\": \"...\", \"refresh_token\": \"...\"}\n    - API Key: {\"api_key\": \"...\", \"api_secret\": \"...\"}\n    - Username/Password: {\"username\": \"...\", \"password\": \"...\"}\npermissions : BrokerPermissions | None\n    Initial permission settings for the connection. If None, defaults to\n    read-only access (read=True, write=False). The owner changes it later\n    through the owner-portal permissions route.\nconnection_id : UUID | None\n    Optional connection ID for reconnection scenarios. If provided, the system\n    attempts to reconnect to an existing connection rather than creating a\n    new one. Used when refreshing expired tokens or restoring connections.\n    Default is None (create new connection).\n\nNotes\n-----\n1. **Credential Format**: The credentials dict structure is broker-specific.\n   Each broker adapter validates credentials according to its requirements.\n\n2. **Reconnection**: When connection_id is provided, the system validates\n   that the connection exists and belongs to the user before reconnecting.\n\n3. **Multi-Step Auth**: Some brokers require multi-step authentication flows\n   (OAuth). In these cases, the initial request may return a MultiStepAuthResponse\n   instead of a BrokerDataUserBrokerConnections object.\n\n4. **Company Sharing**: Once created, connections can be shared with company\n   accounts via the CompanyAccess table with specific permissions per company.\n\nExamples\n--------\n>>> # Create new connection with API key\n>>> request = BrokerConnectionRequest(\n...     broker_id=\"tradestation\",\n...     credentials={\n...         \"api_key\": \"your_api_key\",\n...         \"api_secret\": \"your_api_secret\",\n...     },\n...     permissions=BrokerPermissions(read=True, write=True),\n... )\n>>> # Reconnect to existing connection\n>>> reconnect_request = BrokerConnectionRequest(\n...     broker_id=\"tasty_trade\",\n...     credentials={\"refresh_token\": \"token_here\"},\n...     connection_id=UUID(\"123e4567-e89b-12d3-a456-426614174000\"),\n... )\n>>> # OAuth connection (may require multi-step flow)\n>>> oauth_request = BrokerConnectionRequest(\n...     broker_id=\"interactive_brokers\",\n...     credentials={\"code\": \"oauth_code_from_callback\"},\n... )\n\nSee Also\n--------\nBrokerPermissions : Permission model used in this request\nfinaticapi.core.services.brokers.broker_service.BrokerService.create_connection\n    : Service method that processes this request",
         "properties": {
           "broker_id": {
             "title": "Broker Id",
@@ -1395,7 +1678,7 @@
         "type": "string"
       },
       "BrokerPermissions": {
-        "description": "Broker permissions model.\n\nThis model defines the permission levels for accessing broker connection data\nand performing trading operations. Used in BrokerConnectionRequest to\nspecify what actions a company account can perform with a broker connection.\n\nPermissions are stored in the CompanyAccess table and control access at the\ncompany level, allowing fine-grained control over which companies can read\ndata versus execute trades.\n\nAttributes\n----------\nread : bool\n    Whether the company has permission to read broker data including positions,\n    orders, account information, and market data. Default is True. When False,\n    the company cannot access any broker data through this connection.\nwrite : bool\n    Whether the company has permission to place trades, modify orders, and\n    perform other write operations. Default is False. When True, the company\n    can execute trading operations through this broker connection.\n\nNotes\n-----\n1. **Permission Combinations**:\n   - read=True, write=False: Read-only access (view positions, orders, accounts)\n   - read=True, write=True: Full access (read data and execute trades)\n   - read=False, write=False: No access (connection effectively disabled for company)\n   - read=False, write=True: Invalid combination (write requires read access)\n\n2. **Default Behavior**: By default, connections grant read-only access. Write\n   permissions must be explicitly enabled.\n\n3. **Company-Level Control**: Permissions are scoped to individual company\n   accounts. The same broker connection can have different permissions for\n   different companies.\n\n4. **Security**: Write permissions enable trading operations. Use with caution\n   and ensure proper authorization checks are in place.\n\nExamples\n--------\n>>> # Read-only permissions (default)\n>>> read_only = BrokerPermissions(read=True, write=False)\n>>> # Full trading access\n>>> full_access = BrokerPermissions(read=True, write=True)\n>>> # Explicit read-only (same as default)\n>>> explicit_read_only = BrokerPermissions()\n>>> # Use in connection request\n>>> request = BrokerConnectionRequest(\n...     broker_id=\"tradestation\",\n...     credentials={\"api_key\": \"xxx\"},\n...     permissions=BrokerPermissions(read=True, write=True),\n... )\n\nSee Also\n--------\nBrokerConnectionRequest : Request model that includes permissions\nfinaticapi.core.services.broker_service.BrokerService : Service methods that enforce permissions",
+        "description": "Broker permissions model.\n\nThis model defines the permission levels for accessing broker connection data\nand performing trading operations. Used in BrokerConnectionRequest to\nspecify what actions a company account can perform with a broker connection.\n\nPermissions are stored in the CompanyAccess table and control access at the\ncompany level, allowing fine-grained control over which companies can read\ndata versus execute trades.\n\nAttributes\n----------\nread : bool\n    Whether the company has permission to read broker data including positions,\n    orders, account information, and market data. Default is True. When False,\n    the company cannot access any broker data through this connection.\nwrite : bool\n    Whether the company has permission to place trades, modify orders, and\n    perform other write operations. Default is False. When True, the company\n    can execute trading operations through this broker connection.\n\nNotes\n-----\n1. **Permission Combinations**:\n   - read=True, write=False: Read-only access (view positions, orders, accounts)\n   - read=True, write=True: Full access (read data and execute trades)\n   - read=False, write=False: No access (connection effectively disabled for company)\n   - read=False, write=True: Invalid combination (write requires read access)\n\n2. **Default Behavior**: By default, connections grant read-only access. Write\n   permissions must be explicitly enabled.\n\n3. **Company-Level Control**: Permissions are scoped to individual company\n   accounts. The same broker connection can have different permissions for\n   different companies.\n\n4. **Security**: Write permissions enable trading operations. Use with caution\n   and ensure proper authorization checks are in place.\n\nExamples\n--------\n>>> # Read-only permissions (default)\n>>> read_only = BrokerPermissions(read=True, write=False)\n>>> # Full trading access\n>>> full_access = BrokerPermissions(read=True, write=True)\n>>> # Explicit read-only (same as default)\n>>> explicit_read_only = BrokerPermissions()\n>>> # Use in connection request\n>>> request = BrokerConnectionRequest(\n...     broker_id=\"tradestation\",\n...     credentials={\"api_key\": \"xxx\"},\n...     permissions=BrokerPermissions(read=True, write=True),\n... )\n\nSee Also\n--------\nBrokerConnectionRequest : Request model that includes permissions\nfinaticapi.core.services.brokers.broker_service.BrokerService : Service methods that enforce permissions",
         "properties": {
           "read": {
             "default": true,
@@ -1876,6 +2159,18 @@
             ],
             "title": "Assetclass"
           },
+          "instrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Finatic instrument id. Positions are grouped by instrument, so two instruments that share a ticker are two entries.",
+            "title": "Instrumentid"
+          },
           "rank": {
             "title": "Rank",
             "type": "integer"
@@ -1949,6 +2244,292 @@
           "expiresAt"
         ],
         "title": "ConnectLinkResponseData",
+        "type": "object"
+      },
+      "ConnectionAvailabilityData": {
+        "description": "What one login granted to your company can provide.",
+        "properties": {
+          "broker": {
+            "title": "Broker",
+            "type": "string"
+          },
+          "connectionId": {
+            "title": "Connectionid",
+            "type": "string"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionHistory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectionLiveSource"
+            },
+            "title": "Live",
+            "type": "array"
+          },
+          "marketData": {
+            "description": "False when the broker offers no market data.",
+            "title": "Marketdata",
+            "type": "boolean"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketDataReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`no_source_for_broker` when the broker has no market data."
+          }
+        },
+        "required": [
+          "connectionId",
+          "broker",
+          "marketData",
+          "live"
+        ],
+        "title": "ConnectionAvailabilityData",
+        "type": "object"
+      },
+      "ConnectionHistory": {
+        "description": "The history source one login can use, or why it cannot.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkedat"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "delayMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delayms"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "docs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docs"
+          },
+          "intervals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Intervals",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "sourceClass": {
+            "anyOf": [
+              {
+                "enum": [
+                  "your_connection",
+                  "public",
+                  "vendor",
+                  "finatic"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceclass"
+          }
+        },
+        "required": [
+          "source",
+          "available",
+          "intervals"
+        ],
+        "title": "ConnectionHistory",
+        "type": "object"
+      },
+      "ConnectionLiveSource": {
+        "description": "One live source one login can use, or why it cannot.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When this login was last probed (UTC).",
+            "title": "Checkedat"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "delayMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minimum delay this login gets; 0 is real time.",
+            "title": "Delayms"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "docs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docs"
+          },
+          "feed": {
+            "description": "Tier or product name inside the source.",
+            "title": "Feed",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "sourceClass": {
+            "anyOf": [
+              {
+                "enum": [
+                  "your_connection",
+                  "public",
+                  "vendor",
+                  "finatic"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceclass"
+          }
+        },
+        "required": [
+          "source",
+          "feed",
+          "available",
+          "channels"
+        ],
+        "title": "ConnectionLiveSource",
         "type": "object"
       },
       "ConnectorListItem": {
@@ -2255,6 +2836,128 @@
         "title": "ConvertedTotal",
         "type": "object"
       },
+      "CoverageBroker": {
+        "properties": {
+          "assetTypes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assettypes",
+            "type": "array"
+          },
+          "broker": {
+            "title": "Broker",
+            "type": "string"
+          },
+          "credentialKind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credentialkind"
+          },
+          "intervals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Intervals",
+            "type": "array"
+          },
+          "licenses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Licenses",
+            "type": "array"
+          },
+          "liveChannels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Livechannels",
+            "type": "array"
+          },
+          "marketData": {
+            "title": "Marketdata",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "tiers": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "broker",
+          "marketData"
+        ],
+        "title": "CoverageBroker",
+        "type": "object"
+      },
+      "CoverageCatalog": {
+        "description": "Public catalog the coverage page is generated from. No customer data.",
+        "properties": {
+          "brokers": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageBroker"
+            },
+            "title": "Brokers",
+            "type": "array"
+          },
+          "licenses": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageLicense"
+            },
+            "title": "Licenses",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "sources",
+          "brokers",
+          "licenses",
+          "reasons"
+        ],
+        "title": "CoverageCatalog",
+        "type": "object"
+      },
       "CoverageDateRange": {
         "properties": {
           "end": {
@@ -2330,6 +3033,209 @@
           "instruments"
         ],
         "title": "CoverageExclusion",
+        "type": "object"
+      },
+      "CoverageLicense": {
+        "properties": {
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "onFile": {
+            "title": "Onfile",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "license",
+          "onFile"
+        ],
+        "title": "CoverageLicense",
+        "type": "object"
+      },
+      "CoverageRange": {
+        "description": "A stretch of the requested range that is served or missing, with why.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "docs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docs"
+          },
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "missing"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "status"
+        ],
+        "title": "CoverageRange",
+        "type": "object"
+      },
+      "CoverageReason": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "docs": {
+            "title": "Docs",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "docs",
+          "action"
+        ],
+        "title": "CoverageReason",
+        "type": "object"
+      },
+      "CoverageSource": {
+        "properties": {
+          "barsEnabled": {
+            "title": "Barsenabled",
+            "type": "boolean"
+          },
+          "brokerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brokerid"
+          },
+          "credentialClass": {
+            "title": "Credentialclass",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "licenseOnFile": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licenseonfile"
+          },
+          "licenseRequired": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licenserequired"
+          },
+          "liveEnabled": {
+            "title": "Liveenabled",
+            "type": "boolean"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "kind",
+          "credentialClass",
+          "liveEnabled",
+          "barsEnabled",
+          "priority"
+        ],
+        "title": "CoverageSource",
         "type": "object"
       },
       "CreateSessionRequest": {
@@ -8665,6 +9571,110 @@
         "title": "FinaticResponse[Any]",
         "type": "object"
       },
+      "FinaticResponse_AvailabilityData_": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional error object with message, code, status, and details",
+            "title": "Error"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuccessPayload_AvailabilityData_"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present."
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional array of warning objects",
+            "title": "Warning"
+          }
+        },
+        "title": "FinaticResponse[AvailabilityData]",
+        "type": "object"
+      },
+      "FinaticResponse_BarsData_": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional error object with message, code, status, and details",
+            "title": "Error"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuccessPayload_BarsData_"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present."
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional array of warning objects",
+            "title": "Warning"
+          }
+        },
+        "title": "FinaticResponse[BarsData]",
+        "type": "object"
+      },
       "FinaticResponse_BrokerConnectionOffboardingResult_": {
         "properties": {
           "error": {
@@ -8871,6 +9881,110 @@
           }
         },
         "title": "FinaticResponse[ConnectLinkResponseData]",
+        "type": "object"
+      },
+      "FinaticResponse_ConnectionAvailabilityData_": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional error object with message, code, status, and details",
+            "title": "Error"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuccessPayload_ConnectionAvailabilityData_"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present."
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional array of warning objects",
+            "title": "Warning"
+          }
+        },
+        "title": "FinaticResponse[ConnectionAvailabilityData]",
+        "type": "object"
+      },
+      "FinaticResponse_CoverageCatalog_": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional error object with message, code, status, and details",
+            "title": "Error"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuccessPayload_CoverageCatalog_"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present."
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional array of warning objects",
+            "title": "Warning"
+          }
+        },
+        "title": "FinaticResponse[CoverageCatalog]",
         "type": "object"
       },
       "FinaticResponse_FDXAccountGrantBatchRevokeResult_": {
@@ -10146,6 +11260,58 @@
           }
         },
         "title": "FinaticResponse[PushAgentSetupResponse]",
+        "type": "object"
+      },
+      "FinaticResponse_QuotesData_": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional error object with message, code, status, and details",
+            "title": "Error"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuccessPayload_QuotesData_"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present."
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional array of warning objects",
+            "title": "Warning"
+          }
+        },
+        "title": "FinaticResponse[QuotesData]",
         "type": "object"
       },
       "FinaticResponse_RealtimeTicketResponse_": {
@@ -12256,6 +13422,117 @@
         "title": "HealthStatus",
         "type": "string"
       },
+      "HistoryAvailability": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "delayMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delayms"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "docs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docs"
+          },
+          "intervals": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intervals"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "sourceClass": {
+            "anyOf": [
+              {
+                "enum": [
+                  "your_connection",
+                  "public",
+                  "vendor",
+                  "finatic"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceclass"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "HistoryAvailability",
+        "type": "object"
+      },
       "Holding": {
         "description": "One holding for as long as its quantity stayed the same.",
         "properties": {
@@ -12934,6 +14211,17 @@
             ],
             "title": "Covered By"
           },
+          "credential_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Kind"
+          },
           "data_as_of": {
             "anyOf": [
               {
@@ -12944,6 +14232,28 @@
               }
             ],
             "title": "Data As Of"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
           },
           "grace_reason": {
             "anyOf": [
@@ -13079,6 +14389,17 @@
             ],
             "title": "Platform"
           },
+          "read_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Only"
+          },
           "run_decision": {
             "default": "stop",
             "title": "Run Decision",
@@ -13172,6 +14493,17 @@
             ],
             "title": "Terminal State"
           },
+          "trade_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Allowed"
+          },
           "waiting_for_company_slot": {
             "default": false,
             "title": "Waiting For Company Slot",
@@ -13192,6 +14524,17 @@
             "title": "Covered",
             "type": "boolean"
           },
+          "credential_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Kind"
+          },
           "desired_state": {
             "anyOf": [
               {
@@ -13202,6 +14545,17 @@
               }
             ],
             "title": "Desired State"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
           },
           "grace_until": {
             "anyOf": [
@@ -13255,6 +14609,17 @@
             "title": "Opted Out",
             "type": "boolean"
           },
+          "read_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Only"
+          },
           "run_decision": {
             "anyOf": [
               {
@@ -13287,6 +14652,17 @@
               }
             ],
             "title": "State Reason"
+          },
+          "trade_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Allowed"
           }
         },
         "required": [
@@ -13327,6 +14703,130 @@
           }
         },
         "title": "LinkUserToSessionResponse",
+        "type": "object"
+      },
+      "LiveAvailability": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "better": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A better source this caller cannot use, with its reason.",
+            "title": "Better"
+          },
+          "channels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channels"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "delayMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delayms"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "docs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docs"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "sourceClass": {
+            "anyOf": [
+              {
+                "enum": [
+                  "your_connection",
+                  "public",
+                  "vendor",
+                  "finatic"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceclass"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "LiveAvailability",
         "type": "object"
       },
       "MTConnectRequest": {
@@ -13406,6 +14906,73 @@
         "title": "MTConnectResponseData",
         "type": "object"
       },
+      "MarketDataMeta": {
+        "description": "Who supplied the data.",
+        "properties": {
+          "delayMs": {
+            "description": "0 for real time.",
+            "title": "Delayms",
+            "type": "integer"
+          },
+          "feed": {
+            "description": "Tier or product name inside the source.",
+            "title": "Feed",
+            "type": "string"
+          },
+          "source": {
+            "description": "The source, including its tier, for example `broker:alpaca:iex`.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "feed",
+          "delayMs"
+        ],
+        "title": "MarketDataMeta",
+        "type": "object"
+      },
+      "MarketDataReason": {
+        "description": "Why data is not available: one catalog reason.",
+        "properties": {
+          "code": {
+            "description": "Stable reason code, for example `license_required`.",
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Licence, broker, tier, delay or retryAfter where useful.",
+            "title": "Details"
+          },
+          "docs": {
+            "description": "Link to the explanation on the market data coverage page.",
+            "title": "Docs",
+            "type": "string"
+          },
+          "message": {
+            "description": "One plain sentence.",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "docs"
+        ],
+        "title": "MarketDataReason",
+        "type": "object"
+      },
       "ModifyStrategy": {
         "description": "Supported provider order-modification implementation.",
         "enum": [
@@ -13416,6 +14983,296 @@
         ],
         "title": "ModifyStrategy",
         "type": "string"
+      },
+      "MtEaDiagnostic": {
+        "description": "The EA's diagnostic, sent before its first full heartbeat.",
+        "properties": {
+          "build": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Terminal build.",
+            "title": "Build"
+          },
+          "connected": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The terminal is connected to its broker.",
+            "title": "Connected"
+          },
+          "dll_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dll Allowed"
+          },
+          "ea_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ea Version"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last transport error code (0: none).",
+            "title": "Last Error"
+          },
+          "logged_in": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An account is logged in.",
+            "title": "Logged In"
+          },
+          "reported_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported At"
+          },
+          "trade_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Allowed"
+          },
+          "webrequest_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webrequest Allowed"
+          }
+        },
+        "title": "MtEaDiagnostic",
+        "type": "object"
+      },
+      "MtIngestRejection": {
+        "description": "Why a MetaTrader connector's account data was refused (display only).\n\nSet by the ingest service when it refuses a snapshot and cleared when one\npersists. ``existing_connection_id`` is only ever one of the same user's\nown connections.",
+        "properties": {
+          "code": {
+            "description": "account_already_connected: the account is already connected on another connection; persist_failed: the data could not be saved.",
+            "title": "Code",
+            "type": "string"
+          },
+          "existing_connection_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The user's other connection that holds the account.",
+            "title": "Existing Connection Id"
+          },
+          "existing_connection_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display label of that connection, for the message.",
+            "title": "Existing Connection Label"
+          },
+          "ownership_ticket": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when another login holds the account and the person can resolve it (That's me / Not me): the shared account-ownership ticket (ticket_id, owner_hint, owner_hint_type, expires_at).",
+            "title": "Ownership Ticket"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the refusal was last recorded.",
+            "title": "Since"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "MtIngestRejection",
+        "type": "object"
+      },
+      "MtInstallerSetup": {
+        "description": "The installer's last ping.",
+        "properties": {
+          "installer_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installer Version"
+          },
+          "os": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "windows, macos or linux.",
+            "title": "Os"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Short reason code (for example terminal_not_found).",
+            "title": "Reason"
+          },
+          "reported_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported At"
+          },
+          "status": {
+            "description": "ok or fail for step.",
+            "title": "Status",
+            "type": "string"
+          },
+          "step": {
+            "description": "Last step reported: started, found_terminal, closed_terminal, installed_ea, attached_chart, enabled_algo, restarted or waiting_login.",
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "status"
+        ],
+        "title": "MtInstallerSetup",
+        "type": "object"
+      },
+      "MtSetupState": {
+        "enum": [
+          "never_ran",
+          "running",
+          "stopped",
+          "finished"
+        ],
+        "title": "MtSetupState",
+        "type": "string"
+      },
+      "MtSetupStatus": {
+        "description": "Setup visibility for one MetaTrader connection.",
+        "properties": {
+          "ea": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MtEaDiagnostic"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the EA sent its diagnostic."
+          },
+          "installer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MtInstallerSetup"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the installer never reported."
+          },
+          "state": {
+            "$ref": "#/components/schemas/MtSetupState"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "MtSetupStatus",
+        "type": "object"
       },
       "MtTerminalServerEntry": {
         "description": "One MT terminal login server row for a provider alias.",
@@ -13995,8 +15852,8 @@
         "description": "Bootstrap payload after Supabase OTP in owner portal mode.",
         "properties": {
           "account_ownership_resolution_enabled": {
-            "default": false,
-            "description": "Whether the 'account owned by another login' resolution is on (ACCOUNT_OWNERSHIP_RESOLUTION_ENABLED).",
+            "default": true,
+            "description": "Deprecated: always true. The 'account owned by another login' resolution is always on.",
             "title": "Account Ownership Resolution Enabled",
             "type": "boolean"
           },
@@ -14166,6 +16023,37 @@
               }
             ],
             "title": "Mt Connection Status"
+          },
+          "mt_ingest_rejection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MtIngestRejection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mt_setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MtSetupStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mt_setup_stalled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mt Setup Stalled"
           },
           "needs_reauth": {
             "default": false,
@@ -14430,7 +16318,7 @@
         "type": "object"
       },
       "OwnerPortalHostedMtCredentials": {
-        "description": "Turn on hosted MetaTrader: MT server, login and master password.\n\nThe password is write-only: encrypted on receipt, never echoed or logged.",
+        "description": "Turn on hosted MetaTrader: MT server, login and password.\n\nThe password is write-only: encrypted on receipt, never echoed or logged.",
         "properties": {
           "billing": {
             "anyOf": [
@@ -14442,6 +16330,17 @@
               }
             ],
             "title": "Billing"
+          },
+          "credential_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Kind"
           },
           "login": {
             "default": "",
@@ -15407,8 +17306,8 @@
             "title": "Access Token"
           },
           "account_ownership_resolution_enabled": {
-            "default": false,
-            "description": "Whether Connect offers the 'account owned by another login' resolution (ACCOUNT_OWNERSHIP_RESOLUTION_ENABLED).",
+            "default": true,
+            "description": "Deprecated: always true. Connect always offers the 'account owned by another login' resolution.",
             "title": "Account Ownership Resolution Enabled",
             "type": "boolean"
           },
@@ -15520,6 +17419,18 @@
       "PositionConcentration": {
         "description": "Concentration of the current positions, per currency.",
         "properties": {
+          "accountCap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The per-request account cap; set only when truncated.",
+            "title": "Accountcap"
+          },
           "asOfDate": {
             "format": "date",
             "title": "Asofdate",
@@ -15562,6 +17473,12 @@
           "topN": {
             "title": "Topn",
             "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "description": "True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.",
+            "title": "Truncated",
+            "type": "boolean"
           }
         },
         "required": [
@@ -15572,6 +17489,31 @@
           "currencies"
         ],
         "title": "PositionConcentration",
+        "type": "object"
+      },
+      "PreviousClose": {
+        "description": "The last stored daily close before today, labeled as such.",
+        "properties": {
+          "close": {
+            "title": "Close",
+            "type": "string"
+          },
+          "date": {
+            "description": "Trading date of the close (YYYY-MM-DD).",
+            "title": "Date",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "close",
+          "date",
+          "source"
+        ],
+        "title": "PreviousClose",
         "type": "object"
       },
       "PublicAliasIdentity": {
@@ -16858,6 +18800,208 @@
         "title": "PushAgentSetupResponse",
         "type": "object"
       },
+      "QuoteItem": {
+        "description": "One requested instrument: a quote, or `quote: null` with `unavailable`.",
+        "properties": {
+          "assetType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assettype"
+          },
+          "instrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentid"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketDataMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previousClose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousClose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the latest value is older than the stale threshold.",
+            "title": "Stale"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketDataReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "QuoteItem",
+        "type": "object"
+      },
+      "QuoteValues": {
+        "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ask"
+          },
+          "askSize": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asksize"
+          },
+          "bid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid"
+          },
+          "bidSize": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidsize"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last"
+          },
+          "lastSize": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastsize"
+          },
+          "receivedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When Finatic received it (UTC).",
+            "title": "Receivedat"
+          },
+          "ts": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The source's event time (UTC).",
+            "title": "Ts"
+          }
+        },
+        "title": "QuoteValues",
+        "type": "object"
+      },
+      "QuotesData": {
+        "properties": {
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteItem"
+            },
+            "title": "Quotes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "quotes"
+        ],
+        "title": "QuotesData",
+        "type": "object"
+      },
       "RealizedPnlCoverage": {
         "description": "How much of the trading the estimate covers.",
         "properties": {
@@ -17343,6 +19487,18 @@
       },
       "RiskAdjustedReturns": {
         "properties": {
+          "accountCap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The per-request account cap; set only when truncated.",
+            "title": "Accountcap"
+          },
           "currencies": {
             "items": {
               "$ref": "#/components/schemas/CurrencyRiskAdjusted"
@@ -17389,6 +19545,12 @@
               }
             ],
             "title": "Startdate"
+          },
+          "truncated": {
+            "default": false,
+            "description": "True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.",
+            "title": "Truncated",
+            "type": "boolean"
           }
         },
         "required": [
@@ -18245,6 +20407,66 @@
         "title": "SuccessPayload[Any]",
         "type": "object"
       },
+      "SuccessPayload_AvailabilityData_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilityData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The response data (None when error is present)"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata (pagination, etc.)",
+            "title": "Meta"
+          }
+        },
+        "title": "SuccessPayload[AvailabilityData]",
+        "type": "object"
+      },
+      "SuccessPayload_BarsData_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BarsData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The response data (None when error is present)"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata (pagination, etc.)",
+            "title": "Meta"
+          }
+        },
+        "title": "SuccessPayload[BarsData]",
+        "type": "object"
+      },
       "SuccessPayload_BrokerConnectionOffboardingResult_": {
         "properties": {
           "data": {
@@ -18363,6 +20585,66 @@
           }
         },
         "title": "SuccessPayload[ConnectLinkResponseData]",
+        "type": "object"
+      },
+      "SuccessPayload_ConnectionAvailabilityData_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionAvailabilityData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The response data (None when error is present)"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata (pagination, etc.)",
+            "title": "Meta"
+          }
+        },
+        "title": "SuccessPayload[ConnectionAvailabilityData]",
+        "type": "object"
+      },
+      "SuccessPayload_CoverageCatalog_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverageCatalog"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The response data (None when error is present)"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata (pagination, etc.)",
+            "title": "Meta"
+          }
+        },
+        "title": "SuccessPayload[CoverageCatalog]",
         "type": "object"
       },
       "SuccessPayload_FDXAccountGrantBatchRevokeResult_": {
@@ -19053,6 +21335,36 @@
           }
         },
         "title": "SuccessPayload[PushAgentSetupResponse]",
+        "type": "object"
+      },
+      "SuccessPayload_QuotesData_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuotesData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The response data (None when error is present)"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata (pagination, etc.)",
+            "title": "Meta"
+          }
+        },
+        "title": "SuccessPayload[QuotesData]",
         "type": "object"
       },
       "SuccessPayload_RealtimeTicketResponse_": {
@@ -20395,6 +22707,18 @@
       "TradingBehavior": {
         "description": "Trading behavior statistics, per currency.",
         "properties": {
+          "accountCap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The per-request account cap; set only when truncated.",
+            "title": "Accountcap"
+          },
           "basis": {
             "const": "estimated_from_fills",
             "default": "estimated_from_fills",
@@ -20470,6 +22794,12 @@
             "default": "America/New_York",
             "title": "Timezone",
             "type": "string"
+          },
+          "truncated": {
+            "default": false,
+            "description": "True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.",
+            "title": "Truncated",
+            "type": "boolean"
           },
           "unreconciledInstruments": {
             "title": "Unreconciledinstruments",
@@ -20968,7 +23298,8 @@
                 "enum": [
                   "observed",
                   "reconstructed",
-                  "mixed"
+                  "mixed",
+                  "synthetic"
                 ],
                 "type": "string"
               },
@@ -20976,7 +23307,7 @@
                 "type": "null"
               }
             ],
-            "description": "observed: real snapshots of the broker's balance; reconstructed: rebuilt before the first snapshot from the broker's own transaction or equity history and proven to match the broker's balance to the cent (display only: it feeds no return or risk metric); mixed: both across accounts. Null on gaps.",
+            "description": "observed: real snapshots of the broker's balance; reconstructed: rebuilt before the first snapshot from the broker's own transaction or equity history and proven to match the broker's balance to the cent (display only: it feeds no return or risk metric); mixed: both across accounts; synthetic: generated sample data for a sandbox account, not a broker's balance (it is treated like observed for returns so sandbox charts work). Null on gaps.",
             "title": "Source"
           },
           "sourceSyncedAt": {
@@ -21273,7 +23604,7 @@
     },
     "/api/v1/": {
       "get": {
-        "description": "Read root.",
+        "description": "Read the API v1 root.",
         "operationId": "read_root_api_v1__get",
         "responses": {
           "200": {
@@ -29686,6 +32017,1018 @@
         "x-sdk-auth": "optional",
         "x-sdk-session-headers": false,
         "x-sdk-session-in-params": false
+      }
+    },
+    "/api/v1/market-data/availability": {
+      "get": {
+        "description": "What market data exists for one instrument for this caller, and why not.\n\n`live` and `history` each say `available` with the `sourceClass`\n(`your_connection`, `public`, `vendor`, `finatic`), the source, delay and\nchannels or intervals, or `available: false` with a reason `code`,\n`message` and `docs`. It uses the same decision as a websocket subscribe\nand as `/quotes` and `/bars`, and considers only this user's connections\ngranted to your company. Needs the `market_data.read` key ability.",
+        "operationId": "finaticV1GetMarketDataAvailability",
+        "parameters": [
+          {
+            "description": "Name an instrument with `instrumentId`, or with `symbol` and `assetType` (`equity`, `crypto`, `forex`, `future`, `equity_option`, `cfd`).",
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Name an instrument with `instrumentId`, or with `symbol` and `assetType` (`equity`, `crypto`, `forex`, `future`, `equity_option`, `cfd`).",
+              "title": "Symbol"
+            }
+          },
+          {
+            "description": "Finatic instrument id.",
+            "in": "query",
+            "name": "instrumentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Finatic instrument id.",
+              "title": "Instrumentid"
+            }
+          },
+          {
+            "description": "Asset type of `symbol`.",
+            "in": "query",
+            "name": "assetType",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Asset type of `symbol`.",
+              "title": "Assettype"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Finatic-Environment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticResponse_AvailabilityData_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "summary": "Get Market Data Availability",
+        "tags": [
+          "market-data"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": false,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/market-data/availability/connections/{connection_id}": {
+      "get": {
+        "description": "What one login can provide: live sources, tiers, delay and bar intervals.\n\nRead from the feed probe of that login. Each live source says `available`\nwith its `delayMs` and `channels`, or `available: false` with a reason\n(`pending` while the login is still being probed, `feed_tier` when its\nplan does not get the source, `connection_required` when the login needs\nattention). `history` is the bar source with its intervals. A broker with no\nmarket data answers `marketData: false` with `no_source_for_broker`. Only\nthis user's connections with an active grant to your company are answered;\nany other id is `404 CONNECTION_NOT_FOUND`. Needs the `market_data.read` key\nability.",
+        "operationId": "finaticV1GetMarketDataAvailabilityConnectionsConnectionId",
+        "parameters": [
+          {
+            "description": "Id of one of this user's connections granted to your company.",
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "description": "Id of one of this user's connections granted to your company.",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Finatic-Environment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticResponse_ConnectionAvailabilityData_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "summary": "Get Market Data Connection Availability",
+        "tags": [
+          "market-data"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": false,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/market-data/bars": {
+      "get": {
+        "description": "Bars for one instrument from exactly one source, with per-range coverage.\n\nThe source is the visible one covering most of the window (ties: best\npriority, then source id); gaps are never filled from another source. Bars\nare values from the shared store: a range nobody has stored yet is listed\nin `coverage` as `missing` with a code, never silently empty. `5m` to `4h`\nare built from stored `1m` bars (UTC-aligned, complete buckets only;\n`meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m`\n60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the\n`market_data.read` key ability.",
+        "operationId": "finaticV1GetMarketDataBars",
+        "parameters": [
+          {
+            "description": "`1m`, `5m`, `15m`, `30m`, `1h`, `4h` or `1d`.",
+            "in": "query",
+            "name": "interval",
+            "required": true,
+            "schema": {
+              "description": "`1m`, `5m`, `15m`, `30m`, `1h`, `4h` or `1d`.",
+              "title": "Interval",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of the range (inclusive, UTC).",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "description": "Start of the range (inclusive, UTC).",
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the range (exclusive, UTC). Default: now.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the range (exclusive, UTC). Default: now.",
+              "title": "To"
+            }
+          },
+          {
+            "description": "Name an instrument with `instrumentId`, or with `symbol` and `assetType` (`equity`, `crypto`, `forex`, `future`, `equity_option`, `cfd`).",
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Name an instrument with `instrumentId`, or with `symbol` and `assetType` (`equity`, `crypto`, `forex`, `future`, `equity_option`, `cfd`).",
+              "title": "Symbol"
+            }
+          },
+          {
+            "description": "Finatic instrument id.",
+            "in": "query",
+            "name": "instrumentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Finatic instrument id.",
+              "title": "Instrumentid"
+            }
+          },
+          {
+            "description": "Asset type of `symbol`.",
+            "in": "query",
+            "name": "assetType",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Asset type of `symbol`.",
+              "title": "Assettype"
+            }
+          },
+          {
+            "description": "Optional pin to one source, for example `broker:alpaca:iex`.",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pin to one source, for example `broker:alpaca:iex`.",
+              "title": "Source"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Finatic-Environment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticResponse_BarsData_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "summary": "Get Market Data Bars",
+        "tags": [
+          "market-data"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": false,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/market-data/quotes": {
+      "get": {
+        "description": "Latest quote per instrument from the feed this user is entitled to.\n\nEach instrument returns either `quote` with `meta` (source, feed, delay) or\n`quote: null` together with `unavailable` (code, message, docs). When a\nprevious close is stored it is included as a labeled `previousClose`.\nREST reads the live feed and does not start one: an instrument nobody is\nstreaming answers `unavailable` with code `stale` (`details.reason:\nnot_streaming`). Needs the `market_data.read` key ability.",
+        "operationId": "finaticV1GetMarketDataQuotes",
+        "parameters": [
+          {
+            "description": "Comma-separated symbols, for example `AAPL,BTC-USD` (up to 50 instruments with `instrumentIds`).",
+            "in": "query",
+            "name": "symbols",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated symbols, for example `AAPL,BTC-USD` (up to 50 instruments with `instrumentIds`).",
+              "title": "Symbols"
+            }
+          },
+          {
+            "description": "Comma-separated Finatic instrument ids.",
+            "in": "query",
+            "name": "instrumentIds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated Finatic instrument ids.",
+              "title": "Instrumentids"
+            }
+          },
+          {
+            "description": "Narrows `symbols`, for example `equity` or `crypto`.",
+            "in": "query",
+            "name": "assetType",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Narrows `symbols`, for example `equity` or `crypto`.",
+              "title": "Assettype"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Finatic-Environment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticResponse_QuotesData_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "summary": "Get Market Data Quotes",
+        "tags": [
+          "market-data"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": false,
+        "x-sdk-audiences": [
+          "sdk"
+        ]
+      }
+    },
+    "/api/v1/market-data/sources": {
+      "get": {
+        "description": "Public catalog of market-data sources, licences and reason codes.\n\nNo sign-in. It joins the live source switches, the exchange licence table,\nthe broker capability declarations and the reason catalog, and carries no\ncustomer data. The public \"Market data coverage by broker\" page is\ngenerated from it.",
+        "operationId": "finaticV1GetMarketDataSources",
+        "parameters": [
+          {
+            "description": "The only view today.",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "const": "coverage",
+              "default": "coverage",
+              "description": "The only view today.",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Finatic-Environment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticResponse_CoverageCatalog_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
+                }
+              }
+            },
+            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
+          }
+        },
+        "summary": "Get Market Data Sources",
+        "tags": [
+          "market-data"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": false,
+        "x-sdk-audiences": [
+          "web"
+        ],
+        "x-sdk-auth": "optional"
       }
     },
     "/api/v1/mt/connect": {

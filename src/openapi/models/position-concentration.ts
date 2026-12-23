@@ -23,12 +23,17 @@ import type { OutOfDateAccount } from './out-of-date-account';
  * Concentration of the current positions, per currency.
  */
 export interface PositionConcentration {
+  accountCap?: number | null;
   asOfDate: string;
   currencies: Array<CurrencyConcentration>;
   oldestSnapshotDate: string | null;
   outOfDateAccounts?: Array<OutOfDateAccount>;
   scope: PositionConcentrationScopeEnum;
   topN: number;
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   */
+  truncated?: boolean;
 }
 
 export const PositionConcentrationScopeEnum = {

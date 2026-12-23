@@ -333,6 +333,10 @@
 
 ## Unreleased
 
+- Added the `marketData` group for market data: availability, connection availability, bars and quotes.
+
+## 3.0.0
+
 - Preserved specific and future API error `code` strings separately from the stable generic
   `category`. Consumers should branch on `category` for broad handling and use `code` for specific
   reconciliation behavior; `FinaticV1ErrorCode` remains exported as an open string type.

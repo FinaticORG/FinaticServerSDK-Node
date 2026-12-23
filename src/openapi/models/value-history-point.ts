@@ -62,6 +62,7 @@ export const ValueHistoryPointSourceEnum = {
   Observed: 'observed',
   Reconstructed: 'reconstructed',
   Mixed: 'mixed',
+  Synthetic: 'synthetic',
 } as const;
 
 export type ValueHistoryPointSourceEnum =

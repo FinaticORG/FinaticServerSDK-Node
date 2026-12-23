@@ -14,6 +14,7 @@
 
 export interface ConcentrationPosition {
   assetClass: string | null;
+  instrumentId?: string | null;
   rank: number;
   shareOfAccountValue: number | null;
   shareOfPositions: number | null;
