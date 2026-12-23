@@ -23,6 +23,7 @@ export interface AllocationBucket {
    * Asset class, broker id, account id, symbol or user id, by breakdown. \'cash\' and \'unattributed\' are their own slices.
    */
   key: string;
+  label?: string | null;
   /**
    * Positions in the slice.
    */

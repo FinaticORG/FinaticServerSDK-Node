@@ -29,6 +29,7 @@ import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
  * Allocation and concentration, per currency.
  */
 export interface AccountAllocation {
+  accountCap?: number | null;
   /**
    * Requested day; each account uses its latest snapshot day.
    */
@@ -47,6 +48,10 @@ export interface AccountAllocation {
    * Total value per currency (key \'unknown\' when the broker gave none); null for a partial currency. Never converted or added across currencies.
    */
   totalValueByCurrency?: { [key: string]: TotalvaluebycurrencyValue };
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   */
+  truncated?: boolean;
 }
 
 export const AccountAllocationScopeEnum = {

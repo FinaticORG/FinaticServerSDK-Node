@@ -20,12 +20,17 @@ import type { CurrencyRiskAdjusted } from './currency-risk-adjusted';
 import type { RiskFreeRate } from './risk-free-rate';
 
 export interface RiskAdjustedReturns {
+  accountCap?: number | null;
   currencies: Array<CurrencyRiskAdjusted>;
   endDate: string | null;
   method?: string;
   riskFreeRate: RiskFreeRate;
   scope: RiskAdjustedReturnsScopeEnum;
   startDate: string | null;
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   */
+  truncated?: boolean;
 }
 
 export const RiskAdjustedReturnsScopeEnum = {
