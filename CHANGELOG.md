@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0
+
+### Other changes
+
+- **changelog:** file shipped notes under 3.0.0; add market data (#387)
+- re-pin sdk-tooling to 2fbe51f (#386)
+- approve the bot PR's held runs from the broker-matrix workflow
+- one-shot workflow to deprecate @finatic/server-node@2.0.0 (#384)
+
 ## 3.0.0
 
 ### Breaking changes
