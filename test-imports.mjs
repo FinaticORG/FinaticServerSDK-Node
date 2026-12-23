@@ -42,9 +42,9 @@ for (const removed of ['account.orders.updated', 'account.transactions.updated']
 }
 if (
   !Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).includes('account.risk.updated') ||
-  Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).length !== 18
+  Object.values(FDXWebhookSubscriptionCreateEventTypesEnum).length !== 19
 ) {
-  throw new Error('Expected the 18-event catalog in the subscription enum');
+  throw new Error('Expected the 19-event catalog in the subscription enum');
 }
 
 {
