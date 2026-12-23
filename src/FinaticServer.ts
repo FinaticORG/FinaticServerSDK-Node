@@ -18,6 +18,7 @@ import {
   FillsApi,
   HoldingsApi,
   IntegrationsApi,
+  MarketDataApi,
   OrdersApi,
   PortfolioApi,
   PositionsApi,
@@ -125,6 +126,7 @@ export class FinaticServer {
   readonly analytics: AnalyticsApi;
   readonly portfolio: PortfolioApi;
   readonly integrations: IntegrationsApi;
+  readonly marketData: MarketDataApi;
   readonly session: SessionApi;
   readonly sessions: SessionsApi;
   readonly users: UsersApi;
@@ -177,6 +179,7 @@ export class FinaticServer {
     this.analytics = new AnalyticsApi(...args);
     this.portfolio = new PortfolioApi(...args);
     this.integrations = new IntegrationsApi(...args);
+    this.marketData = new MarketDataApi(...args);
     this.session = new SessionApi(...args);
     this.sessions = new SessionsApi(...args);
     this.users = new UsersApi(...args);

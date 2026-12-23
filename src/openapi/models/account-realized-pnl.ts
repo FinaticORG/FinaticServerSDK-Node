@@ -32,6 +32,7 @@ import type { TotalvaluebycurrencyValue } from './totalvaluebycurrency-value';
  * Realized P&L and trade statistics, per currency.
  */
 export interface AccountRealizedPnl {
+  accountCap?: number | null;
   /**
    * Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
    */
@@ -57,6 +58,10 @@ export interface AccountRealizedPnl {
   scope: AccountRealizedPnlScopeEnum;
   startDate: string | null;
   totalCurrency?: string | null;
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   */
+  truncated?: boolean;
   unreconciledInstruments: number;
 }
 

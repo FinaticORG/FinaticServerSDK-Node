@@ -392,6 +392,55 @@
         "client"
       ]
     },
+    "finaticV1GetMarketDataAvailability": {
+      "group": "market-data",
+      "legacy": "getMarketDataAvailability",
+      "method": "availability",
+      "optionsRequired": false,
+      "positional": [],
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetMarketDataAvailabilityConnectionsConnectionId": {
+      "group": "market-data",
+      "legacy": "getConnectionMarketDataAvailability",
+      "method": "connectionAvailability",
+      "optionsRequired": false,
+      "positional": [
+        "connectionId"
+      ],
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetMarketDataBars": {
+      "group": "market-data",
+      "legacy": "getMarketDataBars",
+      "method": "bars",
+      "optionsRequired": false,
+      "positional": [
+        "interval",
+        "from"
+      ],
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
+    "finaticV1GetMarketDataQuotes": {
+      "group": "market-data",
+      "legacy": "getMarketDataQuotes",
+      "method": "quotes",
+      "optionsRequired": false,
+      "positional": [],
+      "profiles": [
+        "server",
+        "client"
+      ]
+    },
     "finaticV1GetSessionPortal": {
       "group": "session",
       "legacy": "getPortalUrl",

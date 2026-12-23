@@ -26,6 +26,7 @@ import type { RealizedPnlCoverage } from './realized-pnl-coverage';
  * Trading behavior statistics, per currency.
  */
 export interface TradingBehavior {
+  accountCap?: number | null;
   basis?: TradingBehaviorBasisEnum;
   basisNotice?: string;
   coverage: RealizedPnlCoverage;
@@ -37,6 +38,10 @@ export interface TradingBehavior {
   scope: TradingBehaviorScopeEnum;
   startDate: string | null;
   timezone?: TradingBehaviorTimezoneEnum;
+  /**
+   * True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+   */
+  truncated?: boolean;
   unreconciledInstruments: number;
 }
 
