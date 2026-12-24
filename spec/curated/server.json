@@ -19824,6 +19824,24 @@
             }
           },
           {
+            "description": "Optional pin to one source, for example `broker:hyperliquid`.",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pin to one source, for example `broker:hyperliquid`.",
+              "title": "Source"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Finatic-Environment",
             "required": false,
@@ -20615,7 +20633,7 @@
     },
     "/api/v1/realtime/ticket": {
       "post": {
-        "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).",
+        "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).\n\nA ticket for an API key without the `market_data.read` ability cannot\nsubscribe to market data.",
         "operationId": "createTicket",
         "parameters": [
           {

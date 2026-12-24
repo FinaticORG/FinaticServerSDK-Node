@@ -59,6 +59,7 @@ export const MarketDataApiAxiosParamCreator = function (configuration?: Configur
      * @param {string | null} [symbol] Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;).
      * @param {string | null} [instrumentId] Finatic instrument id.
      * @param {string | null} [assetType] Asset type of &#x60;symbol&#x60;.
+     * @param {string | null} [source] Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -67,6 +68,7 @@ export const MarketDataApiAxiosParamCreator = function (configuration?: Configur
       symbol?: string | null,
       instrumentId?: string | null,
       assetType?: string | null,
+      source?: string | null,
       xFinaticEnvironment?: string | null,
       options: RawAxiosRequestConfig = {}
     ): Promise<RequestArgs> => {
@@ -92,6 +94,10 @@ export const MarketDataApiAxiosParamCreator = function (configuration?: Configur
 
       if (assetType !== undefined) {
         localVarQueryParameter['assetType'] = assetType;
+      }
+
+      if (source !== undefined) {
+        localVarQueryParameter['source'] = source;
       }
 
       localVarHeaderParameter['Accept'] = 'application/json';
@@ -322,6 +328,7 @@ export const MarketDataApiFp = function (configuration?: Configuration) {
      * @param {string | null} [symbol] Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;).
      * @param {string | null} [instrumentId] Finatic instrument id.
      * @param {string | null} [assetType] Asset type of &#x60;symbol&#x60;.
+     * @param {string | null} [source] Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;.
      * @param {string | null} [xFinaticEnvironment]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -330,6 +337,7 @@ export const MarketDataApiFp = function (configuration?: Configuration) {
       symbol?: string | null,
       instrumentId?: string | null,
       assetType?: string | null,
+      source?: string | null,
       xFinaticEnvironment?: string | null,
       options?: RawAxiosRequestConfig
     ): Promise<(axios?: AxiosInstance, basePath?: string) => Promise<AvailabilityData>> {
@@ -337,6 +345,7 @@ export const MarketDataApiFp = function (configuration?: Configuration) {
         symbol,
         instrumentId,
         assetType,
+        source,
         xFinaticEnvironment,
         options
       );
@@ -489,6 +498,7 @@ export const MarketDataApiFactory = function (
           options?.symbol,
           options?.instrumentId,
           options?.assetType,
+          options?.source,
           options?.xFinaticEnvironment,
           options?.request
         )
@@ -570,6 +580,11 @@ export interface MarketDataApiAvailabilityOptions {
    * Asset type of &#x60;symbol&#x60;.
    */
   readonly assetType?: string | null;
+
+  /**
+   * Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;.
+   */
+  readonly source?: string | null;
 
   readonly xFinaticEnvironment?: string | null;
 
@@ -664,6 +679,7 @@ export class MarketDataApi extends BaseAPI {
         options?.symbol,
         options?.instrumentId,
         options?.assetType,
+        options?.source,
         options?.xFinaticEnvironment,
         options?.request
       )

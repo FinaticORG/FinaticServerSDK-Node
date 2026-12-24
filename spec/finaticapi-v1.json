@@ -17163,6 +17163,14 @@
             "$ref": "#/components/schemas/PortalProviderKind",
             "description": "Canonical provider category from the database catalog."
           },
+          "rithmicSystems": {
+            "description": "Rithmic only: the verified systems and gateways the connect form offers. The chosen pair is sent as the system_name and connect_point credentials; a Rithmic connect without them is refused.",
+            "items": {
+              "$ref": "#/components/schemas/PortalRithmicSystem"
+            },
+            "title": "Rithmicsystems",
+            "type": "array"
+          },
           "serverUrlAllowedHosts": {
             "description": "Hosts the server URL may use (a host matches itself and its subdomains). Empty means any public https host.",
             "items": {
@@ -17293,6 +17301,43 @@
           "base_provider_id"
         ],
         "title": "PortalPushAgentSetupResponse",
+        "type": "object"
+      },
+      "PortalRithmicSystem": {
+        "additionalProperties": false,
+        "description": "One verified Rithmic system and the gateway that serves it.",
+        "properties": {
+          "connectPoint": {
+            "description": "Gateway wss URL, sent as the connect_point credential.",
+            "minLength": 1,
+            "title": "Connectpoint",
+            "type": "string"
+          },
+          "gatewayName": {
+            "description": "Human-readable gateway name.",
+            "minLength": 1,
+            "title": "Gatewayname",
+            "type": "string"
+          },
+          "isPaper": {
+            "description": "Whether the system is a paper-trading system.",
+            "title": "Ispaper",
+            "type": "boolean"
+          },
+          "systemName": {
+            "description": "Rithmic system name, sent as the system_name credential.",
+            "minLength": 1,
+            "title": "Systemname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "systemName",
+          "gatewayName",
+          "connectPoint",
+          "isPaper"
+        ],
+        "title": "PortalRithmicSystem",
         "type": "object"
       },
       "PortalSessionResponse": {
@@ -32083,6 +32128,24 @@
             }
           },
           {
+            "description": "Optional pin to one source, for example `broker:hyperliquid`.",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pin to one source, for example `broker:hyperliquid`.",
+              "title": "Source"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Finatic-Environment",
             "required": false,
@@ -32885,22 +32948,6 @@
               "title": "View",
               "type": "string"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Finatic-Environment",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Finatic-Environment"
-            }
           }
         ],
         "responses": {
@@ -33009,7 +33056,6 @@
         "tags": [
           "market-data"
         ],
-        "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
           "sandbox"
@@ -38086,7 +38132,7 @@
     },
     "/api/v1/realtime/ticket": {
       "post": {
-        "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).",
+        "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).\n\nA ticket for an API key without the `market_data.read` ability cannot\nsubscribe to market data.",
         "operationId": "finaticV1PostRealtimeTicket",
         "parameters": [
           {
