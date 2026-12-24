@@ -10954,6 +10954,58 @@
         "title": "FinaticResponse[PortalAuthAttemptResponse]",
         "type": "object"
       },
+      "FinaticResponse_PortalMtSetupEmailResponse_": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional error object with message, code, status, and details",
+            "title": "Error"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuccessPayload_PortalMtSetupEmailResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Success payload containing data and optional meta. None when error is present."
+          },
+          "trace_id": {
+            "default": "",
+            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional array of warning objects",
+            "title": "Warning"
+          }
+        },
+        "title": "FinaticResponse[PortalMtSetupEmailResponse]",
+        "type": "object"
+      },
       "FinaticResponse_PortalPushAgentSetupResponse_": {
         "properties": {
           "error": {
@@ -17163,6 +17215,14 @@
             "$ref": "#/components/schemas/PortalProviderKind",
             "description": "Canonical provider category from the database catalog."
           },
+          "rithmicSystems": {
+            "description": "Rithmic only: the verified systems and gateways the connect form offers. The chosen pair is sent as the system_name and connect_point credentials; a Rithmic connect without them is refused.",
+            "items": {
+              "$ref": "#/components/schemas/PortalRithmicSystem"
+            },
+            "title": "Rithmicsystems",
+            "type": "array"
+          },
           "serverUrlAllowedHosts": {
             "description": "Hosts the server URL may use (a host matches itself and its subdomains). Empty means any public https host.",
             "items": {
@@ -17207,6 +17267,21 @@
           "isAlias"
         ],
         "title": "PortalInstitution",
+        "type": "object"
+      },
+      "PortalMtSetupEmailResponse": {
+        "description": "Where the MetaTrader setup steps were emailed.",
+        "properties": {
+          "destination": {
+            "description": "Masked email address.",
+            "title": "Destination",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destination"
+        ],
+        "title": "PortalMtSetupEmailResponse",
         "type": "object"
       },
       "PortalProviderKind": {
@@ -17293,6 +17368,43 @@
           "base_provider_id"
         ],
         "title": "PortalPushAgentSetupResponse",
+        "type": "object"
+      },
+      "PortalRithmicSystem": {
+        "additionalProperties": false,
+        "description": "One verified Rithmic system and the gateway that serves it.",
+        "properties": {
+          "connectPoint": {
+            "description": "Gateway wss URL, sent as the connect_point credential.",
+            "minLength": 1,
+            "title": "Connectpoint",
+            "type": "string"
+          },
+          "gatewayName": {
+            "description": "Human-readable gateway name.",
+            "minLength": 1,
+            "title": "Gatewayname",
+            "type": "string"
+          },
+          "isPaper": {
+            "description": "Whether the system is a paper-trading system.",
+            "title": "Ispaper",
+            "type": "boolean"
+          },
+          "systemName": {
+            "description": "Rithmic system name, sent as the system_name credential.",
+            "minLength": 1,
+            "title": "Systemname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "systemName",
+          "gatewayName",
+          "connectPoint",
+          "isPaper"
+        ],
+        "title": "PortalRithmicSystem",
         "type": "object"
       },
       "PortalSessionResponse": {
@@ -21159,6 +21271,36 @@
           }
         },
         "title": "SuccessPayload[PortalAuthAttemptResponse]",
+        "type": "object"
+      },
+      "SuccessPayload_PortalMtSetupEmailResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortalMtSetupEmailResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The response data (None when error is present)"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional metadata (pagination, etc.)",
+            "title": "Meta"
+          }
+        },
+        "title": "SuccessPayload[PortalMtSetupEmailResponse]",
         "type": "object"
       },
       "SuccessPayload_PortalPushAgentSetupResponse_": {
@@ -32083,6 +32225,24 @@
             }
           },
           {
+            "description": "Optional pin to one source, for example `broker:hyperliquid`.",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pin to one source, for example `broker:hyperliquid`.",
+              "title": "Source"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Finatic-Environment",
             "required": false,
@@ -32885,22 +33045,6 @@
               "title": "View",
               "type": "string"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Finatic-Environment",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Finatic-Environment"
-            }
           }
         ],
         "responses": {
@@ -33009,7 +33153,6 @@
         "tags": [
           "market-data"
         ],
-        "x-finatic-environment-header": "X-Finatic-Environment",
         "x-finatic-environments": [
           "live",
           "sandbox"
@@ -37397,6 +37540,91 @@
         ]
       }
     },
+    "/api/v1/portal/{sessionId}/connections/{connection_id}/agent/setup-email": {
+      "post": {
+        "description": "Email the MetaTrader setup steps to the signed-in user (3 per hour).",
+        "operationId": "finaticV1PostPortalSessionIdConnectionsConnectionIdAgentSetupEmail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.",
+            "in": "header",
+            "name": "X-Finatic-Environment",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FinaticEnvironment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinaticResponse_PortalMtSetupEmailResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Email Portal Push Agent Setup",
+        "tags": [
+          "portal"
+        ],
+        "x-finatic-environment-header": "X-Finatic-Environment",
+        "x-finatic-environments": [
+          "live",
+          "sandbox"
+        ],
+        "x-finatic-error-taxonomy": [
+          "AUTHENTICATION",
+          "AUTHORIZATION",
+          "VALIDATION",
+          "RATE_LIMITED",
+          "REAUTH_REQUIRED",
+          "PROVIDER_ERROR",
+          "CONFLICT",
+          "NOT_FOUND",
+          "INTERNAL"
+        ],
+        "x-finatic-response-envelope": {
+          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
+        },
+        "x-mcp-export": true,
+        "x-sdk-audiences": [
+          "portal"
+        ]
+      }
+    },
     "/api/v1/portal/{sessionId}/connections/{connection_id}/hosted-mt": {
       "get": {
         "description": "Hosted MetaTrader status for a connection made in this Connect session.",
@@ -38086,7 +38314,7 @@
     },
     "/api/v1/realtime/ticket": {
       "post": {
-        "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).",
+        "description": "Create a one-time ticket for the realtime event stream.\n\nUses the same device-bound session as the account routes. The ticket\ncovers only this session's end user, only the accounts that user has\ngranted to the company in the request environment, and only the data\nclusters of those grants. It lives 30 seconds and opens one WebSocket\nconnection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company\nalready has as many open realtime connections in this environment as\nits plan allows (live and sandbox are counted separately).\n\nA ticket for an API key without the `market_data.read` ability cannot\nsubscribe to market data.",
         "operationId": "finaticV1PostRealtimeTicket",
         "parameters": [
           {
