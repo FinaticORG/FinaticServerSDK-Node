@@ -20014,8 +20014,27 @@
             "title": "Sessionid",
             "type": "string"
           },
+          "stage": {
+            "description": "How far this session got in Connect. It adds detail to `status` (mostly to `pending`) and never replaces it.\n\n- `broker_not_selected`: no broker connect was started in this session (the\n  user may not be signed in to Finatic yet).\n- `sign_in_pending`: a broker connect was started; the broker sign-in (or the\n  push agent's first contact) has not finished, or it returned no accounts.\n- `accounts_awaiting_confirmation`: the broker sign-in worked, but the user\n  has not pressed Connect, so nothing is shared.\n- `syncing`: accounts are shared and their first sync is not finished.\n- `ready`: accounts are shared and no sync is running; `status` says how it\n  ended (`ready`, `limited`, `failed` or `reauth_required`).\n\nWith `status` `no_accounts_selected` it shows where the user stopped. When the\n`accounts` listed were shared in an earlier session (see `status`), `stage`\nstill describes this session: `status` `ready` with `stage`\n`broker_not_selected` means the user has started nothing here yet, so keep\npolling (or rely on webhooks) if you expect a new connection.\n\nNew values may be added.",
+            "enum": [
+              "broker_not_selected",
+              "sign_in_pending",
+              "accounts_awaiting_confirmation",
+              "syncing",
+              "ready"
+            ],
+            "examples": [
+              "broker_not_selected",
+              "sign_in_pending",
+              "accounts_awaiting_confirmation",
+              "syncing",
+              "ready"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
           "status": {
-            "description": "Overall sync state of the accounts this session connected.\n\nAccounts are the ones the user granted in this session. While a connection\nthe user started in this session is still connecting (including an OAuth\nlogin that has not returned yet), the status reflects that, not older\naccounts. Only when the session created no connection and granted nothing\n(re-confirming already-shared accounts) are the user's existing active grants\nfor this company reported, and while a connect attempt is still open that\nhappens only after Connect reports completion or goes idle for 5 minutes.\n\n- `pending`: nothing to report yet (user not signed in, or still in Connect).\n- `syncing`: at least one account's initial sync is running.\n- `ready`: every account finished its initial sync.\n- `limited`: synced, but the provider cannot supply some resources.\n- `reauth_required`: an account's connection needs the user to sign in again.\n- `failed`: an account's sync failed; see `syncError`. Terminal.\n- `awaiting_agent`: a push-agent connection (for example MetaTrader via the\n  Finatic EA) was created but the agent has not contacted Finatic yet.\n  Accounts appear once the user's terminal runs the agent. Terminal for the\n  session; keep polling `GET /accounts` or listen for webhooks.\n- `no_accounts_selected`: the user is signed in, nothing is connecting and\n  no account is granted, and either Connect reported that the user finished\n  (done/close) or, as a fallback, Connect has made no request for 5 minutes.\n  The fallback is a heuristic for clients where Connect cannot report its\n  close (for example the tab was closed). Terminal.\n\nNew values may be added; treat unknown values as non-terminal.",
+            "description": "Overall sync state of the accounts this session connected.\n\nAccounts are the ones the user granted in this session. While a connection\nthe user started in this session is still connecting (including an OAuth\nlogin that has not returned yet), the status reflects that, not older\naccounts. Only when the session created no connection and granted nothing\n(re-confirming already-shared accounts) are the user's existing active grants\nfor this company reported, and while a connect attempt is still open that\nhappens only after Connect reports completion or goes idle for 5 minutes.\nBefore any connect attempt is started they are reported at once, even while\nthe user is still choosing a broker (`stage` is then `broker_not_selected`).\n\n- `pending`: nothing to report yet (user not signed in, or still in Connect).\n- `syncing`: at least one account's initial sync is running.\n- `ready`: every account finished its initial sync.\n- `limited`: synced, but the provider cannot supply some resources.\n- `reauth_required`: an account's connection needs the user to sign in again.\n- `failed`: an account's sync failed; see `syncError`. Terminal.\n- `awaiting_agent`: a push-agent connection (for example MetaTrader via the\n  Finatic EA) was created but the agent has not contacted Finatic yet.\n  Accounts appear once the user's terminal runs the agent. Terminal for the\n  session; keep polling `GET /accounts` or listen for webhooks.\n- `no_accounts_selected`: the user is signed in, nothing is connecting and\n  no account is granted, and either Connect reported that the user finished\n  (done/close) or, as a fallback, Connect has made no request for 5 minutes.\n  The fallback is a heuristic for clients where Connect cannot report its\n  close (for example the tab was closed). Terminal.\n\nNew values may be added; treat unknown values as non-terminal.",
             "examples": [
               "pending",
               "syncing",
@@ -20046,6 +20065,7 @@
           "sessionId",
           "companyId",
           "status",
+          "stage",
           "accounts"
         ],
         "title": "SessionSyncStatusResponse",
@@ -29222,7 +29242,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
@@ -29605,7 +29625,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
@@ -30433,7 +30453,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
@@ -30647,7 +30667,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
