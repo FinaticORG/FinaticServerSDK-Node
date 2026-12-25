@@ -29242,7 +29242,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
@@ -29625,7 +29625,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
@@ -30453,7 +30453,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
@@ -30667,7 +30667,7 @@
                 }
               }
             },
-            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ERROR with error.details.broker_rejection_confirmed=true, for example a cancel that arrived after the order filled). The order state did not change; retrying the same command will not succeed."
+            "description": "Conflict - Resource conflict, or the broker explicitly refused the order command (BROKER_ORDER_REJECTED with error.details.broker_rejection_confirmed=true). The order state did not change; retrying the same command will not succeed. Cancelling an order that already filled answers ORDER_ALREADY_FILLED; a rejected, expired or replaced order answers ORDER_NOT_OPEN. Cancelling an already cancelled order is not an error: it answers 200 with the order."
           },
           "422": {
             "content": {
