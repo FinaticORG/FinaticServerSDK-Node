@@ -1,9 +1,9 @@
 {
   "source_repo": "FinaticORG/FinaticAPI",
-  "source_ref": "215568a28029296b24a24ec09950a660a82f5df4",
-  "source_sha": "215568a28029296b24a24ec09950a660a82f5df4",
+  "source_ref": "fix/null-order-quantity",
+  "source_sha": "ca2c83c21d97957b7bfdce4d05624c186983bdc0",
   "artifact_path": "artifacts/openapi/finaticapi-v1.json",
-  "sha256": "5624ede8ad0a493a51da17890ec54a3a63e4853b9d92c2ba44efd99464a0fb4b",
+  "sha256": "0c4bc97ac491993d43d6ea3cd7b505d26b500ac171d826d795dde55a24b5f015",
   "generator": "openapitools/openapi-generator-cli",
   "generator_version": "7.18.0"
 }

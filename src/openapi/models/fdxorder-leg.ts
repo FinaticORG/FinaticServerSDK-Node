@@ -54,10 +54,7 @@ export interface FDXOrderLeg {
   notional?: string | null;
   optionType?: string | null;
   positionIntent?: Positionintent | null;
-  /**
-   * Requested quantity
-   */
-  quantity: string;
+  quantity: string | null;
   quoteCurrency?: string | null;
   remainingQuantity?: string | null;
   /**
