@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { FDXV1ResourceAvailability } from './fdxv1-resource-availability';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { Lastsyncedat } from './lastsyncedat';
 
 /**
@@ -25,6 +28,7 @@ export interface SessionSyncAccountStatus {
   brokerId?: string | null;
   lastSyncedAt?: Lastsyncedat | null;
   providerHealth?: string;
+  resourceAvailability?: { [key: string]: FDXV1ResourceAvailability };
   syncError?: string | null;
   syncStatus: string;
   unavailableResourceReason?: SessionSyncAccountStatusUnavailableResourceReasonEnum | null;
@@ -34,6 +38,7 @@ export interface SessionSyncAccountStatus {
 export const SessionSyncAccountStatusUnavailableResourceReasonEnum = {
   ProviderUnavailable: 'provider_unavailable',
   SelectedAccountScopeUnimplemented: 'selected_account_scope_unimplemented',
+  BrokerPermissionMissing: 'broker_permission_missing',
 } as const;
 
 export type SessionSyncAccountStatusUnavailableResourceReasonEnum =

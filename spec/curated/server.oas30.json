@@ -3767,7 +3767,8 @@
             "title": "Positionintent"
           },
           "quantity": {
-            "description": "Requested quantity",
+            "description": "Requested quantity. Null when the broker did not report it; never 0 as a stand-in.",
+            "nullable": true,
             "title": "Quantity",
             "type": "number"
           },
@@ -4124,6 +4125,14 @@
             "title": "Providerhealth",
             "type": "string"
           },
+          "resourceAvailability": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FDXV1ResourceAvailability"
+            },
+            "description": "Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.",
+            "title": "Resourceavailability",
+            "type": "object"
+          },
           "syncError": {
             "nullable": true,
             "title": "Syncerror",
@@ -4157,7 +4166,7 @@
             "type": "string"
           },
           "unavailableResourceReason": {
-            "description": "provider_unavailable or selected_account_scope_unimplemented.",
+            "description": "provider_unavailable, selected_account_scope_unimplemented or broker_permission_missing; null when reasons differ.",
             "nullable": true,
             "title": "Unavailableresourcereason",
             "type": "string"
@@ -4292,6 +4301,55 @@
           "balanceType"
         ],
         "title": "FDXV1Balance",
+        "type": "object"
+      },
+      "FDXV1ResourceAvailability": {
+        "additionalProperties": true,
+        "description": "Whether one resource's data is complete, and if not, why.",
+        "properties": {
+          "lastSyncedAt": {
+            "description": "Last successful read; null if none or not granted.",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Lastsyncedat",
+            "type": "string"
+          },
+          "missingPermissions": {
+            "description": "The broker's names for the permissions the API key lacks, when known (checked at connect).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missingpermissions",
+            "type": "array"
+          },
+          "reason": {
+            "description": "Null when available. not_granted: the user's grant to your company does not include it. broker_permission_missing: the broker or the user's API key does not allow reading it. never_synced: the first sync has not finished. provider_unavailable / selected_account_scope_unimplemented: not offered for this broker or account.",
+            "enum": [
+              "not_granted",
+              "broker_permission_missing",
+              "never_synced",
+              "provider_unavailable",
+              "selected_account_scope_unimplemented"
+            ],
+            "nullable": true,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "description": "Only available means the data is complete, so an empty list means there is nothing. partial: some of it can be read. unavailable: unknown, not empty.",
+            "enum": [
+              "available",
+              "partial",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FDXV1ResourceAvailability",
         "type": "object"
       },
       "FDXV1Transaction": {
@@ -7714,6 +7772,13 @@
             "title": "Providerhealth",
             "type": "string"
           },
+          "resourceAvailability": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FDXV1ResourceAvailability"
+            },
+            "title": "Resourceavailability",
+            "type": "object"
+          },
           "syncError": {
             "nullable": true,
             "title": "Syncerror",
@@ -7726,7 +7791,8 @@
           "unavailableResourceReason": {
             "enum": [
               "provider_unavailable",
-              "selected_account_scope_unimplemented"
+              "selected_account_scope_unimplemented",
+              "broker_permission_missing"
             ],
             "nullable": true,
             "title": "Unavailableresourcereason",
