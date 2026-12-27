@@ -3358,7 +3358,7 @@
           },
           "missingAccounts": {
             "default": 0,
-            "description": "Accounts without a recent snapshot.",
+            "description": "Accounts without a recent (or any) snapshot.",
             "title": "Missingaccounts",
             "type": "integer"
           },
@@ -3391,7 +3391,7 @@
           },
           "partial": {
             "default": false,
-            "description": "True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.",
+            "description": "True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only.",
             "title": "Partial",
             "type": "boolean"
           },
@@ -3409,7 +3409,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sum of account values. Null when partial: an account in scope has no snapshot in the last 7 days and was not removed, so the sum would understate the total.",
+            "description": "Sum of account values. Null when partial: an account in scope has no snapshot in the last 7 days (or none yet) and was not removed, so the sum would understate the total.",
             "title": "Totalvalue"
           },
           "unattributedValue": {
@@ -18203,6 +18203,22 @@
             "description": "Dollar-amount (notional) orders instead of a quantity.",
             "title": "Notional"
           },
+          "orderClasses": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Linked order classes accepted (for example bracket, oto, oco); null when not published.",
+            "title": "Orderclasses"
+          },
           "overnight24h": {
             "anyOf": [
               {
@@ -24989,7 +25005,7 @@
     },
     "/api/v1/accounts/allocation": {
       "get": {
-        "description": "Allocation and concentration of every account the session can read.\n\nFrom the daily snapshots of synced balances and positions (broker\nvalues, no market data), per currency with no FX (``totalValueByCurrency``;\n``totalValue`` only when one currency is involved; ``cash`` is null when an\naccount reports none, never zero). Breakdowns by asset\nclass (cash and unattributed value included), broker, account and\nsymbol, as shares of total value, plus concentration (largest position,\ntop 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.",
+        "description": "Allocation and concentration of every account the session can read.\n\nFrom the daily snapshots of synced balances and positions (broker\nvalues, no market data), per currency with no FX (``totalValueByCurrency``;\n``totalValue`` only when one currency is involved; ``cash`` is null when an\naccount reports none, never zero). Breakdowns by asset\nclass (cash and unattributed value included), broker, account and symbol,\nas shares of total value, plus concentration (largest position, top 5,\nHerfindahl). Needs the BALANCES and POSITIONS data clusters. ``partial``:\nan account has no recent or first snapshot.",
         "operationId": "finaticV1GetAccountsAllocation",
         "parameters": [
           {
@@ -25892,7 +25908,7 @@
     },
     "/api/v1/accounts/history": {
       "get": {
-        "description": "Value over time of every account the session can read, per currency.\n\nOne point per day from daily snapshots of synced balances (one entry per\ncurrency; amounts of different currencies are never added unless you ask\nwith ``baseCurrency``, which adds ``converted``: the latest values at ECB\nreference rates with each rate and its date, marked where no rate exists:\n``latestValueByCurrency`` has each currency's latest total, and\n``latestValue`` with ``totalCurrency`` is set only when one currency is\ninvolved). Days without a snapshot are null, never filled or zero.\nA day where an account that contributed before has no value (it stopped\nsyncing for more than 7 days) is ``partial``: ``totalValue`` is null,\n``observedTotalValue`` sums the rest and ``missingAccountIds`` names the\nmissing accounts; returns and risk skip that day. A removed account\n(revoked or closed) leaves as a withdrawal, not a loss.\nTime-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and\nwithdrawals. History starts at ``coverageStart``. Each point has\n``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt\nbefore the first snapshot from the broker's own history and proven to match\nthe broker's balance to the cent, ``mixed``) and ``reconstructed``;\nreconstructed days are display only (returns and risk use real snapshots)\nand anything unproven is discarded. Needs the BALANCES data cluster on\neach account's grant.",
+        "description": "Value over time of every account the session can read, per currency.\n\nOne point per day from daily snapshots of synced balances (one entry per\ncurrency; amounts of different currencies are never added unless you ask\nwith ``baseCurrency``, which adds ``converted``: the latest values at ECB\nreference rates with each rate and its date, marked where no rate exists:\n``latestValueByCurrency`` has each currency's latest total, and\n``latestValue`` with ``totalCurrency`` is set only when one currency is\ninvolved). Days without a snapshot are null, never filled or zero.\nA day where an account that contributed before has no value (it stopped\nsyncing for more than 7 days) is ``partial``: ``totalValue`` is null,\n``observedTotalValue`` sums the rest and ``missingAccountIds`` names the\nmissing accounts; returns and risk skip that day. A removed account\n(revoked or closed) leaves as a withdrawal, not a loss.\nTime-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and\nwithdrawals (pending Robinhood ones too). History starts at ``coverageStart``.\nEach point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt\nbefore the first snapshot from the broker's own history and proven to match\nthe broker's balance to the cent, ``mixed``) and ``reconstructed``;\nreconstructed days are display only (returns and risk use real snapshots)\nand anything unproven is discarded. Needs the BALANCES data cluster on\neach account's grant.",
         "operationId": "finaticV1GetAccountsHistory",
         "parameters": [
           {

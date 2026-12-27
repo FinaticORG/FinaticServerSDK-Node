@@ -24,6 +24,7 @@ export interface PublicOrderFeatures {
   extendedHoursOrderTypes: Array<string> | null;
   fractional: boolean | null;
   notional: boolean | null;
+  orderClasses?: Array<string> | null;
   overnight24h: boolean | null;
   shortSelling: boolean | null;
   timeInForce: Array<string> | null;
