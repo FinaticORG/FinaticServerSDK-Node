@@ -14,6 +14,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { FDXV1ResourceAvailability } from './fdxv1-resource-availability';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { Syncstatus } from './syncstatus';
 
 /**
@@ -49,6 +52,10 @@ export interface FDXV1Account {
    * unknown, healthy, degraded, maintenance or offline.
    */
   providerHealth?: string;
+  /**
+   * Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.
+   */
+  resourceAvailability?: { [key: string]: FDXV1ResourceAvailability };
   syncError?: string | null;
   syncStatus: Syncstatus;
   transactionsSyncedAt?: string | null;
