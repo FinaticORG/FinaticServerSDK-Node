@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.6.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 685fb72d5c0c
+
+### Other changes
+
+- **deps:** bump axios from 1.21.1 to 1.22.0 (#404)
+
 ## 3.5.0
 
 ### Features
